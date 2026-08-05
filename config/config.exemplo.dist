@@ -1,0 +1,67 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Modelo de configuração do sistema (sem valores reais)
+|--------------------------------------------------------------------------
+|
+| Copie este arquivo como config/config.php no ambiente de destino e
+| preencha com as credenciais reais do ambiente. NUNCA versione
+| config/config.php com credenciais reais.
+|
+*/
+
+return [
+
+    'banco' => [
+        'host' => 'SEU_HOST',
+        'porta' => '3306',
+        'banco' => 'SEU_BANCO',
+        'usuario' => 'SEU_USUARIO',
+        'senha' => 'SUA_SENHA',
+        'charset' => 'utf8mb4',
+        'collation' => 'utf8mb4_unicode_ci',
+    ],
+
+    'smtp' => [
+        'driver' => 'smtp',
+        'host' => 'SEU_SMTP_HOST',
+        'porta' => 587,
+        'usuario' => 'SEU_SMTP_USUARIO',
+        'senha' => 'SUA_SMTP_SENHA',
+        'criptografia' => 'tls',
+        'remetente' => [
+            'email' => 'no-reply@exemplo.com',
+            'nome' => 'HUB de Aplicativos',
+        ],
+    ],
+
+    'configuracoes_padrao' => [
+        'nome_sistema' => 'HUB de Aplicativos',
+        'logo' => 'img/logo.png',
+        'tempo_sessao' => 60,
+        'email_contato' => '',
+        'limite_tentativas_login' => 5,
+    ],
+
+    'primeiro_administrador' => [
+        'nome' => 'Administrador',
+        'email' => 'admin@hub.local',
+        'senha_padrao' => 'TROQUE_NO_SEED',
+    ],
+
+    'tecnicos' => [
+        'timezone' => 'America/Sao_Paulo',
+        'url_base' => 'http://localhost',
+        'limite_upload_mb' => 5,
+        'imagens_permitidas' => ['jpg', 'png', 'webp'],
+        'bloqueio_login_minutos' => 15,
+        'senha_minima_caracteres' => 8,
+    ],
+
+    'logs' => [
+        'registrar_erros_em_banco' => true,
+        'registrar_erros_em_arquivo' => true,
+    ],
+
+];

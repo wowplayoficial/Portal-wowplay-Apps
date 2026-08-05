@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Minha Lista - StreamFlix</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:ital,wght@0,400..700;1,400..700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "primary": "#ffb4aa",
+                      "surface-bright": "#393939",
+                      "on-primary": "#690003",
+                      "primary-container": "#e50914",
+                      "surface-container-highest": "#353534",
+                      "on-error-container": "#ffdad6",
+                      "outline": "#af8782",
+                      "inverse-primary": "#c0000c",
+                      "on-tertiary-fixed-variant": "#004689",
+                      "on-surface-variant": "#e9bcb6",
+                      "secondary-fixed": "#ffdad7",
+                      "on-tertiary-container": "#f8f9ff",
+                      "error": "#ffb4ab",
+                      "surface-tint": "#ffb4aa",
+                      "on-secondary-container": "#ffa9a2",
+                      "on-tertiary-fixed": "#001b3c",
+                      "on-surface": "#e5e2e1",
+                      "tertiary": "#a7c8ff",
+                      "on-tertiary": "#003061",
+                      "inverse-on-surface": "#313030",
+                      "surface-container-lowest": "#0e0e0e",
+                      "secondary": "#ffb3ad",
+                      "on-primary-container": "#fff7f6",
+                      "surface-container": "#201f1f",
+                      "on-primary-fixed": "#410001",
+                      "on-background": "#e5e2e1",
+                      "background": "#131313",
+                      "on-secondary-fixed": "#410004",
+                      "on-error": "#690005",
+                      "secondary-container": "#a00216",
+                      "tertiary-fixed-dim": "#a7c8ff",
+                      "surface": "#131313",
+                      "surface-variant": "#353534",
+                      "primary-fixed-dim": "#ffb4aa",
+                      "error-container": "#93000a",
+                      "surface-container-high": "#2a2a2a",
+                      "secondary-fixed-dim": "#ffb3ad",
+                      "inverse-surface": "#e5e2e1",
+                      "tertiary-fixed": "#d5e3ff",
+                      "tertiary-container": "#0072d7",
+                      "on-primary-fixed-variant": "#930007",
+                      "outline-variant": "#5e3f3b",
+                      "surface-dim": "#131313",
+                      "on-secondary-fixed-variant": "#930012",
+                      "surface-container-low": "#1c1b1b",
+                      "on-secondary": "#68000a",
+                      "primary-fixed": "#ffdad5"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "section-gap": "48px",
+                      "edge-margin-desktop": "60px",
+                      "container-max": "1920px",
+                      "edge-margin-tablet": "32px",
+                      "gutter": "8px",
+                      "edge-margin-mobile": "16px"
+              },
+              "fontFamily": {
+                      "display-hero": [
+                              "Archivo Narrow"
+                      ],
+                      "label-md": [
+                              "Inter"
+                      ],
+                      "display-hero-mobile": [
+                              "Archivo Narrow"
+                      ],
+                      "metadata": [
+                              "Inter"
+                      ],
+                      "headline-lg": [
+                              "Archivo Narrow"
+                      ],
+                      "body-md": [
+                              "Inter"
+                      ],
+                      "body-lg": [
+                              "Inter"
+                      ],
+                      "headline-md": [
+                              "Archivo Narrow"
+                      ]
+              },
+              "fontSize": {
+                      "display-hero": [
+                              "72px",
+                              {
+                                      "lineHeight": "80px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "label-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "letterSpacing": "0.05em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "display-hero-mobile": [
+                              "40px",
+                              {
+                                      "lineHeight": "44px",
+                                      "letterSpacing": "-0.01em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "metadata": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "headline-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-lg": [
+                              "18px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-md": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+      </script>
+<style>
+        body {
+            background-color: #131313;
+            color: #e5e2e1;
+        }
+        
+        .card-hover-effect {
+            transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.3s ease;
+        }
+        
+        .card-hover-effect:hover {
+            transform: scale(1.05);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+            z-index: 10;
+        }
+        
+        .card-hover-effect:hover .card-overlay {
+            opacity: 1;
+        }
+
+        .card-overlay {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) skewX(-15deg); }
+            100% { transform: translateX(200%) skewX(-15deg); }
+        }
+
+        .cta-interactive {
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .cta-interactive:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 25px rgba(229, 9, 20, 0.4);
+            background-color: #ffb4aa !important;
+            color: #690003 !important;
+        }
+
+        .cta-interactive::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 200%;
+            height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
+            transform: translateX(-100%) skewX(-15deg);
+        }
+
+        .cta-interactive:hover::after {
+            animation: shine 1.5s infinite;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .cta-interactive {
+                transition: none;
+            }
+            .cta-interactive:hover {
+                transform: none;
+                box-shadow: none;
+            }
+            .cta-interactive:hover::after {
+                animation: none;
+            }
+        }
+      </style>
+</head>
+<body class="bg-background text-on-surface antialiased overflow-x-hidden min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 bg-black/70 backdrop-blur-xl transition-all duration-500 ease-in-out">
+<div class="flex justify-between items-center w-full px-edge-margin-mobile md:px-edge-margin-desktop py-4 bg-gradient-to-b from-black/80 to-transparent">
+<div class="flex items-center gap-8">
+<!-- Brand Logo -->
+<a class="font-display-hero text-headline-lg font-black text-primary-container tracking-tighter hover:scale-105 transition-transform duration-300" href="#">
+                    STREAMFLIX
+                </a>
+<!-- Navigation Links (Desktop) -->
+<nav class="hidden md:flex items-center gap-6 font-body-md text-body-md text-primary-container">
+<a class="text-on-surface-variant font-medium hover:text-on-surface transition-colors duration-300" href="#">Home</a>
+<a aria-current="page" class="text-on-surface font-bold border-b-2 border-primary-container pb-1 transition-colors duration-300" href="#">My List</a>
+<a class="text-on-surface-variant font-medium hover:text-on-surface transition-colors duration-300" href="#">Categories</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<!-- Search (on_right) -->
+<button aria-label="Search" class="text-on-surface hover:text-primary-container transition-colors duration-300">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">search</span>
+</button>
+<!-- Trailing Icon Actions -->
+<button aria-label="notifications" class="text-on-surface hover:text-primary-container transition-colors duration-300 relative">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">notifications</span>
+<span class="absolute top-0 right-0 w-2 h-2 bg-primary-container rounded-full"></span>
+</button>
+<!-- Profile Image -->
+<button aria-label="User profile avatar" class="w-8 h-8 rounded-DEFAULT overflow-hidden border border-surface-variant hover:border-primary-container transition-colors duration-300">
+<img alt="User profile avatar" class="w-full h-full object-cover" data-alt="A stylized user profile avatar representing a cinematic movie fan, high contrast dark lighting, subtle red rim light, minimal geometric shapes, moody atmosphere, professional aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAhBV8leHKmDtfIQnRVXxX7eQT3zbBd5o_0E8HOYVX_uRWE7j4TRWTTpv42LQJ3tQttQ5Ai9Koz8O4Lp_Z-Q7t_kUfoeoCibZyIk29tFLxe2JFqMWMUx03XwPUL0K4siM5KCRVT4TN8ZeD-SzG_fTWIpCX5eDKv9dB4ZZDqEhX6tUUpodDCOkZ3SMXWJhQZL1oB-l7qDaz3SRoDVrd8UMRQ7Ztte79UISMCXS9-yLlMoz5xK0D7DH4f"/>
+</button>
+<!-- Mobile Menu Toggle -->
+<button aria-label="Menu" class="md:hidden text-on-surface hover:text-primary-container transition-colors duration-300">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">menu</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow pt-[100px] pb-section-gap px-edge-margin-mobile md:px-edge-margin-desktop max-w-container-max mx-auto w-full">
+<!-- Page Header -->
+<div class="mb-8 md:mb-12">
+<h1 class="font-display-hero-mobile md:font-display-hero text-display-hero-mobile md:text-display-hero text-on-surface mb-2">Minha Lista</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">Your personalized collection of cinematic masterpieces and trending web experiences, saved for immediate immersion.</p>
+</div>
+<!-- My List Grid -->
+<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-gutter md:gap-4 lg:gap-6">
+<!-- Grid Item 1 (Movie/App Poster) -->
+<div class="relative w-full aspect-[2/3] rounded-DEFAULT overflow-hidden bg-surface-container-highest card-hover-effect group cursor-pointer">
+<img alt="Neo-Noir Thriller App" class="w-full h-full object-cover" data-alt="A moody, high-contrast cinematic poster for a neo-noir thriller web app. Deep shadows, vibrant neon red accents slicing through the darkness, rain-slicked streets reflecting light. Professional digital art style, intense dramatic lighting, minimalist composition focusing on a solitary silhouette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAblCPweJflphhhhFVJ0557I87PqbGCp1vLf6hjNsiZmR5CptbXr9wJttUBz3zcbukwqnhm6DqD2_Tp7W6tH4eyVAuqFwOgAh8HTNmaKaiFyLlPhGr3s9k8BEXFElnHgUhslPELbTG5lMra8GE3rGYTly93VtKr-2FT4bxUR_ASCYSvs61Cw8YUv71R3IjqWRNKZ_tUXxsKEu0HGIOc1sW_z6XZS6-M3m0M6TT4N5_vU5O9gPTK0LLf"/>
+<!-- Overlay -->
+<div class="card-overlay absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col justify-end p-4">
+<h3 class="font-headline-md text-label-md md:text-headline-md text-on-surface mb-1 truncate">Neon Silence</h3>
+<div class="flex items-center gap-2 font-metadata text-metadata text-on-surface-variant mb-3">
+<span class="text-primary font-bold">98% Match</span>
+<span>18+</span>
+<span>2h 14m</span>
+</div>
+<div class="flex gap-2">
+<button aria-label="Play" class="w-8 h-8 rounded-full bg-on-surface text-surface flex items-center justify-center cta-interactive">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+<button aria-label="Remove from List" class="w-8 h-8 rounded-full bg-surface/50 backdrop-blur-md text-on-surface border border-surface-variant flex items-center justify-center hover:border-primary-container transition-colors">
+<span class="material-symbols-outlined text-[20px]">check</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Grid Item 2 -->
+<div class="relative w-full aspect-[2/3] rounded-DEFAULT overflow-hidden bg-surface-container-highest card-hover-effect group cursor-pointer">
+<img alt="Sci-Fi Interface App" class="w-full h-full object-cover" data-alt="A sleek, minimalist sci-fi interface design for a space exploration web app. Pitch black background with subtle starlight, glowing deep crimson holographic data rings, elegant typography. High-end futuristic UI concept, cinematic lighting, sophisticated aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBa5hSTH2Y1EBQ6iQLtohuJtY1uXLLb0cVfH6Zia9Ekg_SsIclEQHFhP7Y-3WA_7zaJZFU_WjPTwZI4s3v-m3KcvV1NyKWC88O0agrWWPKajtyKJrLi211GQaUGJwgo0d9RbWJoamwBjnzSBQUG2FN_dxEm8Myhulad8128V8mpF4s7WLvjH6cDZi34oc6MeGH_arFQjFtSVEHbTfP84zM4WAFd3cV3DcE4RQZ67qZ_9L-k1cJvDnAQ"/>
+<div class="card-overlay absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col justify-end p-4">
+<h3 class="font-headline-md text-label-md md:text-headline-md text-on-surface mb-1 truncate">Void Protocol</h3>
+<div class="flex items-center gap-2 font-metadata text-metadata text-on-surface-variant mb-3">
+<span class="text-primary font-bold">New</span>
+<span>TV-MA</span>
+<span>Series</span>
+</div>
+<div class="flex gap-2">
+<button aria-label="Play" class="w-8 h-8 rounded-full bg-on-surface text-surface flex items-center justify-center cta-interactive">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+<button aria-label="Remove from List" class="w-8 h-8 rounded-full bg-surface/50 backdrop-blur-md text-on-surface border border-surface-variant flex items-center justify-center hover:border-primary-container transition-colors">
+<span class="material-symbols-outlined text-[20px]">check</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Grid Item 3 -->
+<div class="relative w-full aspect-[2/3] rounded-DEFAULT overflow-hidden bg-surface-container-highest card-hover-effect group cursor-pointer">
+<img alt="Brutalist Design Doc" class="w-full h-full object-cover" data-alt="Dark, atmospheric architectural photography of a brutalist concrete structure at night, serving as a cover for a design documentary web app. Harsh shadows, dramatic red spotlighting highlighting structural textures. Premium cinematic quality, stark minimalism, highly evocative mood." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCho1QwA9e8sVIjEkAAhEvQabAn-1XNBulG7OozPpH1dTwQHFogZn-xI9UfvvwgpnSH7X0OqZ7oBZqJXHgqjn3JCemWf-2Rq2gMhedRIDSTtwPDhvboMfo_k07YwjzmW1Ur6NRBXE9mj1wN_xGUyXvLwBt5s0zEUMXICAPR_XcNv38l__JSgfq3KBCRABXyW-Hc7-2626byYEw8zTt605Y2ymNnZQIwDop92h0vhKQx6PByj7mkG3in"/>
+<div class="card-overlay absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col justify-end p-4">
+<h3 class="font-headline-md text-label-md md:text-headline-md text-on-surface mb-1 truncate">Concrete Shadows</h3>
+<div class="flex items-center gap-2 font-metadata text-metadata text-on-surface-variant mb-3">
+<span>Docuseries</span>
+<span>14+</span>
+</div>
+<div class="flex gap-2">
+<button aria-label="Play" class="w-8 h-8 rounded-full bg-on-surface text-surface flex items-center justify-center cta-interactive">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+<button aria-label="Remove from List" class="w-8 h-8 rounded-full bg-surface/50 backdrop-blur-md text-on-surface border border-surface-variant flex items-center justify-center hover:border-primary-container transition-colors">
+<span class="material-symbols-outlined text-[20px]">check</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Grid Item 4 -->
+<div class="relative w-full aspect-[2/3] rounded-DEFAULT overflow-hidden bg-surface-container-highest card-hover-effect group cursor-pointer">
+<img alt="Audio Synth App" class="w-full h-full object-cover" data-alt="An abstract representation of digital music creation for an audio app cover. Deep black canvas with rhythmic, pulsating soundwaves represented as sharp, glowing red lines and particulate matter. High-end modern aesthetic, dark mode styling, energetic yet sophisticated composition." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwGJWttyts8JdnXA9sQR2OpUC9IJyg6VimYrNzRe3YMmmoa0Yq5aq0z8sSWkopA9lrR8ZfFHazAhbcUMHrgQrTBhD4neJCdE8IysellCgWxNPmT35ugNILXCKrNv-8TdZgqiDQxusF27ncRYRVmWILGPUwTw-gJD7YaMt6T8XJ90PhGC_0hzKMYbAVSz3cx0atAsF-f1G_rvYng-jZHTkqsiXOy2I_Bn8_bWiyJLHaUkuhp1VoTzkN"/>
+<div class="card-overlay absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col justify-end p-4">
+<h3 class="font-headline-md text-label-md md:text-headline-md text-on-surface mb-1 truncate">Pulse Synth</h3>
+<div class="flex items-center gap-2 font-metadata text-metadata text-on-surface-variant mb-3">
+<span class="text-primary font-bold">Trending</span>
+<span>Interactive</span>
+</div>
+<div class="flex gap-2">
+<button aria-label="Launch" class="w-8 h-8 rounded-full bg-on-surface text-surface flex items-center justify-center cta-interactive">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+<button aria-label="Remove from List" class="w-8 h-8 rounded-full bg-surface/50 backdrop-blur-md text-on-surface border border-surface-variant flex items-center justify-center hover:border-primary-container transition-colors">
+<span class="material-symbols-outlined text-[20px]">check</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Grid Item 5 -->
+<div class="relative w-full aspect-[2/3] rounded-DEFAULT overflow-hidden bg-surface-container-highest card-hover-effect group cursor-pointer">
+<img alt="Mystery Thriller App" class="w-full h-full object-cover" data-alt="A cinematic portrait of a mysterious figure in a trench coat standing in a fog-filled alleyway, lit by a single distant red streetlight. Noir style, deep blacks, high contrast, cinematic aspect ratio, evocative of a dark mystery thriller web experience." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9MCBIEfq2010iy61BVMlBf_AE_ANbZHCETkrJ_JwqUF_ciqLqzT7JxWYYGCqPR9mpBsP_2qL7piuIWWIe2k5VgzESwDvM_Ua_t1LKUXm97pHgM1cGoy_JfWdQWvq-wIayjAffNFv9ANB8azI-K1P4c54Uc8SiN1Ng6YZ2eoQiV4IbcM2VbU8W-vqTSpfpvP4xJu3L9HB7ulNwL1TtsdfHun0U6lCETjBRAv-72E_GQvwNsFmmTpxK"/>
+<div class="card-overlay absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col justify-end p-4">
+<h3 class="font-headline-md text-label-md md:text-headline-md text-on-surface mb-1 truncate">The Alley</h3>
+<div class="flex items-center gap-2 font-metadata text-metadata text-on-surface-variant mb-3">
+<span>Movie</span>
+<span>R</span>
+<span>1h 55m</span>
+</div>
+<div class="flex gap-2">
+<button aria-label="Play" class="w-8 h-8 rounded-full bg-on-surface text-surface flex items-center justify-center cta-interactive">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+<button aria-label="Remove from List" class="w-8 h-8 rounded-full bg-surface/50 backdrop-blur-md text-on-surface border border-surface-variant flex items-center justify-center hover:border-primary-container transition-colors">
+<span class="material-symbols-outlined text-[20px]">check</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Grid Item 6 -->
+<div class="relative w-full aspect-[2/3] rounded-DEFAULT overflow-hidden bg-surface-container-highest card-hover-effect group cursor-pointer">
+<img alt="Photography Portfolio App" class="w-full h-full object-cover" data-alt="A hyper-realistic, dark and moody close-up of a vintage camera lens, reflecting a neon red sign in the glass. Deep shadow background, macro photography style, premium cinematic look, representing a photography portfolio web app." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5E85HmQQ2fV0Fg0BYBNO_JfscaLAi9JODhdAoHXHzxeXScbN_sYgXwQFLMF7c_6UkTZKEhIi8vVF7pgNTSS_m7O-eGnTIos8FpPG6KFVUI1duZCognmO0Wz2mt_CzQfbxDJM45Ngg7V2U5JAkKhT_wFTXNNELQhbBBMBd9x0xpaU2J_7W73GcKCGFG0JO_AOiK_6yiJ743GZFXqgRQE92CU3CK0ZwfhqimAlolhgXNhVhmZATIWub"/>
+<div class="card-overlay absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col justify-end p-4">
+<h3 class="font-headline-md text-label-md md:text-headline-md text-on-surface mb-1 truncate">Aperture</h3>
+<div class="flex items-center gap-2 font-metadata text-metadata text-on-surface-variant mb-3">
+<span class="border border-surface-variant px-1 text-[10px] uppercase">HD</span>
+<span>Gallery</span>
+</div>
+<div class="flex gap-2">
+<button aria-label="View" class="w-8 h-8 rounded-full bg-on-surface text-surface flex items-center justify-center cta-interactive">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+<button aria-label="Remove from List" class="w-8 h-8 rounded-full bg-surface/50 backdrop-blur-md text-on-surface border border-surface-variant flex items-center justify-center hover:border-primary-container transition-colors">
+<span class="material-symbols-outlined text-[20px]">check</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Grid Item 7 -->
+<div class="relative w-full aspect-[2/3] rounded-DEFAULT overflow-hidden bg-surface-container-highest card-hover-effect group cursor-pointer">
+<img alt="Finance Dashboard App" class="w-full h-full object-cover" data-alt="A dark mode dashboard interface graphic showing abstract financial charts rising in bright red against a pure black background. Minimalist tech aesthetic, cinematic studio lighting on glass-like UI panels. Professional, high-end design visual." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAzG4UI3ANrV9gAzf2h0kcLrzSuSwbc7er4vttOKMvdOMNcXkSShj76SCWwlhowK8R56dImoSLr1L-DkerMWFLo5yqRDbKGlpJjiQzDsOXBoEvhVI6Yjtp4qRWLQGiZ-VT-4cAkL37ptKVouEmr8hyzw-g1RsVBfYYJ5xZGZnBeQtmdO7fqJngZrrCj31RrdMDYP5mkJXwwbD7BEbwWLGrP4Mc5Xy4BSAdi2REuv9so4TAhjQYqrICz"/>
+<div class="card-overlay absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col justify-end p-4">
+<h3 class="font-headline-md text-label-md md:text-headline-md text-on-surface mb-1 truncate">Market Flux</h3>
+<div class="flex items-center gap-2 font-metadata text-metadata text-on-surface-variant mb-3">
+<span>Utility</span>
+<span>Live</span>
+</div>
+<div class="flex gap-2">
+<button aria-label="Open" class="w-8 h-8 rounded-full bg-on-surface text-surface flex items-center justify-center cta-interactive">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+<button aria-label="Remove from List" class="w-8 h-8 rounded-full bg-surface/50 backdrop-blur-md text-on-surface border border-surface-variant flex items-center justify-center hover:border-primary-container transition-colors">
+<span class="material-symbols-outlined text-[20px]">check</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="w-full py-section-gap border-t border-surface-variant bg-background">
+<div class="max-w-container-max mx-auto px-edge-margin-mobile md:px-edge-margin-desktop">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 mb-8">
+<div class="font-display-hero text-headline-md text-primary-container">
+                    STREAMFLIX
+                </div>
+<ul class="flex flex-wrap gap-4 md:gap-8 font-metadata text-metadata text-on-surface-variant">
+<li><a class="text-on-surface-variant hover:underline opacity-80 hover:opacity-100 transition-all duration-500 ease-in-out" href="#">Audio Description</a></li>
+<li><a class="text-on-surface-variant hover:underline opacity-80 hover:opacity-100 transition-all duration-500 ease-in-out" href="#">Help Center</a></li>
+<li><a class="text-on-surface-variant hover:underline opacity-80 hover:opacity-100 transition-all duration-500 ease-in-out" href="#">Gift Cards</a></li>
+<li><a class="text-on-surface-variant hover:underline opacity-80 hover:opacity-100 transition-all duration-500 ease-in-out" href="#">Terms of Use</a></li>
+<li><a class="text-on-surface-variant hover:underline opacity-80 hover:opacity-100 transition-all duration-500 ease-in-out" href="#">Privacy</a></li>
+</ul>
+</div>
+<div class="font-metadata text-metadata text-on-surface-variant opacity-60">
+                © 2024 StreamFlix, Inc.
+            </div>
+</div>
+</footer>
+<script>
+        // Simple script to handle navigation bar background on scroll for mobile if needed, 
+        // though the design implies a fixed blurred background mostly.
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('header');
+            if (window.scrollY > 10) {
+                header.classList.add('shadow-lg');
+            } else {
+                header.classList.remove('shadow-lg');
+            }
+        });
+    </script>
+</body></html>

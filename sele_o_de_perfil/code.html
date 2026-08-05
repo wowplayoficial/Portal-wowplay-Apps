@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Quem está usando? - StreamFlix</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:ital,wght@0,400..700;1,400..700&amp;family=Inter:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary": "#ffb4aa",
+                        "surface-bright": "#393939",
+                        "on-primary": "#690003",
+                        "primary-container": "#e50914",
+                        "surface-container-highest": "#353534",
+                        "on-error-container": "#ffdad6",
+                        "outline": "#af8782",
+                        "inverse-primary": "#c0000c",
+                        "on-tertiary-fixed-variant": "#004689",
+                        "on-surface-variant": "#e9bcb6",
+                        "secondary-fixed": "#ffdad7",
+                        "on-tertiary-container": "#f8f9ff",
+                        "error": "#ffb4ab",
+                        "surface-tint": "#ffb4aa",
+                        "on-secondary-container": "#ffa9a2",
+                        "on-tertiary-fixed": "#001b3c",
+                        "on-surface": "#e5e2e1",
+                        "tertiary": "#a7c8ff",
+                        "on-tertiary": "#003061",
+                        "inverse-on-surface": "#313030",
+                        "surface-container-lowest": "#0e0e0e",
+                        "secondary": "#ffb3ad",
+                        "on-primary-container": "#fff7f6",
+                        "surface-container": "#201f1f",
+                        "on-primary-fixed": "#410001",
+                        "on-background": "#e5e2e1",
+                        "background": "#131313",
+                        "on-secondary-fixed": "#410004",
+                        "on-error": "#690005",
+                        "secondary-container": "#a00216",
+                        "tertiary-fixed-dim": "#a7c8ff",
+                        "surface": "#131313",
+                        "surface-variant": "#353534",
+                        "primary-fixed-dim": "#ffb4aa",
+                        "error-container": "#93000a",
+                        "surface-container-high": "#2a2a2a",
+                        "secondary-fixed-dim": "#ffb3ad",
+                        "inverse-surface": "#e5e2e1",
+                        "tertiary-fixed": "#d5e3ff",
+                        "tertiary-container": "#0072d7",
+                        "on-primary-fixed-variant": "#930007",
+                        "outline-variant": "#5e3f3b",
+                        "surface-dim": "#131313",
+                        "on-secondary-fixed-variant": "#930012",
+                        "surface-container-low": "#1c1b1b",
+                        "on-secondary": "#68000a",
+                        "primary-fixed": "#ffdad5"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "section-gap": "48px",
+                        "edge-margin-desktop": "60px",
+                        "container-max": "1920px",
+                        "edge-margin-tablet": "32px",
+                        "gutter": "8px",
+                        "edge-margin-mobile": "16px"
+                    },
+                    "fontFamily": {
+                        "display-hero": ["Archivo Narrow"],
+                        "label-md": ["Inter"],
+                        "display-hero-mobile": ["Archivo Narrow"],
+                        "metadata": ["Inter"],
+                        "headline-lg": ["Archivo Narrow"],
+                        "body-md": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-md": ["Archivo Narrow"]
+                    },
+                    "fontSize": {
+                        "display-hero": ["72px", { "lineHeight": "80px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "display-hero-mobile": ["40px", { "lineHeight": "44px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "metadata": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface antialiased min-h-screen flex flex-col items-center justify-center relative overflow-hidden">
+<!-- Ambient Background Lighting -->
+<div class="absolute inset-0 bg-gradient-radial from-surface-container-high/50 to-background z-0 pointer-events-none"></div>
+<!-- Main Content Container -->
+<main class="relative z-10 w-full max-w-5xl mx-auto px-edge-margin-mobile md:px-edge-margin-desktop flex flex-col items-center">
+<!-- Brand / Header -->
+<h1 class="font-display-hero-mobile md:font-display-hero text-display-hero-mobile md:text-display-hero text-on-surface mb-12 text-center drop-shadow-2xl">
+            Quem está usando?
+        </h1>
+<!-- Profile Grid -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12 mb-16">
+<!-- Profile 1: Admin -->
+<button class="group flex flex-col items-center focus:outline-none transition-transform duration-300 hover:scale-110">
+<div class="w-24 h-24 md:w-36 md:h-36 rounded-xl overflow-hidden mb-4 border-2 border-transparent group-hover:border-primary-container transition-colors duration-300 shadow-lg group-hover:shadow-2xl">
+<img alt="Admin Profile" class="w-full h-full object-cover" data-alt="A stylized, modern geometric 3D avatar of a smiling character in vivid neon blue and purple hues against a dark cinematic background. High quality, smooth lighting, premium 3D render style fitting a high-end streaming service profile picture." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCzbemxQlE-rJzGKnxMeDgqFCwaN4kVIRllURiM6y5EovGN6OqDyFrGvvy0FvmFfl0L19iBD3IOoTXGj4bb4juGEb_b36B5-YiTCqCT0Q3vktOclKhi5xRiZOtsit4_FYpjSZrEXzFHHLXEtvOoY8xveW_J5x_jULHnFNQuRAW40wym-JgNMbesCZrLWu1cvfm89rgZWSFkNvu6QgBuUC1FD1YSMGsH4IzltsKt0pOrGXKAjSn7CslU"/>
+</div>
+<span class="font-body-lg text-body-lg text-on-surface-variant group-hover:text-on-surface transition-colors duration-300">Admin</span>
+</button>
+<!-- Profile 2: Design Team -->
+<button class="group flex flex-col items-center focus:outline-none transition-transform duration-300 hover:scale-110">
+<div class="w-24 h-24 md:w-36 md:h-36 rounded-xl overflow-hidden mb-4 border-2 border-transparent group-hover:border-primary-container transition-colors duration-300 shadow-lg group-hover:shadow-2xl">
+<img alt="Design Team Profile" class="w-full h-full object-cover" data-alt="A vibrant, abstract 3D avatar featuring flowing ribbons of bright orange and magenta light forming a stylized human silhouette. Cinematic dark background, glossy finish, conveying creativity and design aesthetics for a streaming profile." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCa0Ly3tzgqfJ0gXVal10sLmBbitU5jwDVGZ5kHZ9AtpH8qsZMxi_2tzbsRcFL3V2X0EQD3lt5wHPkR4QdlV2CyQXmxJFFUc4cJ44CbgZVOAljyB5HnDxPRiT69LdJ0Kt6goHrLgoQ3znuvsOkfIkGg36y1il9UNA6557JdOAkLr515xId0ANeCHFYmVUf6Dlo6Ql5HgPgNTZxLD4S1Rc6A_SBMF2tRP5o037Gu5IVc44N5LYN543hM"/>
+</div>
+<span class="font-body-lg text-body-lg text-on-surface-variant group-hover:text-on-surface transition-colors duration-300">Design Team</span>
+</button>
+<!-- Profile 3: Marketing -->
+<button class="group flex flex-col items-center focus:outline-none transition-transform duration-300 hover:scale-110">
+<div class="w-24 h-24 md:w-36 md:h-36 rounded-xl overflow-hidden mb-4 border-2 border-transparent group-hover:border-primary-container transition-colors duration-300 shadow-lg group-hover:shadow-2xl">
+<img alt="Marketing Profile" class="w-full h-full object-cover" data-alt="A sleek, modern 3D avatar depicting a character with glowing cybernetic elements in striking teal and yellow against a deep black void. High contrast, sharp details, premium streaming service profile picture style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB_DBbMn9dTaP9AwXjrjYl9kIB3nGwH6FaJf-oQpE_CEkARLttirS3WpUDigrcC5LlUUIpKGIvuDed5HmHNN7qujv67KcmcRTUfwmsAorH63PjL4t9aYZfawbpk5QmOypHeTGtmPc1UpmSijdjrH_zI8eXveGBSX9DgvWZBagPrI_R8X8OvZnSgsjktnmCsq8vkAZCcHYMzVk4jQjQflhNx6D_b4v-7QREr5YrKefyH0LKD7MlR-y5k"/>
+</div>
+<span class="font-body-lg text-body-lg text-on-surface-variant group-hover:text-on-surface transition-colors duration-300">Marketing</span>
+</button>
+<!-- Profile 4: Guest -->
+<button class="group flex flex-col items-center focus:outline-none transition-transform duration-300 hover:scale-110">
+<div class="w-24 h-24 md:w-36 md:h-36 rounded-xl overflow-hidden mb-4 border-2 border-transparent group-hover:border-primary-container transition-colors duration-300 shadow-lg group-hover:shadow-2xl">
+<img alt="Guest Profile" class="w-full h-full object-cover" data-alt="A minimalist, monochromatic 3D avatar in varying shades of cinematic dark gray and stark white. A subtle, sophisticated silhouette conveying a mysterious or guest user identity on a premium streaming platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD_CkSdkdF_LyuNl0sLDVQEHgpZ8dR4GK_644VdCy7qT-bvH7uxX9zTsxZknVDMQC3FvcNvQD_Br2oYcygVgGHjMtQblDOnrzHvnx9bQNSF3G1DEa770fa5qpK9UYJiTvx-pX9Qw1ionSGXocx-ecPnQoUoJn1hvQE9mwup6vWNlvn9MW-jtPTYS82qmSttNykNMZLd-K2p7P5VqmdhkdVQEjDXdc9DWNhhXeGtPIZZxlo7EqXVarar"/>
+</div>
+<span class="font-body-lg text-body-lg text-on-surface-variant group-hover:text-on-surface transition-colors duration-300">Guest</span>
+</button>
+</div>
+<!-- Manage Profiles Button -->
+<button class="px-8 py-3 border border-surface-variant text-on-surface-variant font-label-md text-label-md uppercase tracking-wider hover:border-on-surface hover:text-on-surface transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-primary-container">
+            Gerenciar Perfis
+        </button>
+</main>
+</body></html>

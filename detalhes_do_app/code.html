@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>StreamFlix - TaskMaster AI</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;600;700;900&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "primary": "#ffb4aa",
+                    "surface-bright": "#393939",
+                    "on-primary": "#690003",
+                    "primary-container": "#e50914",
+                    "surface-container-highest": "#353534",
+                    "on-error-container": "#ffdad6",
+                    "outline": "#af8782",
+                    "inverse-primary": "#c0000c",
+                    "on-tertiary-fixed-variant": "#004689",
+                    "on-surface-variant": "#e9bcb6",
+                    "secondary-fixed": "#ffdad7",
+                    "on-tertiary-container": "#f8f9ff",
+                    "error": "#ffb4ab",
+                    "surface-tint": "#ffb4aa",
+                    "on-secondary-container": "#ffa9a2",
+                    "on-tertiary-fixed": "#001b3c",
+                    "on-surface": "#e5e2e1",
+                    "tertiary": "#a7c8ff",
+                    "on-tertiary": "#003061",
+                    "inverse-on-surface": "#313030",
+                    "surface-container-lowest": "#0e0e0e",
+                    "secondary": "#ffb3ad",
+                    "on-primary-container": "#fff7f6",
+                    "surface-container": "#201f1f",
+                    "on-primary-fixed": "#410001",
+                    "on-background": "#e5e2e1",
+                    "background": "#131313",
+                    "on-secondary-fixed": "#410004",
+                    "on-error": "#690005",
+                    "secondary-container": "#a00216",
+                    "tertiary-fixed-dim": "#a7c8ff",
+                    "surface": "#131313",
+                    "surface-variant": "#353534",
+                    "primary-fixed-dim": "#ffb4aa",
+                    "error-container": "#93000a",
+                    "surface-container-high": "#2a2a2a",
+                    "secondary-fixed-dim": "#ffb3ad",
+                    "inverse-surface": "#e5e2e1",
+                    "tertiary-fixed": "#d5e3ff",
+                    "tertiary-container": "#0072d7",
+                    "on-primary-fixed-variant": "#930007",
+                    "outline-variant": "#5e3f3b",
+                    "surface-dim": "#131313",
+                    "on-secondary-fixed-variant": "#930012",
+                    "surface-container-low": "#1c1b1b",
+                    "on-secondary": "#68000a",
+                    "primary-fixed": "#ffdad5"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "section-gap": "48px",
+                    "edge-margin-desktop": "60px",
+                    "container-max": "1920px",
+                    "edge-margin-tablet": "32px",
+                    "gutter": "8px",
+                    "edge-margin-mobile": "16px"
+            },
+            "fontFamily": {
+                    "display-hero": [
+                            "Archivo Narrow"
+                    ],
+                    "label-md": [
+                            "Inter"
+                    ],
+                    "display-hero-mobile": [
+                            "Archivo Narrow"
+                    ],
+                    "metadata": [
+                            "Inter"
+                    ],
+                    "headline-lg": [
+                            "Archivo Narrow"
+                    ],
+                    "body-md": [
+                            "Inter"
+                    ],
+                    "body-lg": [
+                            "Inter"
+                    ],
+                    "headline-md": [
+                            "Archivo Narrow"
+                    ]
+            },
+            "fontSize": {
+                    "display-hero": [
+                            "72px",
+                            {
+                                    "lineHeight": "80px",
+                                    "letterSpacing": "-0.02em",
+                                    "fontWeight": "700"
+                            }
+                    ],
+                    "label-md": [
+                            "14px",
+                            {
+                                    "lineHeight": "20px",
+                                    "letterSpacing": "0.05em",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "display-hero-mobile": [
+                            "40px",
+                            {
+                                    "lineHeight": "44px",
+                                    "letterSpacing": "-0.01em",
+                                    "fontWeight": "700"
+                            }
+                    ],
+                    "metadata": [
+                            "12px",
+                            {
+                                    "lineHeight": "16px",
+                                    "fontWeight": "500"
+                            }
+                    ],
+                    "headline-lg": [
+                            "32px",
+                            {
+                                    "lineHeight": "40px",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "body-md": [
+                            "16px",
+                            {
+                                    "lineHeight": "24px",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "body-lg": [
+                            "18px",
+                            {
+                                    "lineHeight": "28px",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "headline-md": [
+                            "24px",
+                            {
+                                    "lineHeight": "32px",
+                                    "fontWeight": "600"
+                            }
+                    ]
+            }
+    },
+        },
+      }
+    </script>
+<style>
+        /* Custom scrollbar for horizontal carousels */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        .hero-gradient {
+            background: linear-gradient(to top, #131313 0%, rgba(19,19,19,0.8) 20%, rgba(19,19,19,0.4) 60%, transparent 100%);
+        }
+        
+        .thumbnail-hover {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .thumbnail-hover:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            z-index: 10;
+        }
+        
+        /* Interactive Shine Effect */
+        @keyframes shine {
+            0% { left: -100%; }
+            20% { left: 100%; }
+            100% { left: 100%; }
+        }
+        .btn-shine {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-shine::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%);
+            transform: skewX(-20deg);
+            z-index: 1;
+        }
+        .btn-shine > * {
+            position: relative;
+            z-index: 2;
+        }
+        .btn-shine:hover::after {
+            animation: shine 1.5s infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .btn-shine:hover::after {
+                animation: none;
+            }
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen overflow-x-hidden selection:bg-primary-container selection:text-white">
+<!-- TopNavBar -->
+<nav class="bg-black/70 backdrop-blur-xl text-primary-container font-body-md text-body-md fixed top-0 w-full z-50 bg-gradient-to-b from-black/80 to-transparent flex justify-between items-center w-full px-edge-margin-mobile md:px-edge-margin-desktop py-4 transition-all duration-500 ease-in-out">
+<div class="flex items-center gap-8">
+<a class="font-display-hero text-headline-lg font-black text-primary-container tracking-tighter" href="#">STREAMFLIX</a>
+<div class="hidden md:flex items-center gap-6">
+<a class="text-on-surface-variant font-medium hover:text-on-surface transition-colors duration-300" href="#">Home</a>
+<a class="text-on-surface-variant font-medium hover:text-on-surface transition-colors duration-300" href="#">My List</a>
+<a class="text-on-surface font-bold border-b-2 border-primary-container pb-1 hover:text-on-surface transition-colors duration-300" href="#">Categories</a>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<button aria-label="Search" class="text-on-surface hover:text-primary-container transition-colors">
+<span class="material-symbols-outlined text-[24px]">search</span>
+</button>
+<button aria-label="Notifications" class="text-on-surface hover:text-primary-container transition-colors">
+<span class="material-symbols-outlined text-[24px]">notifications</span>
+</button>
+<div class="w-8 h-8 rounded-DEFAULT overflow-hidden cursor-pointer border border-transparent hover:border-on-surface transition-all">
+<img alt="User profile avatar" class="w-full h-full object-cover" data-alt="A small, stylized profile avatar in a cinematic dark mode setting. The avatar features a minimalist, futuristic character headshot rendered in high-contrast lighting with a subtle glowing edge, fitting a premium entertainment platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAIhtuJ1J4M-eobYg4FLpiFCeimRYInh-q1J05hELZpoKl_N25Z4kMdjAdzkb0qBciByW2fFOAciSvmNMLP3KZQuCDkTUjfhtUARX1ood4jHSo3tXuxSfOTFH9yex3mtBYhG86IzObHUldAYiDdQL3YrA0lDFMwwTdz18GC-in8Nz5Gdfslbtd164ixqX-WwB2cgWY-hNPE11EHJhgs8U4zHnnhHGN-6BE2ClR9_LenKNjhVlLPlhCt"/>
+</div>
+</div>
+</nav>
+<!-- Main Content Area - App Details Hero -->
+<main class="relative pt-0">
+<!-- Hero Background -->
+<div class="absolute inset-0 w-full h-[870px] md:h-[921px] z-0">
+<div class="absolute inset-0 bg-cover bg-center" data-alt="A cinematic, high-resolution screenshot of a sophisticated AI task management application interface floating in a dark, atmospheric void. The interface shows sleek, dark-mode dashboards with glowing neon accents, intricate data visualizations, and modern typography. The lighting is dramatic, with soft edge illumination separating the UI elements from the deep black background. The overall mood is premium, productive, and futuristic." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAqtDSfxGeEBSyamSsVfCGMdcn3HpnkXyJ1PhO9F3ypiXRed1sSVE3MX_KGIgPqk0DnOk7-GD1u18637bWtM7pzInyYHuj-KcNrINpqi6yho0OUrnEHnlJ2sJYbJlkVrxY62qcav6FTI_0U3_R_T6Ot8Ws7K8QPl84uTVdFc3Pp_mzV0cedqtUIGkewotojff2c4fpR7cyZlk8tOqtfltff65lPwqSxSNibSnr__sdQ8uYz4RprL9o0')"></div>
+<div class="absolute inset-0 hero-gradient"></div>
+<div class="absolute inset-0 bg-black/40 backdrop-blur-[2px]"></div> <!-- Additional dimming -->
+</div>
+<!-- Details Container -->
+<div class="relative z-10 max-w-container-max mx-auto px-edge-margin-mobile md:px-edge-margin-desktop pt-[256px] md:pt-[358px] pb-section-gap flex flex-col md:flex-row gap-8 md:gap-16">
+<!-- Left Side: Core Info -->
+<div class="flex-1 max-w-3xl flex flex-col gap-6 animate-fade-in-up">
+<!-- App Title & Metadata -->
+<div class="space-y-4">
+<h1 class="font-display-hero-mobile text-display-hero-mobile md:font-display-hero md:text-display-hero text-on-surface drop-shadow-lg">
+                        TaskMaster AI
+                    </h1>
+<div class="flex flex-wrap items-center gap-4 text-on-surface-variant font-metadata text-metadata">
+<span class="px-2 py-1 bg-surface-container-highest rounded border border-surface-variant text-on-surface font-semibold">Productivity</span>
+<div class="flex items-center text-primary-container">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]">star_half</span>
+<span class="ml-1 text-on-surface-variant">4.8 (12k)</span>
+</div>
+<span>2024</span>
+<span class="px-1 border border-on-surface-variant rounded text-[10px] uppercase tracking-wider">E</span>
+</div>
+</div>
+<!-- Description -->
+<p class="font-body-lg text-body-lg text-on-surface text-opacity-90 max-w-2xl leading-relaxed drop-shadow-md">
+                    Eleve sua produtividade a um novo patamar com o TaskMaster AI. Este assistente inteligente não apenas organiza suas tarefas, mas aprende com seus hábitos para otimizar sua rotina. Integração perfeita com suas ferramentas favoritas e sugestões proativas para garantir que você foque no que realmente importa.
+                </p>
+<!-- Actions -->
+<div class="flex items-center gap-4 pt-4">
+<button class="bg-primary-container text-white font-label-md text-label-md px-8 py-3 rounded-DEFAULT flex items-center justify-center gap-2 hover:bg-inverse-primary transition-all duration-300 hover:scale-105 transform shadow-lg hover:shadow-[0_8px_30px_rgba(229,9,20,0.5)] cursor-pointer btn-shine motion-reduce:transition-none motion-reduce:hover:scale-100">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+                        Lançar Aplicativo
+                    </button>
+<button class="bg-surface-variant/50 backdrop-blur-md text-on-surface font-label-md text-label-md w-12 h-12 rounded-full flex items-center justify-center border border-on-surface/20 hover:border-on-surface hover:bg-surface-variant transition-all hover:scale-110 transform duration-300">
+<span class="material-symbols-outlined">add</span>
+</button>
+<button class="bg-surface-variant/50 backdrop-blur-md text-on-surface font-label-md text-label-md w-12 h-12 rounded-full flex items-center justify-center border border-on-surface/20 hover:border-on-surface hover:bg-surface-variant transition-all hover:scale-110 transform duration-300">
+<span class="material-symbols-outlined">thumb_up</span>
+</button>
+</div>
+</div>
+<!-- Right Side: Secondary Info -->
+<div class="w-full md:w-80 flex flex-col gap-8 pt-8 md:pt-0 border-t md:border-t-0 md:border-l border-surface-variant md:pl-8">
+<!-- Developer Info -->
+<div>
+<h3 class="font-metadata text-metadata text-on-surface-variant uppercase tracking-widest mb-2">Desenvolvedor</h3>
+<p class="font-body-md text-body-md text-on-surface hover:underline cursor-pointer">Nexus Tech Solutions</p>
+</div>
+<!-- Requirements -->
+<div>
+<h3 class="font-metadata text-metadata text-on-surface-variant uppercase tracking-widest mb-2">Requisitos do Sistema</h3>
+<ul class="space-y-2">
+<li class="flex justify-between items-center text-sm border-b border-surface-variant/50 pb-1">
+<span class="text-on-surface-variant">SO</span>
+<span class="text-on-surface font-medium">Web / Nuvem</span>
+</li>
+<li class="flex justify-between items-center text-sm border-b border-surface-variant/50 pb-1">
+<span class="text-on-surface-variant">Conexão</span>
+<span class="text-on-surface font-medium">Banda Larga</span>
+</li>
+<li class="flex justify-between items-center text-sm pb-1">
+<span class="text-on-surface-variant">Integração</span>
+<span class="text-on-surface font-medium">Google, Microsoft</span>
+</li>
+</ul>
+</div>
+<!-- Tags -->
+<div>
+<h3 class="font-metadata text-metadata text-on-surface-variant uppercase tracking-widest mb-2">Tags</h3>
+<div class="flex flex-wrap gap-2">
+<span class="text-xs bg-surface-container py-1 px-2 rounded-DEFAULT text-on-surface-variant hover:text-on-surface cursor-pointer transition-colors">IA</span>
+<span class="text-xs bg-surface-container py-1 px-2 rounded-DEFAULT text-on-surface-variant hover:text-on-surface cursor-pointer transition-colors">Gestão</span>
+<span class="text-xs bg-surface-container py-1 px-2 rounded-DEFAULT text-on-surface-variant hover:text-on-surface cursor-pointer transition-colors">Equipes</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Apps Semelhantes Carousel -->
+<section class="max-w-container-max mx-auto px-edge-margin-mobile md:px-edge-margin-desktop py-section-gap">
+<h2 class="font-headline-md text-headline-md text-on-surface mb-6 flex items-center gap-2 group cursor-pointer w-fit">
+                Apps Semelhantes
+                <span class="material-symbols-outlined opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-primary-container">arrow_forward_ios</span>
+</h2>
+<div class="relative group">
+<!-- Carousel Container -->
+<div class="flex gap-gutter overflow-x-auto hide-scrollbar snap-x pb-8 pt-4 -mx-edge-margin-mobile px-edge-margin-mobile md:-mx-edge-margin-desktop md:px-edge-margin-desktop">
+<!-- Item 1 -->
+<div class="flex-none w-40 md:w-64 snap-start thumbnail-hover relative rounded-DEFAULT overflow-hidden aspect-[2/3] bg-surface-container">
+<img alt="Similar App 1" class="w-full h-full object-cover" data-alt="A portrait-oriented promotional poster for a digital workspace app. The image features a clean, minimalist 3D rendering of floating documents and interconnected geometric nodes against a deep slate gray background. The lighting is dramatic, highlighting a central glowing blue core, representing connectivity and organization." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBpir2mGq1oHBsUlPfIUKeHQ26wKvULO4-LV6K_OQ52s5jmU2HYTn563SmOqT6thavkbdX28-bGN_d005Vl2cuBmT5p5pFSudI5yMDWmVYtgctSYWDKrQMGQOyjq13zcbHfmRVv83wp4hruKXvr0lXl0TB9jFZ65roISmYi6QmnVF7w-1UZ_BCwNN-roxgBYTR4lnU61Gt6oGvmMtPgpJwQsUDps9dCKEGjolo7pqNMvxDxJoXpeaVk"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
+<h4 class="font-label-md text-label-md text-on-surface truncate">FlowState Workspace</h4>
+<div class="flex items-center gap-2 text-xs text-on-surface-variant mt-1">
+<span class="text-primary-container flex items-center"><span class="material-symbols-outlined text-[12px] mr-1" style="font-variation-settings: 'FILL' 1;">star</span>4.5</span>
+<span>Design</span>
+</div>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="flex-none w-40 md:w-64 snap-start thumbnail-hover relative rounded-DEFAULT overflow-hidden aspect-[2/3] bg-surface-container">
+<img alt="Similar App 2" class="w-full h-full object-cover" data-alt="A portrait poster for an analytics dashboard application. Dark cinematic theme featuring abstract glowing charts, neon orange data lines, and subtle grid patterns over a pure black background. The visual suggests high-end data processing and insights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAdlIdGmmcGOd79vjMlyPmt6IF9boBFTSWVMazKZrYLQ4NMnu_OR6FEosNRph79yOu2xrp9ffngFCnnTYQni6EZuDdvGXkkDVBhOP0pvyK4awqIVMLXoGf7imE3t_UYhtYfcgP_cvGzxkQYcKdVpYfPCbb0lpUZ2gnaN2r3OcCzx1k2FjelWgwDfISYDxak0_E44GzjlHAxQwpDLKwZNCQ2n7t6pWcoexFm7uRCCXkDu0w76snifLVp"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
+<h4 class="font-label-md text-label-md text-on-surface truncate">DataSync Pro</h4>
+<div class="flex items-center gap-2 text-xs text-on-surface-variant mt-1">
+<span class="text-primary-container flex items-center"><span class="material-symbols-outlined text-[12px] mr-1" style="font-variation-settings: 'FILL' 1;">star</span>4.9</span>
+<span>Analytics</span>
+</div>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="flex-none w-40 md:w-64 snap-start thumbnail-hover relative rounded-DEFAULT overflow-hidden aspect-[2/3] bg-surface-container">
+<img alt="Similar App 3" class="w-full h-full object-cover" data-alt="A cinematic poster for a team communication tool. Visualizes soundwaves and message bubbles rendered in sleek, translucent glassmorphism materials floating in a dark, atmospheric void. Subtle magenta and cyan rim lights define the shapes." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCWgMf2YNqDDIwcvtMhGso2NohhTBtXtvrUWMPq7vRL44z4IuUgNYbLQC-X5sjhmpOs4t1fO8Ftud9Bl-Mq5hnfs5EP8Wq2UBSi4QfbgcduLmQmd1dW76gEBbrD8W3QmfRjBz8066fCfOGqv1Y6xaeD713CQqHalyR9JXTTAQbFfBFy3UrQfL_AlC7q0-9z8qf57PpWb5vbnDm31wGIRScJtKpjKvWQR4fdEVfrl1Y8w5aWT1VN_OtX"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
+<h4 class="font-label-md text-label-md text-on-surface truncate">CommHub</h4>
+<div class="flex items-center gap-2 text-xs text-on-surface-variant mt-1">
+<span class="text-primary-container flex items-center"><span class="material-symbols-outlined text-[12px] mr-1" style="font-variation-settings: 'FILL' 1;">star</span>4.2</span>
+<span>Comunicação</span>
+</div>
+</div>
+</div>
+<!-- Item 4 -->
+<div class="flex-none w-40 md:w-64 snap-start thumbnail-hover relative rounded-DEFAULT overflow-hidden aspect-[2/3] bg-surface-container">
+<img alt="Similar App 4" class="w-full h-full object-cover" data-alt="A dark-themed poster for a time-tracking application. Features a stylized, abstract hourglass or clock mechanism constructed from glowing digital lines and particles on a deep charcoal background, emphasizing efficiency and precision." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC4Qv10sxSnZ4AT7F9mG_g_tJ6SuQ6j59lYTXlmAcRPdDSjoTJvimpmFFFOxgn_1jcMwlce3gDoUSn8R0qrJH2qPFo4zz1LqYeyBrNSOgvnKdCJq4Jkt5FOhu1DpKu8prF26G8uC9OpDrlLsdMGumawKWbFAUD0xtz1EQQ2Yxqifia1gTnRVhfTTr82bViuugkqJ9xwpkVG6g0B_MFrYwtikdfM4GFx-fxs7ZH3NbIKEykv6kdoWy_p"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
+<h4 class="font-label-md text-label-md text-on-surface truncate">TimeTracker X</h4>
+<div class="flex items-center gap-2 text-xs text-on-surface-variant mt-1">
+<span class="text-primary-container flex items-center"><span class="material-symbols-outlined text-[12px] mr-1" style="font-variation-settings: 'FILL' 1;">star</span>4.6</span>
+<span>Produtividade</span>
+</div>
+</div>
+</div>
+<!-- Peek element to suggest scrolling -->
+<div class="flex-none w-20 md:w-32 snap-start relative rounded-l-DEFAULT overflow-hidden aspect-[2/3] bg-surface-container opacity-50">
+<img alt="More apps" class="w-full h-full object-cover" data-alt="A generic dark mode abstract background pattern, softly blurred, acting as a placeholder for partially visible content at the edge of a carousel." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBurkF6LW6l2Y68Mev6BNkjJKhp8Q8NmYZo6cCg76dKF4IVO2HeGmiO35H3iCUWIwHGDHhbMv8qSjzSIeICakPDH3lmk-odqYKDIATENn01nNBplsSkmZtsw3_1MvZC3_WEabk2gnnyFrVuKhrRKodZaXJThCByuvJkm5sn3VE-kcx1OQcDDQAFagTnJwjeanLLqy51flSAy8qFCulCmGaO_Bgam5LTuSfySOR-ZpWXVmCF7kKtKRkf"/>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-background text-primary font-metadata text-metadata w-full py-section-gap border-t border-surface-variant max-w-container-max mx-auto px-edge-margin-mobile md:px-edge-margin-desktop opacity-80 hover:opacity-100 mt-12">
+<div class="flex flex-col gap-6">
+<div class="font-display-hero text-headline-md text-primary-container">
+                STREAMFLIX
+            </div>
+<div class="flex flex-wrap gap-4 md:gap-8">
+<a class="text-on-surface-variant hover:underline transition-all" href="#">Audio Description</a>
+<a class="text-on-surface-variant hover:underline transition-all" href="#">Help Center</a>
+<a class="text-on-surface-variant hover:underline transition-all" href="#">Gift Cards</a>
+<a class="text-on-surface-variant hover:underline transition-all" href="#">Terms of Use</a>
+<a class="text-on-surface-variant hover:underline transition-all" href="#">Privacy</a>
+</div>
+<div class="text-on-surface-variant pt-4 text-xs">
+                © 2024 StreamFlix, Inc.
+            </div>
+</div>
+</footer>
+<style>
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+    </style>
+</body></html>

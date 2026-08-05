@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>StreamFlix - App Catalog</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;600;700;900&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary": "#ffb4aa",
+                        "surface-bright": "#393939",
+                        "on-primary": "#690003",
+                        "primary-container": "#e50914",
+                        "surface-container-highest": "#353534",
+                        "on-error-container": "#ffdad6",
+                        "outline": "#af8782",
+                        "inverse-primary": "#c0000c",
+                        "on-tertiary-fixed-variant": "#004689",
+                        "on-surface-variant": "#e9bcb6",
+                        "secondary-fixed": "#ffdad7",
+                        "on-tertiary-container": "#f8f9ff",
+                        "error": "#ffb4ab",
+                        "surface-tint": "#ffb4aa",
+                        "on-secondary-container": "#ffa9a2",
+                        "on-tertiary-fixed": "#001b3c",
+                        "on-surface": "#e5e2e1",
+                        "tertiary": "#a7c8ff",
+                        "on-tertiary": "#003061",
+                        "inverse-on-surface": "#313030",
+                        "surface-container-lowest": "#0e0e0e",
+                        "secondary": "#ffb3ad",
+                        "on-primary-container": "#fff7f6",
+                        "surface-container": "#201f1f",
+                        "on-primary-fixed": "#410001",
+                        "on-background": "#e5e2e1",
+                        "background": "#131313",
+                        "on-secondary-fixed": "#410004",
+                        "on-error": "#690005",
+                        "secondary-container": "#a00216",
+                        "tertiary-fixed-dim": "#a7c8ff",
+                        "surface": "#131313",
+                        "surface-variant": "#353534",
+                        "primary-fixed-dim": "#ffb4aa",
+                        "error-container": "#93000a",
+                        "surface-container-high": "#2a2a2a",
+                        "secondary-fixed-dim": "#ffb3ad",
+                        "inverse-surface": "#e5e2e1",
+                        "tertiary-fixed": "#d5e3ff",
+                        "tertiary-container": "#0072d7",
+                        "on-primary-fixed-variant": "#930007",
+                        "outline-variant": "#5e3f3b",
+                        "surface-dim": "#131313",
+                        "on-secondary-fixed-variant": "#930012",
+                        "surface-container-low": "#1c1b1b",
+                        "on-secondary": "#68000a",
+                        "primary-fixed": "#ffdad5"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "section-gap": "48px",
+                        "edge-margin-desktop": "60px",
+                        "container-max": "1920px",
+                        "edge-margin-tablet": "32px",
+                        "gutter": "8px",
+                        "edge-margin-mobile": "16px"
+                    },
+                    "fontFamily": {
+                        "display-hero": ["Archivo Narrow"],
+                        "label-md": ["Inter"],
+                        "display-hero-mobile": ["Archivo Narrow"],
+                        "metadata": ["Inter"],
+                        "headline-lg": ["Archivo Narrow"],
+                        "body-md": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-md": ["Archivo Narrow"]
+                    },
+                    "fontSize": {
+                        "display-hero": ["72px", { "lineHeight": "80px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "display-hero-mobile": ["40px", { "lineHeight": "44px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "metadata": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .nav-scrolled {
+            @apply bg-black/70 backdrop-blur-xl bg-gradient-to-b from-black/80 to-transparent;
+        }
+
+        .card-hover:hover {
+            transform: scale(1.05);
+            z-index: 10;
+        }
+
+        /* Shine Effect Keyframes & Classes */
+        @keyframes shine {
+            0% { transform: translateX(-150%) skewX(-15deg); }
+            100% { transform: translateX(150%) skewX(-15deg); }
+        }
+
+        .btn-shine-effect {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-shine-effect::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transform: translateX(-150%) skewX(-15deg);
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .btn-shine-effect:hover::after {
+                animation: shine 1.2s infinite ease-in-out;
+            }
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md overflow-x-hidden min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 transition-all duration-500 ease-in-out" id="main-nav">
+<div class="flex justify-between items-center w-full px-edge-margin-mobile md:px-edge-margin-desktop py-4">
+<div class="flex items-center gap-8">
+<a class="font-display-hero text-headline-lg font-black text-primary-container tracking-tighter" href="#">STREAMFLIX</a>
+<nav class="hidden md:flex gap-6">
+<a class="text-on-surface font-bold border-b-2 border-primary-container pb-1" href="#">Home</a>
+<a class="text-on-surface-variant font-medium hover:text-on-surface transition-colors duration-300" href="#">My List</a>
+<a class="text-on-surface-variant font-medium hover:text-on-surface transition-colors duration-300" href="#">Categories</a>
+</nav>
+</div>
+<div class="flex items-center gap-6">
+<button class="text-on-surface-variant hover:text-on-surface transition-colors duration-300">
+<span class="material-symbols-outlined">search</span>
+</button>
+<button class="text-on-surface-variant hover:text-on-surface transition-colors duration-300">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<div class="w-8 h-8 rounded bg-surface-variant overflow-hidden cursor-pointer">
+<img alt="User profile avatar" class="w-full h-full object-cover" data-alt="A minimalist user profile avatar showing a stylized geometric face in cinematic dark mode tones, utilizing deep blacks, stark whites, and a subtle glowing red accent, matching the premium StreamFlix UI style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA-e2oI4TRqfkhPAbt3quzHjdzybbd_JcBKckaYlw_EEZqiQ7aopcOkQQCUtOebcAFf6WQ5JAni1vaIyT9xCtuQxfw8x0lLFChRv3QfUGPCP0QSh3jq2LL6sJJGf2oaaynTRXkuaPh1pMcVk207eclXa6gbTP-Lca8FybcAbhCFVuAZfr8F2NB4Du8p4HKflX9CKhTYHnP3yoR_wCqGNA_uZoan9uaomFUipaHPk3p1cPcILUVpCXjp"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-grow pb-section-gap">
+<!-- Hero Section -->
+<section class="relative w-full h-[819px] min-h-[600px] flex items-end pb-24 md:pb-32">
+<div class="absolute inset-0 z-0">
+<div class="absolute inset-0 bg-cover bg-center w-full h-full" data-alt="A massive, cinematic, hyper-realistic rendering of a sophisticated coding environment floating in a dark void. Glowing screens with neon blue and bright red syntax highlighting illuminate the scene. Deep black shadows dominate, conveying a premium, intense, noir-inspired technical atmosphere that fits the StreamFlix dark mode aesthetic." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBvHn48XVFjk2SQNmMYzQKjebynO2cnsT6LpZyImOPCLNvmfw5Z4HOLad51sTiEstW-rt_3FInwhLqotvxB0NbjyXHVxHrWu9aF2rMzUQUl0o-uoJ6euGv8V8Tv7KG6fhQ5Yi01-FahGLWD-RHH_m_aDu9IneEBZc7Y9dlPwDBBXh8WZfW1y8kVHyUozpe5VeYdFNnbnYEq70lntsc1AtQxqoYqQHVM129AnFetQzk7uhGsfagj_wGZ')"></div>
+<!-- Gradient Overlay -->
+<div class="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent"></div>
+<div class="absolute inset-0 bg-gradient-to-r from-background via-background/40 to-transparent"></div>
+</div>
+<div class="relative z-10 w-full px-edge-margin-mobile md:px-edge-margin-desktop max-w-container-max mx-auto">
+<h1 class="font-display-hero-mobile md:font-display-hero text-display-hero-mobile md:text-display-hero mb-4 text-on-surface w-full md:w-2/3 lg:w-1/2">CodeEditor Pro</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-8 max-w-2xl text-shadow">A mais avançada e imersiva experiência de desenvolvimento web. Construa, teste e implante com ferramentas de nível cinematográfico diretamente no seu navegador.</p>
+<div class="flex flex-wrap gap-4">
+<button class="btn-shine-effect bg-primary-container text-white px-8 py-3 rounded font-label-md text-label-md flex items-center gap-2 cursor-pointer transition-all duration-300 hover:scale-105 hover:bg-red-500 hover:shadow-[0_8px_30px_rgb(229,9,20,0.5)]">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+                        Abrir Agora
+                    </button>
+<button class="bg-surface-variant/40 backdrop-blur-md border border-outline/30 text-white px-8 py-3 rounded font-label-md text-label-md flex items-center gap-2 hover:bg-surface-variant/60 transition-colors duration-300">
+<span class="material-symbols-outlined">info</span>
+                        Mais Informações
+                    </button>
+</div>
+</div>
+</section>
+<!-- Content Rails -->
+<div class="space-y-section-gap mt-[-10vh] relative z-20">
+<!-- Rail: Mais Populares -->
+<section class="w-full">
+<h2 class="font-headline-md text-headline-md px-edge-margin-mobile md:px-edge-margin-desktop mb-4 text-on-surface">Mais Populares</h2>
+<div class="flex overflow-x-auto gap-gutter px-edge-margin-mobile md:px-edge-margin-desktop pb-8 no-scrollbar snap-x">
+<!-- Cards -->
+<div class="min-w-[160px] md:min-w-[240px] aspect-[2/3] relative rounded-md overflow-hidden bg-surface-container card-hover transition-transform duration-300 cursor-pointer snap-start shadow-xl">
+<img class="absolute inset-0 w-full h-full object-cover" data-alt="A highly stylized, minimalist icon for an IDE app. Deep black background with a glowing neon red brackets symbol. Cinematic lighting, premium high-contrast noir aesthetic suitable for a modern tech catalog cover." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD3ajhyk4Q1sL7nzAtCCvW7IllW12oot1iqvxrWl6zDGwNAJLIteJoGdLTvbs9gtf_bLToEbz6FigDXkQKEyn7h7EgoIxAbKNKMBLCmoz4zdtGsIXeJu6kqu3D1xwr-hM7dv-ZfrImRvt_bQA5qsHDyPo99u4F5B22Q30Q2ABm1K1eRk3ZTEovkYtZ3rQdozgMJb0viEbF4VTIKyT7V8KJ4h2D0gT06zZyQtKwNBe92QZDJOEl9B8l0"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent p-4 flex flex-col justify-end">
+<span class="font-label-md text-label-md text-white">DevStudio</span>
+</div>
+</div>
+<!-- Repeat placeholders for rail items -->
+<div class="min-w-[160px] md:min-w-[240px] aspect-[2/3] relative rounded-md overflow-hidden bg-surface-container card-hover transition-transform duration-300 cursor-pointer snap-start shadow-xl">
+<img class="absolute inset-0 w-full h-full object-cover" data-alt="A sleek, dark mode logo for a vector graphics tool. A vibrant red pen tool path over a deep charcoal canvas. Dramatic shadows, minimalist and cinematic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC5enAw4lQVRhpoQ0BuXuEpXk9uimXiPN2cgwprfYmItU2iSTpVOvzTylp62kWczMwho9Zmbo3qE0WiO6zaqp-oKzTtG4vLReMPk-2-9zbyjAexMuopO5OUHDUv8RBV9dywwDMcc5NP7JBde7sWf1Qnzb9c5yg3503Q2vy_6EEQ1_f_SRS1e6wplAoraSjqXP8qVuiKCBlv8538bd_GlbIw38NWdXGJ46HXTB0Fp2dVeA4cG_QT-qZk"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent p-4 flex flex-col justify-end">
+<span class="font-label-md text-label-md text-white">VectorFlow</span>
+</div>
+</div>
+<div class="min-w-[160px] md:min-w-[240px] aspect-[2/3] relative rounded-md overflow-hidden bg-surface-container card-hover transition-transform duration-300 cursor-pointer snap-start shadow-xl">
+<img class="absolute inset-0 w-full h-full object-cover" data-alt="A futuristic terminal app icon. A glowing green cursor against a pitch black screen. Heavy vignette, premium cinematic dark UI style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBTYHG1YSKOTZm1cXcMMrQRrGiw9l6p9SlHdUET5QsN9UZbzIGXuPqXtjmPK_dknMje9KrZanrJWE-fGoqRNfPOGbL8Im72-RCdFzTT1LyIzES3aIMlrYjyu4GQSFJ9Ty7mv8npRjUrWY4RVbN9Kiuc_gSljWca10KCihMdQTe_ScihSDOdC2TS1ZYrKgL2XKMgxLvdeLNxlRQcejmY9OMGJzeCrypFpFFi4hdEsVGxpTkzhnngVSrI"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent p-4 flex flex-col justify-end">
+<span class="font-label-md text-label-md text-white">TermX</span>
+</div>
+</div>
+<div class="min-w-[160px] md:min-w-[240px] aspect-[2/3] relative rounded-md overflow-hidden bg-surface-container card-hover transition-transform duration-300 cursor-pointer snap-start shadow-xl">
+<img class="absolute inset-0 w-full h-full object-cover" data-alt="A cinematic 3D render of a database cylinder icon. Matte black metallic finish with intense red glowing accent lines. Moody lighting, dark background, premium tech design." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCoUA33t_Nuvg-ZsOwFXcp22xHYdTiuPoxdZPcV8B_iGYF1OdzN6PtxNzH6PLOFHVV68av8oBhlhDTkCFPMl43raNxCNKG3lBPvVIQE_EuPfEsOyr4yyX8kvRq961RjeDj2Vusz3q_TdajUOGAAck0LxV1grrEyrXLE6aXhMySy4Yjr7Fl3gkJioymFQ7L3vl8JPfBKJ0H6k5GBNsBLTd_DeqwILBtJNKMm_DY3qEZwd-1z_cCKd0kJ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent p-4 flex flex-col justify-end">
+<span class="font-label-md text-label-md text-white">DataCore</span>
+</div>
+</div>
+<div class="min-w-[160px] md:min-w-[240px] aspect-[2/3] relative rounded-md overflow-hidden bg-surface-container card-hover transition-transform duration-300 cursor-pointer snap-start shadow-xl">
+<img class="absolute inset-0 w-full h-full object-cover" data-alt="A minimalist cloud storage icon. Dark gray wispy cloud shape with a striking crimson red up arrow. Set in a deep black void with soft volumetric lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCPUcgwKmn22lA2Aghag8shcl7p292wncxWk2Mb1UbU-5i4T0QDc4VmZbQtkd61FvYRZIDNLRVyg7WNosZcWig9djxzs2BjwFAPbFxRWaLxa4ri2PiJkWL-C43F3BwcGJ8SaujUuEYTasEhg2Z0AD9wIaQ61KIpmYY2ob-GbSO5sPGGb9jzSSxJqO2UoKoo86r9zEL20wVjc82KUGteNftpQ6RVcMrTasjl7Cl5lGU9qUbyzp3KxiOS"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent p-4 flex flex-col justify-end">
+<span class="font-label-md text-label-md text-white">CloudSync</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Footer -->
+<footer class="bg-background text-primary font-metadata text-metadata w-full py-section-gap border-t border-surface-variant max-w-container-max mx-auto px-edge-margin-mobile md:px-edge-margin-desktop">
+<div class="flex flex-col gap-6">
+<h3 class="font-display-hero text-headline-md text-primary-container">STREAMFLIX</h3>
+<div class="flex flex-wrap gap-4 md:gap-8">
+<a class="text-on-surface-variant hover:underline opacity-80 hover:opacity-100 transition-all" href="#">Audio Description</a>
+<a class="text-on-surface-variant hover:underline opacity-80 hover:opacity-100 transition-all" href="#">Help Center</a>
+<a class="text-on-surface-variant hover:underline opacity-80 hover:opacity-100 transition-all" href="#">Gift Cards</a>
+<a class="text-on-surface-variant hover:underline opacity-80 hover:opacity-100 transition-all" href="#">Terms of Use</a>
+<a class="text-on-surface-variant hover:underline opacity-80 hover:opacity-100 transition-all" href="#">Privacy</a>
+</div>
+<p class="text-on-surface-variant mt-4">© 2024 StreamFlix, Inc.</p>
+</div>
+</footer>
+<script>
+        // Change nav background on scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('main-nav');
+            if (window.scrollY > 50) {
+                nav.classList.add('nav-scrolled');
+            } else {
+                nav.classList.remove('nav-scrolled');
+            }
+        });
+    </script>
+</body></html>

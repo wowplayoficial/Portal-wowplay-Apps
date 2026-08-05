@@ -1,0 +1,52 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+</IfModule>
+
+# ----------------------------------------------------------------------
+# Proteção de pastas internas contra acesso direto pelo navegador
+# ----------------------------------------------------------------------
+# Quando o projeto é servido a partir de uma pasta pública do servidor
+# (ex.: htdocs/ no XAMPP), estes arquivos/pastas nunca devem ser
+# acessíveis diretamente por URL. A entrada única da aplicação é
+# public/index.php.
+# ----------------------------------------------------------------------
+
+RewriteRule ^app(/|$) - [F,L]
+RewriteRule ^bootstrap(/|$) - [F,L]
+RewriteRule ^config(/|$) - [F,L]
+RewriteRule ^database(/|$) - [F,L]
+RewriteRule ^docs(/|$) - [F,L]
+RewriteRule ^resources(/|$) - [F,L]
+RewriteRule ^routes(/|$) - [F,L]
+RewriteRule ^storage(/|$) - [F,L]
+RewriteRule ^tests(/|$) - [F,L]
+RewriteRule ^vendor(/|$) - [F,L]
+
+RewriteRule ^\.env - [F,L]
+RewriteRule ^\.env\.example - [F,L]
+RewriteRule ^artisan$ - [F,L]
+RewriteRule ^composer\.(json|lock)$ - [F,L]
+RewriteRule ^package\.json$ - [F,L]
+RewriteRule ^package-lock\.json$ - [F,L]
+RewriteRule ^phpunit\.xml$ - [F,L]
+RewriteRule ^vite\.config\.js$ - [F,L]
+
+# ----------------------------------------------------------------------
+# Redireciona qualquer outra requisição que não exista como arquivo
+# para o front controller da aplicação (public/index.php).
+# ----------------------------------------------------------------------
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Se um arquivo ou diretório real existir, serve diretamente.
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Todas as demais requisições passam pelo front controller.
+    RewriteRule ^(.*)$ public/index.php [QSA,L]
+</IfModule>
+
+# Impede listagem de diretórios em toda a árvore do projeto.
+Options -Indexes

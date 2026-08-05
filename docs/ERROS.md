@@ -1,0 +1,77 @@
+# Registro de Erros e Soluções — HUB de Aplicativos
+
+**Sistema:** HUB de Aplicativos
+
+## Como usar
+
+Sempre que um erro for encontrado e resolvido, registre um novo bloco no topo deste arquivo seguindo o
+modelo abaixo. Inclua apenas fatos observados, causa raiz identificada e a solução aplicada. Isso evita
+repetir erros conhecidos e ajuda a manter o histórico técnico do projeto.
+
+Modelo de registro:
+
+```text
+## <data> - <título curto do erro>
+
+- Sintoma:
+- Causa:
+- Solução aplicada:
+- Como evitar no futuro:
+```
+
+---
+
+## 05/08/2026 - Avisos de segurança bloqueiam a instalação do Laravel 11.x
+
+- Sintoma: o Composer (2.10.x) recusou `composer create-project laravel/laravel:^11.0` com o erro
+  "Your requirements could not be resolved... affected by security advisories" (PKSA-m5cs-t1y6-qpcs,
+  PKSA-3r5d-mb8f-1qw9, PKSA-mdq4-51ck-6kdq e outros).
+- Causa: o FSD definia Laravel 11.x, mas toda a linha 11.x do `laravel/framework` está sob avisos de
+  segurança ativos no Packagist (ex.: CVE-2026-48019 afeta `<12.0.0`). A verificação automática do
+  Composer bloqueia a instalação por padrão.
+- Solução aplicada: decisão do usuário — desvio aprovado para **Laravel 12.x** (última versão da linha,
+  sem avisos de segurança). Registrado em `docs/PLANO.md`, `docs/STATUS.md` e `AGENTS.md`.
+- Como evitar no futuro: ao ler o FSD, conferir a segurança das versões no Packagist antes de instalar;
+  para versões bloqueadas por advisories, consultar o usuário antes de desviar.
+
+## 05/08/2026 - `php artisan` falhava com "The environment file is invalid!"
+
+- Sintoma: ao rodar `php artisan --version`, o Laravel falhava com
+  "Failed to parse dotenv file. Encountered unexpected whitespace at [HUB de Aplicativos]".
+- Causa: valor `APP_NAME=HUB de Aplicativos` sem aspas no `.env` — o parser de dotenv não aceita
+  espaços em valores sem aspas.
+- Solução aplicada: aspas no valor (`APP_NAME="HUB de Aplicativos"`) no `.env` e no `.env.example`.
+- Como evitar no futuro: valores com espaços sempre entre aspas no `.env`/`.env.example`.
+
+## 05/08/2026 - Timezone configurado não era aplicado (config carregada em ordem alfabética)
+
+- Sintoma: `config('app.timezone')` retornava `UTC`, embora `config('config.tecnicos.timezone')`
+  retornasse `America/Sao_Paulo`.
+- Causa: o Laravel carrega os arquivos de `config/` em ordem alfabética; `config/app.php` é carregado
+  antes de `config/config.php`, então `config('config.tecnicos.timezone')` ainda não existia no momento
+  da leitura.
+- Solução aplicada: em `config/app.php`, ler o timezone diretamente do arquivo
+  (`(require __DIR__.'/config.php')['tecnicos']['timezone'] ?? 'UTC'`).
+- Como evitar no futuro: em `config/app.php`, não depender de `config('config.*')`; ler o valor
+  diretamente via `require` do `config/config.php`.
+
+## 05/08/2026 - `config/config.exemplo.php` sobrescrevia a configuração real
+
+- Sintoma: risco de `config/config.exemplo.php` (mesmas chaves de `config.php`) ser carregado pelo
+  Laravel e sobrescrever credenciais reais.
+- Causa: todo arquivo `*.php` dentro de `config/` é carregado como configuração pelo Laravel; o modelo
+  de exemplo tinha o mesmo formato de chaves.
+- Solução aplicada: renomeado para `config/config.exemplo.dist` (extensão que o Laravel não carrega).
+- Como evitar no futuro: modelos sem valores reais em `config/` devem usar extensão `.dist`, e nunca
+  `*.php`.
+
+## 05/08/2026 - Composer não reconhecido no shell
+
+- Sintoma: `composer` não era reconhecido como comando; o `composer.bat` reclamava de PHP ausente.
+- Causa: o Composer foi instalado em `C:\ProgramData\ComposerSetup\bin`, mas (1) o PATH da sessão do
+  shell não refletia a instalação e (2) o binário PHP do XAMPP não estava no PATH do usuário.
+- Solução aplicada: adicionado o diretório do PHP do XAMPP e o diretório do Composer ao PATH do usuário
+  (variável de ambiente persistente) e recarregado o PATH na sessão; a extensão `zip` foi habilitada no
+  `php.ini` do XAMPP para o Composer extrair pacotes.
+- Como evitar no futuro: em novas sessões, recarregar o PATH; verificar `php -m` (extensão `zip`) antes
+  de usar o Composer.
