@@ -37,7 +37,15 @@
   troca obrigatória de senha no primeiro acesso, recuperação de senha por e-mail (token temporário com
   e-mail simulado em `MAIL_MAILER=log`), middlewares `deve.trocar.senha` e `admin`, views Blade com tema
   Cinematic Noir, tradução de validação em pt_BR e 23 testes passando.
-- **Aguarda início:** Fase 4 (recursos estruturais).
+- **Fase 4 concluída:** recursos estruturais implementados conforme as seções 17 a 21 do FSD — auditoria
+  básica automática (`created_by`/`updated_by`) via trait `Auditavel` aplicada aos 8 registros principais;
+  serviço `ConfiguracoesService` (chave/valor com fallback para `config/config.php` e cache por requisição);
+  serviço `LogErroService` (gravação em `logs_erros` com contingência em `storage/logs/` quando o banco
+  está indisponível, integrado ao tratamento de exceções em `bootstrap/app.php`); serviço `ExclusaoService`
+  (soft delete, restauração e exclusão definitiva somente com confirmação explícita); views de erro
+  404/419/500 com mensagens genéricas e seguras no tema Cinematic Noir. Suíte completa com 38 testes
+  passando (`php artisan test`).
+- **Aguarda início:** Fase 5 (CRUD de aplicativos, links e imagens).
 
 ## Checklist por fase (docs/PLANO.md)
 
@@ -91,7 +99,16 @@
 
 ### Fase 4 — Recursos estruturais
 
-**Status: pendente** ⏳
+- [x] Auditoria básica: trait `Auditavel` preenche `created_by`/`updated_by` automaticamente nos registros principais (usuários, aplicativos, categorias, plataformas, links, imagens, relatos, configurações)
+- [x] Soft delete nas entidades aplicáveis (criado na Fase 2; consolidado pelo `ExclusaoService`)
+- [x] Exclusão definitiva apenas com confirmação explícita (`ExclusaoService::excluirDefinitivamente`)
+- [x] Log de erros: `LogErroService` grava em `logs_erros` com contingência em `storage/logs/` quando o banco está indisponível
+- [x] Mensagens de erro seguras e genéricas (views de erro 404/419/500 no tema Noir)
+- [x] Serviço de configurações globais (`ConfiguracoesService`) com fallback para `config/config.php`
+- [x] Testes de recursos estruturais (`tests/Feature/RecursosEstruturaisTest.php` — 15 testes)
+- [x] Suíte completa verde (`php artisan test` — 38 testes, 118 asserções)
+
+**Status: concluída** ✅
 
 ### Fase 5 — CRUD de aplicativos, links e imagens
 
@@ -137,13 +154,13 @@
 
 ## Fase atual
 
-**Fase 4 — Recursos estruturais**
+**Fase 5 — CRUD de aplicativos, links e imagens**
 
 ## Próximo passo recomendado
 
-- Abrir um novo chat/contexto e solicitar a construção da **Fase 4** usando `docs/PLANO.md`, `docs/FSD.md`
-  e `docs/DESIGN.md`: recursos estruturais (auditoria detalhada, logs de erros e configurações globais
-  do sistema).
+- Abrir um novo chat/contexto e solicitar a construção da **Fase 5** usando `docs/PLANO.md`,
+  `docs/FSD.md` e `docs/DESIGN.md`: CRUD administrativo de aplicativos, gestão de links de download e
+  gestão de imagens (ícone, capa e galeria) com upload para storage protegido servido via controller.
 
 ## Decisões e observações
 
@@ -160,6 +177,12 @@
 - **Fase 3 (concluída):** 23 testes passando (`php artisan test`), incluindo `AutenticacaoTest` (17
   testes) e ajuste do `ExampleTest` boilerplate para refletir a proteção da raiz. Detalhes técnicos dos
   erros corrigidos em `docs/ERROS.md`.
+- **Fase 4 (concluída):** auditoria básica automática via trait `Auditavel` (models com `created_by`/
+  `updated_by`), `ConfiguracoesService` com fallback, `LogErroService` com contingência em arquivo e
+  integração no `bootstrap/app.php` (exceções HTTP/validação não são registradas, por padrão do
+  framework), `ExclusaoService` e views de erro 404/419/500. Suíte completa: **38 testes, 118 asserções**.
+  O warning de `use Throwable` sem efeito no `bootstrap/app.php` foi corrigido e registrado em
+  `docs/ERROS.md`.
 - **Protótipos HTML:** `dashboard_principal/`, `detalhes_do_app/`, `minha_lista/`, `sele_o_de_perfil/`
   mantidos intactos como histórico, fora do fluxo do sistema.
 - **Backup/Git:** repositório privado `Portal-wowplay-Apps` (backup seguro do projeto Laravel). O

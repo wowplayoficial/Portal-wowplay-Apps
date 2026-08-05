@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Models\Configuracao;
 use App\Models\Usuario;
+use App\Services\ConfiguracoesService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -60,9 +61,9 @@ class LoginController extends Controller
             return redirect()->intended(route('home'));
         }
 
-        $limite = (int) Configuracao::valor(
+        $limite = app(ConfiguracoesService::class)->getInt(
             Configuracao::CHAVE_LIMITE_TENTATIVAS_LOGIN,
-            (string) config('config.configuracoes_padrao.limite_tentativas_login', 5)
+            (int) config('config.configuracoes_padrao.limite_tentativas_login', 5)
         );
 
         $novasTentativas = $usuario->tentativas_login + 1;

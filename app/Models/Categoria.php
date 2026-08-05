@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditavel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Categoria extends Model
 {
     /** @use HasFactory<\Database\Factories\CategoriaFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, Auditavel;
 
     /**
      * The attributes that are mass assignable.

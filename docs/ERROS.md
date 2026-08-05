@@ -21,6 +21,20 @@ Modelo de registro:
 
 ---
 
+## 05/08/2026 - Warning "use Throwable" sem efeito no bootstrap/app.php
+
+- Sintoma: ao rodar `php artisan test`, todos os testes emitiam o aviso "The use statement with
+  non-compound name 'Throwable' has no effect" apontando para `bootstrap\app.php` (linha 9).
+- Causa: o `use Throwable;` foi adicionado ao `bootstrap/app.php` para usar `Throwable` no callback de
+  tratamento de exceções; como `Throwable` é uma classe do namespace global, o `use` não tem efeito
+  quando o arquivo não possui namespace, e o PHP emite o warning.
+- Solução aplicada: removido o `use Throwable;` do `bootstrap/app.php` (a classe global já é resolvida
+  automaticamente no callback).
+- Como evitar no futuro: em arquivos sem namespace (como `bootstrap/app.php`), não declarar `use` de
+  classes do namespace global; o uso direto já funciona.
+
+---
+
 ## 05/08/2026 - Redefinição de senha falhava: coluna desconhecida `senha`/`senha_confirmation`
 
 - Sintoma: ao executar os testes de redefinição de senha, o `PasswordBroker` lançava exceção de "unknown

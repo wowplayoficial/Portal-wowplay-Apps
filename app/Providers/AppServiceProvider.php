@@ -3,6 +3,9 @@
 namespace App\Providers;
 
 use App\Models\Configuracao;
+use App\Services\ConfiguracoesService;
+use App\Services\ExclusaoService;
+use App\Services\LogErroService;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -12,7 +15,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(ConfiguracoesService::class);
+        $this->app->singleton(LogErroService::class);
+        $this->app->singleton(ExclusaoService::class);
     }
 
     /**
@@ -24,9 +29,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         try {
-            $tempoSessao = (int) Configuracao::valor(
+            $servico = $this->app->make(ConfiguracoesService::class);
+
+            $tempoSessao = $servico->getInt(
                 Configuracao::CHAVE_TEMPO_SESSAO,
-                (string) config('config.configuracoes_padrao.tempo_sessao', 60)
+                (int) config('config.configuracoes_padrao.tempo_sessao', 60)
             );
 
             if ($tempoSessao > 0) {

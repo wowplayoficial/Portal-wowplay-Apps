@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditavel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class RelatoProblema extends Model
 {
     /** @use HasFactory<\Database\Factories\RelatoProblemaFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, Auditavel;
 
     /**
      * Sequência de status do relato.

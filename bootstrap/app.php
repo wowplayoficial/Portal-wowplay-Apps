@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\DeveTrocarSenha;
 use App\Http\Middleware\SomenteAdministrador;
+use App\Services\LogErroService;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -25,5 +26,14 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // Registra as exceções reportadas no log de erros (tabela logs_erros),
+        // com contingência em arquivo quando o banco estiver indisponível.
+        // Exceções HTTP e de validação já são filtradas pelo próprio handler.
+        $exceptions->reportable(function (Throwable $erro) {
+            try {
+                app(LogErroService::class)->registrarExcecao($erro);
+            } catch (Throwable) {
+                // O registro do log nunca pode interromper a aplicação.
+            }
+        });
     })->create();

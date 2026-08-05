@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditavel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Aplicativo extends Model
 {
     /** @use HasFactory<\Database\Factories\AplicativoFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, Auditavel;
 
     public const STATUS_ATIVO = 'ativo';
     public const STATUS_INATIVO = 'inativo';
