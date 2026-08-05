@@ -2,6 +2,22 @@
 
 **Última atualização:** 05/08/2026
 
+## Controle de versão (Git/GitHub)
+
+- Git **inicializado** no repositório local (branch `main`) — o projeto não era repositório Git antes.
+- `.gitignore` **revisado**: mantido o padrão Laravel e acrescentadas entradas do SO/editor e
+  temporários (`Thumbs.db`, `.DS_Store`, `*.log`, `*.bak`, `*.swp`, `*.swo`). `config/config.php`
+  (credenciais) e `.env` permanecem ignorados.
+- `.gitattributes` **revisado**: mantido `eol=lf` e diffs (PHP/MD/CSS/HTML/Blade) e adicionadas regras
+  binárias para imagens e fontes (png, jpg, jpeg, webp, gif, ico, avif, woff/woff2, ttf, eot).
+- **Arquivos sensíveis protegidos** (confirmado por `git add --dry-run`): `.env` (APP_KEY),
+  `config/config.php` (credenciais), `vendor/`, `node_modules/`, `public/build`, conteúdo de
+  `storage/logs/` e caches. Nenhum segredo foi versionado.
+- **Commit inicial criado:** `6be760b` — "Estrutura inicial do projeto" (89 arquivos).
+- **Repositório GitHub configurado:** `https://github.com/wowplayoficial/Portal-wowplay-Apps`
+  (privado, criado manualmente; repositório `wowplay-apps` pré-existente foi preservado).
+- **Push realizado:** branch `main` enviada e rastreando `origin/main`.
+
 ## Estado atual
 
 - **Infraestrutura da Fase 1 concluída:** projeto Laravel 12.x criado na raiz, Tailwind CSS + Vite com
@@ -114,3 +130,5 @@
 - **Banco local:** `hub_apps` (MySQL/MariaDB do XAMPP), credenciais em `config/config.php`.
 - **Protótipos HTML:** `dashboard_principal/`, `detalhes_do_app/`, `minha_lista/`, `sele_o_de_perfil/`
   mantidos intactos como histórico, fora do fluxo do sistema.
+- **Backup/Git:** repositório privado `Portal-wowplay-Apps` (backup seguro do projeto Laravel). O
+  repositório `wowplay-apps` já existente foi preservado (conteúdo distinto, não relacionado ao Laravel).
