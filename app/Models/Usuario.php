@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\RedefinicaoSenha;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -89,6 +90,22 @@ class Usuario extends Authenticatable
     public function estaAtivo(): bool
     {
         return $this->status === 'ativo';
+    }
+
+    /**
+     * Verifica se o usuário está temporariamente bloqueado por tentativas.
+     */
+    public function estaBloqueado(): bool
+    {
+        return $this->bloqueado_ate !== null && $this->bloqueado_ate->isFuture();
+    }
+
+    /**
+     * Envia a notificação de redefinição de senha com o token gerado.
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new RedefinicaoSenha($token));
     }
 
     /**

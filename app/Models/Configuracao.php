@@ -39,6 +39,17 @@ class Configuracao extends Model
     ];
 
     /**
+     * Retorna o valor de uma configuração pelo nome da chave, usando o
+     * valor padrão quando a chave não existir no banco (fallback).
+     */
+    public static function valor(string $chave, ?string $padrao = null): ?string
+    {
+        $registro = static::query()->where('chave', $chave)->first();
+
+        return $registro?->valor ?? $padrao;
+    }
+
+    /**
      * Usuário que criou o registro.
      */
     public function criadoPor(): BelongsTo

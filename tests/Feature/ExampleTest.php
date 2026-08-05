@@ -8,12 +8,12 @@ use Tests\TestCase;
 class ExampleTest extends TestCase
 {
     /**
-     * A basic test example.
+     * A raiz do sistema exige autenticação; visitantes são enviados ao login.
      */
-    public function test_the_application_returns_a_successful_response(): void
+    public function test_visitante_na_raiz_e_redirecionado_para_login(): void
     {
         $response = $this->get('/');
 
-        $response->assertStatus(200);
+        $response->assertRedirect(route('login'));
     }
 }

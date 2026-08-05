@@ -21,6 +21,33 @@ Modelo de registro:
 
 ---
 
+## 05/08/2026 - Redefinição de senha falhava: coluna desconhecida `senha`/`senha_confirmation`
+
+- Sintoma: ao executar os testes de redefinição de senha, o `PasswordBroker` lançava exceção de "unknown
+  column" referindo-se a `senha` e `senha_confirmation` na tabela `usuarios`.
+- Causa: o `EloquentUserProvider::retrieveByCredentials` (usado pelo broker) ignora apenas chaves que
+  contêm "password"; como os campos do formulário usavam nomes em pt-BR (`senha`/`senha_confirmation`),
+  essas chaves eram tratadas como colunas e incluídas no `where` da consulta.
+- Solução aplicada: em `RedefinirSenhaController`, mapear as credenciais passadas ao broker para as chaves
+  padrão do framework (`password`/`password_confirmation`), mantendo os nomes `senha`/`senha_confirmation`
+  apenas nos Form Requests e nas views.
+- Como evitar no futuro: ao usar `Password::broker()`, passar sempre as chaves `password` e
+  `password_confirmation` no array de credenciais, independentemente do nome dos campos de formulário.
+
+---
+
+## 05/08/2026 - Teste de exemplo do framework falhava após criar a autenticação
+
+- Sintoma: `Tests\Feature\ExampleTest` falhava — `GET /` retornava 302 em vez de 200.
+- Causa: com a Fase 3, a raiz do sistema passou a exigir autenticação; visitantes são redirecionados ao
+  login (comportamento esperado, não um defeito).
+- Solução aplicada: o teste boilerplate foi atualizado para verificar o novo comportamento
+  (`test_visitante_na_raiz_e_redirecionado_para_login`), garantindo que a raiz redireciona para o login.
+- Como evitar no futuro: ao introduzir autenticação que protege a raiz, ajustar/remover testes boilerplate
+  que esperavam acesso anônimo.
+
+---
+
 ## 05/08/2026 - Eloquent inferia nomes de tabela no plural incorretos para o modelo de dados
 
 - Sintoma: ao criar registros via models, o Eloquent tentava inserir em tabelas como `link_downloads`,

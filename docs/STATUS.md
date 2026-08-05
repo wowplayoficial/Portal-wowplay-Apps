@@ -31,7 +31,13 @@
   índices e chaves estrangeiras; seeders do primeiro administrador (senha padrão + troca obrigatória),
   das 4 categorias fixas e das 4 plataformas fixas; models Eloquent com relacionamentos. Banco recriado
   com `php artisan migrate:fresh --seed` e testes de persistência passando.
-- **Aguarda início:** Fase 3 (autenticação e controle de acesso).
+- **Fase 3 concluída:** autenticação e controle de acesso implementados conforme a seção 12 do FSD —
+  login por e-mail e senha (com mensagem genérica e sem revelar e-mail inexistente), logout, sessão com
+  tempo configurável via `configuracoes`, bloqueio temporário de 15 minutos após limite de tentativas,
+  troca obrigatória de senha no primeiro acesso, recuperação de senha por e-mail (token temporário com
+  e-mail simulado em `MAIL_MAILER=log`), middlewares `deve.trocar.senha` e `admin`, views Blade com tema
+  Cinematic Noir, tradução de validação em pt_BR e 23 testes passando.
+- **Aguarda início:** Fase 4 (recursos estruturais).
 
 ## Checklist por fase (docs/PLANO.md)
 
@@ -69,7 +75,19 @@
 
 ### Fase 3 — Autenticação e controle de acesso
 
-**Status: pendente** ⏳ (próxima fase)
+- [x] Login por e-mail e senha (`Auth/LoginController`), com mensagem genérica de erro
+- [x] Logout encerrando a sessão
+- [x] Sessão com tempo configurável pela tabela `configuracoes`
+- [x] Bloqueio temporário de 15 minutos após limite de tentativas
+- [x] Troca obrigatória de senha no primeiro acesso (middleware `deve.trocar.senha`)
+- [x] Recuperação de senha por e-mail com token temporário
+- [x] Middlewares de autenticação e de perfil (`admin`)
+- [x] Views de autenticação com tema Cinematic Noir (`auth/*.blade.php`)
+- [x] Tradução de validação em pt_BR (`lang/pt_BR/validation.php`)
+- [x] Testes de autenticação (`tests/Feature/AutenticacaoTest.php` — 17 testes)
+- [x] Suíte completa verde (`php artisan test` — 23 testes, 89 asserções)
+
+**Status: concluída** ✅
 
 ### Fase 4 — Recursos estruturais
 
@@ -119,14 +137,13 @@
 
 ## Fase atual
 
-**Fase 3 — Autenticação e controle de acesso**
+**Fase 4 — Recursos estruturais**
 
 ## Próximo passo recomendado
 
-- Abrir um novo chat/contexto e solicitar a construção da **Fase 3** usando `docs/PLANO.md`, `docs/FSD.md`
-  e `docs/DESIGN.md`: implementar login por e-mail e senha, logout, sessão com tempo configurável,
-  bloqueio por tentativas (15 minutos), troca obrigatória de senha no primeiro acesso, recuperação de
-  senha por e-mail, middlewares de autenticação e de perfil, e menus por perfil.
+- Abrir um novo chat/contexto e solicitar a construção da **Fase 4** usando `docs/PLANO.md`, `docs/FSD.md`
+  e `docs/DESIGN.md`: recursos estruturais (auditoria detalhada, logs de erros e configurações globais
+  do sistema).
 
 ## Decisões e observações
 
@@ -138,7 +155,11 @@
   aprovada pelo usuário); migrations e models seguem a seção 11 do FSD; testes de persistência criados
   em `tests/Feature/PersistenciaTest.php` (6 testes passando).
 - **Primeiro administrador:** criado pelo seed — e-mail `admin@hub.local`, senha padrão exibida na saída
-  do comando de seed, com troca obrigatória no primeiro acesso.
+  do comando de seed, com troca obrigatória no primeiro acesso. Para a Fase 3, o usuário de teste no seed
+  usa `Admin@2026` e `deve_trocar_senha = true`.
+- **Fase 3 (concluída):** 23 testes passando (`php artisan test`), incluindo `AutenticacaoTest` (17
+  testes) e ajuste do `ExampleTest` boilerplate para refletir a proteção da raiz. Detalhes técnicos dos
+  erros corrigidos em `docs/ERROS.md`.
 - **Protótipos HTML:** `dashboard_principal/`, `detalhes_do_app/`, `minha_lista/`, `sele_o_de_perfil/`
   mantidos intactos como histórico, fora do fluxo do sistema.
 - **Backup/Git:** repositório privado `Portal-wowplay-Apps` (backup seguro do projeto Laravel). O
