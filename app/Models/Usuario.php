@@ -1,0 +1,109 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Usuario extends Authenticatable
+{
+    /** @use HasFactory<\Database\Factories\UsuarioFactory> */
+    use HasFactory, Notifiable, SoftDeletes;
+
+    /**
+     * Perfis de usuário aceitos no HUB.
+     */
+    public const PERFIL_USUARIO = 'usuario';
+    public const PERFIL_ADMINISTRADOR = 'administrador';
+
+    /**
+     * The table associated with the model.
+     */
+    protected $table = 'usuarios';
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'nome',
+        'email',
+        'senha_hash',
+        'perfil',
+        'status',
+        'deve_trocar_senha',
+        'tentativas_login',
+        'bloqueado_ate',
+        'ultimo_login_em',
+        'created_by',
+        'updated_by',
+    ];
+
+    /**
+     * The attributes that should be hidden for serialization.
+     *
+     * @var list<string>
+     */
+    protected $hidden = [
+        'senha_hash',
+    ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'senha_hash' => 'hashed',
+            'deve_trocar_senha' => 'boolean',
+            'bloqueado_ate' => 'datetime',
+            'ultimo_login_em' => 'datetime',
+        ];
+    }
+
+    /**
+     * Obtém a senha (hash) usada pelo guard de autenticação.
+     */
+    public function getAuthPassword(): string
+    {
+        return $this->senha_hash;
+    }
+
+    /**
+     * Verifica se o usuário é administrador.
+     */
+    public function ehAdministrador(): bool
+    {
+        return $this->perfil === self::PERFIL_ADMINISTRADOR;
+    }
+
+    /**
+     * Verifica se o usuário está ativo.
+     */
+    public function estaAtivo(): bool
+    {
+        return $this->status === 'ativo';
+    }
+
+    /**
+     * Downloads realizados pelo usuário.
+     */
+    public function downloads(): HasMany
+    {
+        return $this->hasMany(Download::class, 'usuario_id');
+    }
+
+    /**
+     * Relatos de problemas abertos pelo usuário.
+     */
+    public function relatosProblemas(): HasMany
+    {
+        return $this->hasMany(RelatoProblema::class, 'usuario_id');
+    }
+}

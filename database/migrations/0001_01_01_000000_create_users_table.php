@@ -7,18 +7,32 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Cria a tabela de usuários do HUB (usuarios), além das tabelas padrão
+     * do framework para autenticação e sessão. Conforme o FSD, a tabela
+     * "usuarios" substitui a tabela "users" padrão do Laravel.
      */
     public function up(): void
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('usuarios', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
-            $table->rememberToken();
+            $table->string('nome', 150);
+            $table->string('email', 190)->unique();
+            $table->string('senha_hash', 255);
+            $table->enum('perfil', ['usuario', 'administrador'])->default('usuario');
+            $table->enum('status', ['ativo', 'inativo'])->default('ativo');
+            $table->boolean('deve_trocar_senha')->default(false);
+            $table->unsignedTinyInteger('tentativas_login')->default(0);
+            $table->dateTime('bloqueado_ate')->nullable();
+            $table->dateTime('ultimo_login_em')->nullable();
             $table->timestamps();
+            $table->foreignId('created_by')->nullable()->constrained('usuarios')->nullOnDelete();
+            $table->foreignId('updated_by')->nullable()->constrained('usuarios')->nullOnDelete();
+            $table->softDeletes();
+
+            $table->index('nome');
+            $table->index('perfil');
+            $table->index('status');
+            $table->index('deleted_at');
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
@@ -42,8 +56,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('users');
-        Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
+        Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('usuarios');
     }
 };

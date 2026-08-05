@@ -21,6 +21,20 @@ Modelo de registro:
 
 ---
 
+## 05/08/2026 - Eloquent inferia nomes de tabela no plural incorretos para o modelo de dados
+
+- Sintoma: ao criar registros via models, o Eloquent tentava inserir em tabelas como `link_downloads`,
+  `imagem_aplicativos`, `relato_problemas`, `configuracaos` e `log_erros` (plural padrão do Laravel),
+  resultando em "Base table or view not found".
+- Causa: as tabelas do FSD não seguem o plural padrão do Eloquent (`links_download`, `imagens_aplicativo`,
+  `relatos_problemas`, `configuracoes`, `logs_erros`), então a inferência automática falha.
+- Solução aplicada: definido `protected $table` explicitamente em `LinkDownload`, `ImagemAplicativo`,
+  `RelatoProblema`, `Configuracao` e `LogErro` (os demais models coincidem com a convenção).
+- Como evitar no futuro: ao criar models para tabelas com nomes fora da convenção de plural do Eloquent,
+  declarar sempre `protected $table`.
+
+---
+
 ## 05/08/2026 - Avisos de segurança bloqueiam a instalação do Laravel 11.x
 
 - Sintoma: o Composer (2.10.x) recusou `composer create-project laravel/laravel:^11.0` com o erro

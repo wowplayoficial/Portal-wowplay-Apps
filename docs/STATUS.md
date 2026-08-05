@@ -24,8 +24,14 @@
   tema Cinematic Noir, `league/commonmark` instalado, `config/config.php` em código (sem `.env` sensível),
   `.htaccess` de proteção na raiz, estrutura MVC base criada, banco local `hub_apps` criado no MySQL e
   migrations padrão do framework aplicadas.
-- **Aguarda início:** Fase 2 (banco de dados e persistência) — ainda não há migrations de negócio nem
-  seeders de dados obrigatórios.
+- **Fase 2 concluída:** banco de dados e persistência criados conforme a seção 11 do FSD — migrations
+  das tabelas `usuarios`, `aplicativos`, `categorias`, `aplicativo_categoria`, `plataformas`,
+  `aplicativo_plataforma`, `links_download`, `imagens_aplicativo`, `downloads`, `relatos_problemas`,
+  `configuracoes` e `logs_erros`, com auditoria (`created_by`/`updated_by`), soft delete (`deleted_at`),
+  índices e chaves estrangeiras; seeders do primeiro administrador (senha padrão + troca obrigatória),
+  das 4 categorias fixas e das 4 plataformas fixas; models Eloquent com relacionamentos. Banco recriado
+  com `php artisan migrate:fresh --seed` e testes de persistência passando.
+- **Aguarda início:** Fase 3 (autenticação e controle de acesso).
 
 ## Checklist por fase (docs/PLANO.md)
 
@@ -51,19 +57,19 @@
 
 ### Fase 2 — Banco de dados e persistência
 
-- [ ] Migrations das tabelas de negócio (aplicativos, categorias, plataformas, links, imagens, downloads, relatos, configuracoes, logs_erros)
-- [ ] Adaptação da tabela `usuarios` (perfil, status, troca de senha, tentativas, bloqueio)
-- [ ] Auditoria (`created_by`/`updated_by`) e soft delete (`deleted_at`)
-- [ ] Índices e chaves estrangeiras
-- [ ] Seeders (primeiro administrador, categorias fixas, plataformas fixas)
-- [ ] Models Eloquent e relacionamentos
-- [ ] Execução de `php artisan migrate` e `php artisan db:seed`
+- [x] Migrations das tabelas de negócio (aplicativos, categorias, plataformas, links, imagens, downloads, relatos, configuracoes, logs_erros)
+- [x] Adaptação da tabela `usuarios` (perfil, status, troca de senha, tentativas, bloqueio)
+- [x] Auditoria (`created_by`/`updated_by`) e soft delete (`deleted_at`)
+- [x] Índices e chaves estrangeiras
+- [x] Seeders (primeiro administrador, categorias fixas, plataformas fixas)
+- [x] Models Eloquent e relacionamentos
+- [x] Execução de `php artisan migrate` e `php artisan db:seed`
 
-**Status: pendente** ⏳ (próxima fase)
+**Status: concluída** ✅
 
 ### Fase 3 — Autenticação e controle de acesso
 
-**Status: pendente** ⏳
+**Status: pendente** ⏳ (próxima fase)
 
 ### Fase 4 — Recursos estruturais
 
@@ -113,14 +119,14 @@
 
 ## Fase atual
 
-**Fase 2 — Banco de dados e persistência**
+**Fase 3 — Autenticação e controle de acesso**
 
 ## Próximo passo recomendado
 
-- Abrir um novo chat/contexto e solicitar a construção da **Fase 2** usando `docs/PLANO.md`, `docs/FSD.md`
-  e `docs/DESIGN.md`: criar as migrations de todas as tabelas de negócio, os seeders obrigatórios
-  (primeiro administrador com senha padrão e troca obrigatória, categorias e plataformas fixas) e os
-  models Eloquent com relacionamentos; executar `php artisan migrate` e `php artisan db:seed`.
+- Abrir um novo chat/contexto e solicitar a construção da **Fase 3** usando `docs/PLANO.md`, `docs/FSD.md`
+  e `docs/DESIGN.md`: implementar login por e-mail e senha, logout, sessão com tempo configurável,
+  bloqueio por tentativas (15 minutos), troca obrigatória de senha no primeiro acesso, recuperação de
+  senha por e-mail, middlewares de autenticação e de perfil, e menus por perfil.
 
 ## Decisões e observações
 
@@ -128,6 +134,11 @@
   Packagist (CVE-2026-48019 e outros). Aprovado o uso de **Laravel 12.x** (seguro). Detalhes em
   `docs/PLANO.md`.
 - **Banco local:** `hub_apps` (MySQL/MariaDB do XAMPP), credenciais em `config/config.php`.
+- **Fase 2 (concluída):** banco recriado do zero via `php artisan migrate:fresh --seed` (estratégia
+  aprovada pelo usuário); migrations e models seguem a seção 11 do FSD; testes de persistência criados
+  em `tests/Feature/PersistenciaTest.php` (6 testes passando).
+- **Primeiro administrador:** criado pelo seed — e-mail `admin@hub.local`, senha padrão exibida na saída
+  do comando de seed, com troca obrigatória no primeiro acesso.
 - **Protótipos HTML:** `dashboard_principal/`, `detalhes_do_app/`, `minha_lista/`, `sele_o_de_perfil/`
   mantidos intactos como histórico, fora do fluxo do sistema.
 - **Backup/Git:** repositório privado `Portal-wowplay-Apps` (backup seguro do projeto Laravel). O
