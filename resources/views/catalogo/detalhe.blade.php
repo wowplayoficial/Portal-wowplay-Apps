@@ -4,24 +4,12 @@
 
 @section('content')
     @php
-        $capa = $aplicativo->imagens->firstWhere('tipo', 'capa');
         $icone = $aplicativo->imagens->firstWhere('tipo', 'icone');
         $galeria = $aplicativo->imagens->where('tipo', 'galeria')->sortBy('ordem');
     @endphp
 
-    {{-- Hero com capa e gradiente escuro (elevação do DESIGN) --}}
-    <section class="relative mt-6 overflow-hidden rounded-lg border border-white/10">
-        <div class="relative h-56 md:h-80">
-            @if ($capa)
-                <img src="{{ route('imagens.exibir', $capa) }}" alt="{{ $aplicativo->nome }}"
-                    class="absolute inset-0 h-full w-full object-cover">
-            @endif
-            <div class="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent"></div>
-        </div>
-    </section>
-
     <section class="pb-12">
-        <div class="-mt-10 flex flex-col gap-5 md:flex-row md:items-end md:gap-6">
+        <div class="mt-6 flex flex-col gap-5 md:flex-row md:items-center md:gap-6">
             @if ($icone)
                 <img src="{{ route('imagens.exibir', $icone) }}" alt="Ícone de {{ $aplicativo->nome }}"
                     class="h-20 w-20 flex-none rounded-lg border border-white/10 bg-surface object-contain p-1.5 shadow-lg md:h-28 md:w-28">
@@ -103,9 +91,9 @@
                 <div class="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
                     @foreach ($galeria as $imagem)
                         <a href="{{ route('imagens.exibir', $imagem) }}" target="_blank" rel="noopener noreferrer"
-                            class="group overflow-hidden rounded-md border border-white/10 transition hover:border-primary/50">
+                            class="flex h-40 w-full max-w-[300px] items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-surface transition hover:border-primary/50">
                             <img src="{{ route('imagens.exibir', $imagem) }}" alt="Galeria de {{ $aplicativo->nome }}"
-                                class="aspect-video w-full object-cover transition duration-300 group-hover:scale-105">
+                                class="block h-full w-full object-cover object-center transition duration-300 group-hover:scale-105">
                         </a>
                     @endforeach
                 </div>

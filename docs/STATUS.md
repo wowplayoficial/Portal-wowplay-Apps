@@ -50,7 +50,8 @@
   links de demonstração, descrição em Markdown leve), ativar/desativar, soft delete; gestão de links
   (cadastrar, editar, ativar/desativar, excluir; plataforma/método/URL/status/ordem); gestão de imagens
   (ícone, capa e galeria; JPG/PNG/WebP até 5 MB com validação de tipo real) com upload para
-  `storage/app/private/aplicativos/{id}/` e exibição via controller (`GET /imagens/{imagem}`);
+  `storage/app/private/aplicativos/` (caminho padronizado, sem pasta do id do aplicativo) e exibição via
+  controller (`GET /imagens/{imagem}`);
   validações por Form Requests e mensagens da seção 14; rota de exibição acessível a todos os autenticados
   (preparada para o catálogo da Fase 7). Extensão `gd` do PHP habilitada para testes de upload. Suíte
   completa com 60 testes e 188 asserções passando (`php artisan test`).
@@ -70,16 +71,37 @@
   passou a exibir o catálogo (nome `home` mantido) e nova rota `GET /aplicativos/{aplicativo}`
   (`catalogo.detalhe`); serviço `MarkdownService` (renderização da descrição em Markdown leve com
   `league/commonmark`, com `html_input = escape` e `allow_unsafe_links = false` para segurança);
-  componentes Blade `cartao-aplicativo` (capa, nome, categorias, versão e posição no ranking) e
-  `carrossel` (carrosséis estilo streaming com setas de rolagem, JS em `resources/js/app.js`);
-  views `catalogo/index` (busca por nome, ordenação Alfabética A-Z e Ranking de downloads com posição
-  numérica, seções "Mais baixados" e por categoria, estado vazio) e `catalogo/detalhe` (hero com capa e
-  gradiente, ícone, nome, desenvolvedor, versão, data de atualização, tamanho, categorias, plataformas
-  compatíveis, descrição formatada, observações, galeria e links de demonstração YouTube/Google Drive);
-  estilos de Markdown em `resources/css/app.css`. Apenas aplicativos ativos aparecem no catálogo;
-  aplicativo inativo ou inexistente no detalhe retorna 404. `HomeController`/`home.blade.php` ficaram
-  sem uso após a troca da rota (mantidos como histórico). Suíte completa: **90 testes, 276 asserções**
-  (`php artisan test`) e build de assets sem erros (`npm run build`).
+  componente Blade `cartao-aplicativo` (ícone/capa quadrado com borda "squircle", nome, categorias e
+  versão, área clicável mínima de 44x44px) e views `catalogo/index` (busca por nome, ordenação
+  Alfabética A-Z e Ranking de downloads com posição numérica, seções "Mais baixados" e por categoria,
+  estado vazio) e `catalogo/detalhe` (ícone, nome, desenvolvedor, versão,
+  data de atualização, tamanho, categorias, plataformas compatíveis, descrição formatada, observações,
+  galeria e links de demonstração YouTube/Google Drive); estilos de Markdown em `resources/css/app.css`.
+  **Grade de aplicativos:** a home do catálogo passou de carrosséis estilo streaming para **grade
+  responsiva** com as classes `.app-hub-grid` (`repeat(auto-fill, minmax(150px, 1fr))`, gap 16px —
+  com media query `max-width: 420px` forçando 2 colunas para o celular ver ao menos 2 cards inteiros e
+  perceber a rolagem) e `.app-card`/`.app-card-image` (card com ícone **quadrado 1:1**, `object-fit:
+  cover` e `border-radius: 20%` "squircle", `padding: 12px`, `border-radius: 12px`). As descrições
+  (nome, categorias e versão) ficam **fora do card clicável**, logo abaixo; o link (`.app-card-link`)
+  contém apenas a imagem. A área clicável do card tem **no mínimo 44x44px** (tamanho da ponta do dedo,
+  acessibilidade). O mesmo padrão de grade e cards foi aplicado na **tela de gestão de imagens do
+  admin** (`admin.aplicativos.imagens`), com o botão "Remover" também em alvo de toque mínimo 44px. O
+  componente `carrossel` e o JS de carrossel em `resources/js/app.js` foram removidos. Apenas
+  aplicativos ativos aparecem no catálogo; aplicativo inativo ou inexistente no detalhe retorna 404.
+  `HomeController`/`home.blade.php` ficaram sem uso após a troca da rota (mantidos como histórico).
+  **Imagens padronizadas:** o upload redimensiona com GD (extensão disponível no XAMPP) apenas o
+  **ícone** para **320x320** (ajuste "cover" centralizado, com upscale quando a imagem é menor que o
+  padrão). **Capa e galeria são gravadas como enviadas, sem processamento** (originais), conforme
+  pedido do usuário. As dimensões são expostas em `ImagemService::DIMENSOES_PADRAO` e o critério de
+  redimensionamento em `ImagemService::deveRedimensionar()`. Foi criado o comando **`php artisan
+  imagens:padronizar`** que regrava imagens já registradas no padrão (aplicado às imagens existentes do
+  app S.A Pulse). **Caminho padronizado:** as imagens são gravadas em
+  `storage/app/private/aplicativos/` com nome hash único — **sem a pasta do id do aplicativo** — por
+  migração de dados (`padronizar_caminhos_imagens`) que moveu os arquivos existentes e atualizou os
+  registros (inclusive soft-deleted). O **banner/hero com capa** foi removido do topo da tela de
+  detalhes e a **galeria segue o mesmo padrão visual dos cards** (`.app-card` + `.app-card-image`,
+  quadrado 1:1; classe `.card-thumbnail` 16:9 removida). Suíte completa:
+  **93 testes, 288 asserções** (`php artisan test`) e build de assets sem erros (`npm run build`).
 - **Aguarda início:** Fase 8 (fluxo de download e histórico).
 
 ## Checklist por fase (docs/PLANO.md)
@@ -154,10 +176,14 @@
 - [x] Ativar/desativar aplicativo
 - [x] Gestão de links de download (plataforma, método, URL, status, ordem; cadastrar/editar/ativar-desativar/excluir)
 - [x] Gestão de imagens (ícone, capa, galeria; JPG/PNG/WebP; até ~5 MB; validação de tipo real)
-- [x] Upload para storage protegido (`storage/app/private/aplicativos/{id}/`), servido via controller
+- [x] Redimensionamento automático no upload com GD para dimensões padrão por tipo (ícone 320x320,
+      capa e galeria 1024x576; "cover" centralizado com upscale)
+- [x] Classe CSS `.card-thumbnail` (16:9, cover, center) aplicada em cards, detalhe e admin
+- [x] Comando `php artisan imagens:padronizar` para regravar imagens existentes no padrão
+- [x] Upload para storage protegido (`storage/app/private/aplicativos/`), servido via controller
 - [x] Validações e mensagens conforme seção 14 (Form Requests)
 - [x] Soft delete e auditoria (`created_by`/`updated_by`)
-- [x] Testes de Feature (`tests/Feature/Admin/AplicativoCrudTest.php` — 22 testes)
+- [x] Testes de Feature (`tests/Feature/Admin/AplicativoCrudTest.php` — 25 testes)
 - [x] Suíte completa verde (`php artisan test` — 60 testes, 188 asserções)
 
 **Status: concluída** ✅
@@ -186,9 +212,12 @@
       data de atualização, tamanho, plataformas compatíveis, observações, links YouTube/Google Drive
 - [x] Renderização de Markdown leve com `league/commonmark` (`MarkdownService`)
 - [x] Estados: vazio, sem permissão (redireciona ao login) e 404 para aplicativo inativo/inexistente
-- [x] Layout conforme `docs/DESIGN.md` (carrosséis estilo streaming, cartões com hover, tema noir)
+- [x] Layout conforme `docs/DESIGN.md` (tema noir) com **grade responsiva** `.app-hub-grid`
+      (`minmax(150px, 1fr)`; 2 colunas no celular) e cards `.app-card` com ícone quadrado "squircle";
+      descrições fora do card clicável (abaixo) e mesmo padrão na tela admin de imagens
+- [x] Acessibilidade: área clicável do card com no mínimo 44x44px (`.app-card-link`)
 - [x] Testes de Feature (`tests/Feature/CatalogoTest.php` — 12 testes)
-- [x] Suíte completa verde (`php artisan test` — 90 testes, 276 asserções) e `npm run build` sem erros
+- [x] Suíte completa verde (`php artisan test` — 93 testes, 288 asserções) e `npm run build` sem erros
 
 **Status: concluída** ✅
 

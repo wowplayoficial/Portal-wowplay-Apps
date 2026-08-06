@@ -17,7 +17,7 @@
             <a href="{{ route('admin.aplicativos.edit', $aplicativo) }}" class="text-sm font-semibold text-on-surface-muted transition hover:text-white">&larr; Voltar ao aplicativo</a>
             <h1 class="font-display text-3xl font-semibold tracking-tight text-white">Imagens — {{ $aplicativo->nome }}</h1>
         </div>
-        <p class="mt-1 text-sm text-on-surface-muted">Envie o ícone, a capa e as imagens da galeria. Formatos JPG, PNG ou WebP, até 5 MB.</p>
+        <p class="mt-1 text-sm text-on-surface-muted">Envie o ícone, a capa e as imagens da galeria. Formatos JPG, PNG ou WebP, até 5 MB. Cada imagem é redimensionada automaticamente para o padrão do sistema.</p>
 
         <div class="mt-8 rounded-lg border border-white/10 bg-surface p-6">
             <h2 class="font-display text-lg font-semibold text-white">Enviar imagem</h2>
@@ -73,18 +73,19 @@
                     @if ($imagens->isEmpty())
                         <p class="mt-2 text-sm text-on-surface-muted">Nenhuma imagem do tipo {{ strtolower($rotulo) }} enviada.</p>
                     @else
-                        <div class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+                        <div class="app-hub-grid mt-4">
                             @foreach ($imagens->sortBy('ordem') as $imagem)
-                                <div class="group overflow-hidden rounded-lg border border-white/10 bg-surface-high">
-                                    <div class="aspect-square w-full overflow-hidden bg-surface-highest">
-                                        <img src="{{ route('imagens.exibir', $imagem) }}" alt="{{ $aplicativo->nome }}" class="h-full w-full object-cover">
+                                <div>
+                                    <div class="flex h-40 w-full max-w-[300px] items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-surface transition duration-300 group-hover:border-primary/50">
+                                        <img src="{{ route('imagens.exibir', $imagem) }}" alt="{{ $aplicativo->nome }}" loading="lazy"
+                                            class="block h-full w-full object-cover object-center transition duration-300 group-hover:scale-105">
                                     </div>
-                                    <div class="flex items-center justify-between gap-2 px-3 py-2">
+                                    <div class="flex items-center justify-between gap-2 pt-3">
                                         <span class="text-xs text-on-surface-muted">Ordem {{ $imagem->ordem }}</span>
                                         <form method="POST" action="{{ route('admin.imagens.destroy', $imagem) }}" onsubmit="return confirm('Remover esta imagem?');">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="text-xs font-semibold text-error transition hover:text-error/70">Remover</button>
+                                            <button type="submit" class="flex min-h-[44px] min-w-[44px] items-center justify-center text-xs font-semibold text-error transition hover:text-error/70">Remover</button>
                                         </form>
                                     </div>
                                 </div>

@@ -55,7 +55,7 @@ class PersistenciaTest extends TestCase
         ImagemAplicativo::create([
             'aplicativo_id' => $aplicativo->id,
             'tipo' => ImagemAplicativo::TIPO_ICONE,
-            'caminho' => 'aplicativos/1/icone.png',
+            'caminho' => 'aplicativos/icone.png',
             'ordem' => 1,
             'created_by' => $admin->id,
         ]);

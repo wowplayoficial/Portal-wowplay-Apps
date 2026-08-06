@@ -34,6 +34,34 @@
         @apply space-y-4 text-on-surface;
     }
 
+    /* Grade de aplicativos: colunas responsivas que nunca ficam menores que
+       150px, preenchendo o espaço disponível (padrão de lojas de aplicativos). */
+    .app-hub-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 16px;
+    }
+
+    /* No celular garante pelo menos 2 cards inteiros visíveis na largura,
+       deixando claro que o conteúdo rola (para o lado ou para baixo). */
+    @media (max-width: 420px) {
+        .app-hub-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    .app-card-nome {
+        @apply truncate font-display text-base font-semibold text-white transition group-hover:text-primary;
+    }
+
+    .app-card-versao {
+        @apply mt-1.5 text-xs text-on-surface-muted;
+    }
+
+    .app-card-categorias {
+        @apply mt-1.5 flex flex-wrap gap-1;
+    }
+
     .conteudo-markdown p {
         @apply text-on-surface;
     }

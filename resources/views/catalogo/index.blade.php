@@ -39,30 +39,43 @@
                     <p class="text-sm text-on-surface-muted">Nenhum aplicativo encontrado.</p>
                 </div>
             @else
-                <div class="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                <div class="app-hub-grid mt-10">
                     @foreach ($resultados as $aplicativo)
-                        <x-cartao-aplicativo :aplicativo="$aplicativo" class="w-full" />
+                        <x-cartao-aplicativo :aplicativo="$aplicativo" />
                     @endforeach
                 </div>
             @endif
         @else
-            <x-carrossel titulo="Mais baixados" descricao="Ranking completo de downloads do HUB.">
-                @forelse ($maisBaixados as $indice => $aplicativo)
-                    <x-cartao-aplicativo :aplicativo="$aplicativo" :posicao="$indice + 1" class="w-60 sm:w-72" />
-                @empty
+            <section class="mt-12">
+                <div class="mb-4">
+                    <h2 class="font-display text-xl font-semibold tracking-tight text-white md:text-2xl">Mais baixados</h2>
+                    <p class="mt-1 text-sm text-on-surface-muted">Ranking completo de downloads do HUB.</p>
+                </div>
+                @if ($maisBaixados->isEmpty())
                     <p class="py-10 text-sm text-on-surface-muted">Nenhum aplicativo disponível.</p>
-                @endforelse
-            </x-carrossel>
+                @else
+                    <div class="app-hub-grid">
+                        @foreach ($maisBaixados as $indice => $aplicativo)
+                            <x-cartao-aplicativo :aplicativo="$aplicativo" :posicao="$indice + 1" />
+                        @endforeach
+                    </div>
+                @endif
+            </section>
 
             @foreach ($categorias as $categoria)
                 @if ($categoria->aplicativos->isEmpty())
                     @continue
                 @endif
-                <x-carrossel :titulo="$categoria->nome">
-                    @foreach ($categoria->aplicativos as $aplicativo)
-                        <x-cartao-aplicativo :aplicativo="$aplicativo" class="w-60 sm:w-72" />
-                    @endforeach
-                </x-carrossel>
+                <section class="mt-12">
+                    <div class="mb-4">
+                        <h2 class="font-display text-xl font-semibold tracking-tight text-white md:text-2xl">{{ $categoria->nome }}</h2>
+                    </div>
+                    <div class="app-hub-grid">
+                        @foreach ($categoria->aplicativos as $aplicativo)
+                            <x-cartao-aplicativo :aplicativo="$aplicativo" />
+                        @endforeach
+                    </div>
+                </section>
             @endforeach
         @endif
     </section>

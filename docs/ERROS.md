@@ -21,6 +21,124 @@ Modelo de registro:
 
 ---
 
+## 06/08/2026 - Hash de senha exibido no lugar do nome do usuário logado
+
+- Sintoma: na tela inicial aparecia `$2y$12$...` (hash bcrypt) em vez do nome do perfil logado na
+  navbar.
+- Causa: o campo `nome` do usuário administrador (id=1, admin@hub.local) continha o hash da senha —
+  dado corrompido por operação manual/script anterior, não pelo código (todos os fluxos de senha
+  gravam em `senha_hash`, verificado nos controllers).
+- Solução aplicada: campo `nome` do admin corrigido para "Administrador" (nome padrão do
+  `config.config.primeiro_administrador`).
+- Como evitar no futuro: ao investigar bugs de exibição de credenciais, conferir o estado real dos
+  dados no banco antes de mexer nas views; nunca gravar `Hash::make` em colunas de nome.
+
+---
+
+## 06/08/2026 - Capa e galeria sem redimensionamento (originais)
+
+- Sintoma: pedido do usuário para remover o processamento/renderização ao inserir imagens de capa e
+  galeria — manter o arquivo como enviado.
+- Causa: o upload redimensionava todos os tipos de imagem para dimensões padrão (ícone 320x320, capa e
+  galeria 1024x576).
+- Solução aplicada: `ImagemService::deveRedimensionar()` define o critério — apenas o **ícone** é
+  redimensionado (320x320); **capa e galeria** são gravadas via `file_get_contents` (original). O
+  comando `imagens:padronizar` respeita o mesmo critério. Teste da capa ajustado para verificar que as
+  dimensões originais (2000x1000) são mantidas.
+- Como evitar no futuro: concentrar a regra de redimensionamento em um único ponto (`deveRedimensionar`)
+  e consultá-lo no upload e em comandos de regravação.
+
+---
+
+## 06/08/2026 - Erro 500 ao processar PNG com perfil de cor incorreto
+
+- Sintoma: "Internal Server Error" com `ErrorException` em
+  `ImagemService::criarImagem()` — `imagecreatefrompng(): gd-png: libpng warning: iCCP: known
+  incorrect sRGB profile`.
+- Causa: o Laravel eleva warnings do PHP a exceções durante o request; o GD emite esse warning do
+  libpng ao carregar PNGs com perfil de cor iCCP incorreto. O warning não impede o carregamento, mas
+  quebrava o upload.
+- Solução aplicada: suprimir o warning com o operador `@` nas chamadas `imagecreatefrompng()`,
+  `imagecreatefromjpeg()` e `imagecreatefromwebp()` em `ImagemService::criarImagem()`.
+- Como evitar no futuro: prefixar com `@` chamadas GD que podem emitir warnings do libpng/IM; tratar
+  retorno `false` como fallback (já existente).
+
+---
+
+## 06/08/2026 - Caminho das imagens padronizado sem a pasta do id do aplicativo
+
+- Sintoma: as imagens eram gravadas em `storage/app/private/aplicativos/{id}/...` e as URLs de exibição
+  continham o id do aplicativo (ex.: `/imagens/154/...`), o que tornava o caminho dependente do
+  registro e não padronizado; o usuário pediu que o caminho ficasse apenas nas imagens.
+- Causa: `ImagemService::salvar()` montava o caminho com `aplicativos/{id}/` no upload, e os registros
+  e arquivos existentes seguiam esse formato.
+- Solução aplicada: o caminho passou a ser `aplicativos/{hashName}` (sem a pasta do id) no serviço; foi
+  criada a migração de dados `2026_08_06_000001_padronizar_caminhos_imagens` que move os arquivos no
+  storage protegido e atualiza o campo `caminho` dos registros (inclusive soft-deleted); a pasta `154`
+  vazia foi removida; os testes que montavam caminho com o id foram ajustados para o formato
+  padronizado.
+- Como evitar no futuro: gravar sempre caminhos estáveis no storage, sem segmento dependente de id; usar
+  migração de dados para ajustes de caminho já persistidos.
+
+---
+
+## 06/08/2026 - Layout do catálogo alterado de carrossel para grade responsiva
+
+- Sintoma: pedido do usuário para adotar o padrão de lojas de aplicativos na home do catálogo — grade
+  de cards com ícone quadrado, em vez dos carrosséis estilo streaming; além disso, garantir que no
+  celular o usuário veja de 2 a 2.5 cards inteiros (para perceber a rolagem) e que a área clicável do
+  card tenha no mínimo 44x44px (acessibilidade).
+- Causa: o layout anterior usava carrosséis horizontais (`carrossel.blade.php` + JS em `app.js`) e o
+  card exibia a capa 16:9 como imagem principal; não atendia ao novo padrão visual nem aos requisitos
+  de toque/acessibilidade.
+- Solução aplicada: criadas as classes **`.app-hub-grid`** (`repeat(auto-fill, minmax(150px, 1fr))`,
+  gap 16px; media query `max-width: 420px` forçando `repeat(2, 1fr)` para o celular ver ao menos 2
+  cards inteiros), **`.app-card`** (flex column, `padding: 12px`, `border-radius: 12px`), 
+  **`.app-card-image`** (`aspect-ratio: 1/1`, `object-fit: cover`, `border-radius: 20%` "squircle") e
+  **`.app-card-link`** (`min-width/min-height: 44px`). O componente `cartao-aplicativo` foi reescrito
+  para usar o ícone (com fallback para a capa) como imagem quadrada do card, com as **descrições fora
+  do link clicável** (nome, categorias e versão logo abaixo da imagem). A home substituiu os carrosséis
+  por seções com `.app-hub-grid` (Mais baixados + por categoria); o componente `carrossel` e o JS de
+  carrossel foram removidos. Grid de busca unificado com `.app-hub-grid`. O mesmo padrão de grade/cards
+  foi aplicado à **tela de gestão de imagens do admin** (`admin.aplicativos.imagens`), incluindo botão
+  "Remover" com alvo de toque mínimo 44x44px.
+- Como evitar no futuro: para o padrão de cards/grade, usar as classes `.app-hub-grid`, `.app-card`,
+  `.app-card-image` e `.app-card-link` definidas em `resources/css/app.css`; não reintroduzir
+  carrosséis no catálogo sem solicitação.
+
+---
+
+## 06/08/2026 - Imagens do catálogo exibidas estouradas (dimensões não padronizadas)
+
+- Sintoma: a capa do aplicativo (1024x461) aparecia "estourada" no tamanho natural em todos os locais
+  (card da home, página de detalhes e miniaturas do admin), mesmo com HTML/CSS corretos servidos e
+  cache limpo em janela anônima. O usuário relatou persistência do problema e pediu validação de um
+  padrão proporcional para as imagens.
+- Causa: as imagens eram armazenadas exatamente como enviadas, sem padronização de dimensões. Uma
+  imagem grande (ex.: 1024x461) dependia exclusivamente do CSS (`aspect-video` + `object-cover`) para
+  ser contida; qualquer falha de carregamento/aplicação do CSS no navegador do cliente resultava na
+  exibição no tamanho natural, estourando o layout.
+- Solução aplicada: (1) o upload passou a redimensionar automaticamente as imagens no servidor com a
+  extensão GD (já habilitada no XAMPP), sem nova dependência. Ficou definido o padrão proporcional por
+  tipo em `ImagemService::DIMENSOES_PADRAO`: ícone **320x320**; capa e galeria **1024x576** (16:9,
+  padrão das views). O redimensionamento usa ajuste "cover" centralizado (preenche e recorta o excesso
+  sem deformar), inclusive fazendo upscale quando a imagem original é menor que o padrão (exigência do
+  usuário: o padrão deve valer para todas as imagens); formatos JPG/PNG/WebP preservados. (2) Foi
+  criada a classe CSS **`.card-thumbnail`** em `resources/css/app.css` (`width:100%; aspect-ratio:
+  16/9; object-fit: cover; object-position: center`) e aplicada nos cards do catálogo, no hero e na
+  galeria do detalhe e nas miniaturas do admin, garantindo contenção visual em qualquer tela. (3) Foi
+  criado o comando **`php artisan imagens:padronizar`** que regrava todas as imagens já registradas
+  (aplicado às imagens existentes: ícone e capa do app S.A Pulse agora em 320x320 e 1024x576). O texto
+  de ajuda e as opções da tela de gestão de imagens (`resources/views/admin/aplicativos/imagens.blade.php`)
+  informam as dimensões por tipo. Foram adicionados 3 testes de redimensionamento em
+  `AplicativoCrudTest`. Suíte completa: 93 testes.
+- Como evitar no futuro: não depender apenas de CSS para conter imagens de dimensões variadas — manter
+  a padronização de dimensões no upload e conferir as constantes em `ImagemService::DIMENSOES_PADRAO`
+  sempre que novos tipos de imagem forem criados; rodar `php artisan imagens:padronizar` após mudanças
+  no padrão para regravar imagens existentes.
+
+---
+
 ## 06/08/2026 - Testes de contagem falhavam com dados residuais no banco de desenvolvimento
 
 - Sintoma: ao rodar `php artisan test`, três testes da Fase 5 falhavam — `PersistenciaTest`
