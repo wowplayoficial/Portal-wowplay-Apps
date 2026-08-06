@@ -54,7 +54,7 @@
                 @if ($maisBaixados->isEmpty())
                     <p class="py-10 text-sm text-on-surface-muted">Nenhum aplicativo disponível.</p>
                 @else
-                    <div class="app-hub-grid">
+                    <div class="app-hub-scroll">
                         @foreach ($maisBaixados as $indice => $aplicativo)
                             <x-cartao-aplicativo :aplicativo="$aplicativo" :posicao="$indice + 1" />
                         @endforeach
@@ -70,7 +70,7 @@
                     <div class="mb-4">
                         <h2 class="font-display text-xl font-semibold tracking-tight text-white md:text-2xl">{{ $categoria->nome }}</h2>
                     </div>
-                    <div class="app-hub-grid">
+                    <div class="app-hub-scroll">
                         @foreach ($categoria->aplicativos as $aplicativo)
                             <x-cartao-aplicativo :aplicativo="$aplicativo" />
                         @endforeach

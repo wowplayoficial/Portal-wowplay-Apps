@@ -89,6 +89,11 @@
   componente `carrossel` e o JS de carrossel em `resources/js/app.js` foram removidos. Apenas
   aplicativos ativos aparecem no catálogo; aplicativo inativo ou inexistente no detalhe retorna 404.
   `HomeController`/`home.blade.php` ficaram sem uso após a troca da rota (mantidos como histórico).
+  **Ajuste posterior (solicitado pelo usuário):** na tela inicial do catálogo (seções "Mais baixados" e
+  por categoria) os cards passaram a ser exibidos em **fileira horizontal com rolagem lateral** via
+  classe `.app-hub-scroll` (`display: flex`, `overflow-x: auto`, scrollbar fino, `scroll-snap`) com cada
+  card em **160px fixos** (`flex: 0 0 160px`), mantendo o mesmo card quadrado (ícone 1:1) do padrão
+  `.app-card`; a grade responsiva `.app-hub-grid` continua em uso nos **resultados de busca**.
   **Imagens padronizadas:** o upload redimensiona com GD (extensão disponível no XAMPP) apenas o
   **ícone** para **320x320** (ajuste "cover" centralizado, com upscale quando a imagem é menor que o
   padrão). **Capa e galeria são gravadas como enviadas, sem processamento** (originais), conforme

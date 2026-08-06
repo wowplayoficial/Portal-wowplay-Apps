@@ -104,6 +104,25 @@ Modelo de registro:
 
 ---
 
+## 06/08/2026 - Tela inicial do catálogo voltou a exibir cards em fileira horizontal
+
+- Sintoma: pedido do usuário para que a **tela inicial** do catálogo exibisse os cards na horizontal
+  (em fileira única), ao contrário do layout em grade responsiva `.app-hub-grid` adotado na Fase 7.
+- Causa: decisão de layout do usuário — manter os cards do padrão `.app-card` (ícone quadrado 1:1), mas
+  dispostos em rolagem horizontal estilo streaming na home, como em lojas de aplicativos e serviços de
+  streaming.
+- Solução aplicada: criada a classe **`.app-hub-scroll`** em `resources/css/app.css` (`display: flex`,
+  `overflow-x: auto`, `gap: 16px`, scrollbar fino, `scroll-snap-type: x proximity`) com cards em largura
+  fixa `flex: 0 0 160px` (`scroll-snap-align: start`). Na view `catalogo/index.blade.php`, as seções
+  **"Mais baixados"** e **por categoria** trocaram `.app-hub-grid` por `.app-hub-scroll`; a grade
+  `.app-hub-grid` permanece apenas nos **resultados de busca**. Nenhuma mudança de lógica, banco ou
+  testes; apenas CSS e Blade. Build de assets sem erros (`npm run build`).
+- Como evitar no futuro: registrar decisões de layout no `docs/STATUS.md`/`docs/ERROS.md` para não
+  "pender" entre layouts; a home usa `.app-hub-scroll` (fileira horizontal) e a busca usa
+  `.app-hub-grid` (grade responsiva).
+
+---
+
 ## 06/08/2026 - Layout do catálogo alterado de carrossel para grade responsiva
 
 - Sintoma: pedido do usuário para adotar o padrão de lojas de aplicativos na home do catálogo — grade

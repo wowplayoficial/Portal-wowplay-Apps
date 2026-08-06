@@ -50,6 +50,32 @@
         }
     }
 
+    /* Carrossel horizontal estilo streaming: cards em fileira única com
+       rolagem lateral suave (padrão de lojas de aplicativos e streaming). */
+    .app-hub-scroll {
+        display: flex;
+        gap: 16px;
+        overflow-x: auto;
+        padding-bottom: 12px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-surface-highest) transparent;
+        scroll-snap-type: x proximity;
+    }
+
+    .app-hub-scroll > article {
+        flex: 0 0 160px;
+        scroll-snap-align: start;
+    }
+
+    .app-hub-scroll::-webkit-scrollbar {
+        height: 6px;
+    }
+
+    .app-hub-scroll::-webkit-scrollbar-thumb {
+        background: var(--color-surface-highest);
+        border-radius: 9999px;
+    }
+
     .app-card-nome {
         @apply truncate font-display text-base font-semibold text-white transition group-hover:text-primary;
     }
