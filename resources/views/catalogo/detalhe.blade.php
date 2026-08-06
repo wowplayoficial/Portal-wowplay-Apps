@@ -136,6 +136,18 @@
                         </div>
                     </div>
                 @endif
+
+                {{-- Envio de problema (FSD seções 12, 13 e 14): o usuário
+                     registra um relato vinculado ao aplicativo com status
+                     inicial "Aberto". --}}
+                <div class="rounded-lg border border-white/10 bg-surface p-5">
+                    <h3 class="font-display text-base font-semibold text-white">Encontrou um problema?</h3>
+                    <p class="mt-1 text-sm text-on-surface-muted">Reporte para a equipe acompanhar e resolver.</p>
+                    <a href="{{ route('relatos.criar', $aplicativo) }}"
+                        class="mt-3 flex items-center justify-center gap-2 rounded-md border border-white/20 px-4 py-2.5 text-sm font-semibold text-on-surface transition hover:border-primary hover:text-primary">
+                        Enviar problema
+                    </a>
+                </div>
             </aside>
         </div>
 

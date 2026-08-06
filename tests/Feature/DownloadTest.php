@@ -33,13 +33,14 @@ class DownloadTest extends TestCase
     public function test_visitante_nao_autenticado_e_redirecionado_para_login(): void
     {
         $app = Aplicativo::factory()->create();
+        $antes = Download::count();
 
         $this->post(route('catalogo.baixar', $app), [
             'plataforma_id' => 1,
             'link_id' => 1,
         ])->assertRedirect(route('login'));
 
-        $this->assertDatabaseCount('downloads', 0);
+        $this->assertSame($antes, Download::count());
     }
 
     public function test_usuario_baixa_registra_historico_e_redireciona_para_link_externo(): void
@@ -72,6 +73,7 @@ class DownloadTest extends TestCase
         $plataforma = Plataforma::factory()->create();
         $app = Aplicativo::factory()->inativo()->create();
         $link = $this->linkAtivo($app, $plataforma);
+        $antes = Download::count();
 
         $this->actingAs($usuario)
             ->post(route('catalogo.baixar', $app), [
@@ -80,7 +82,7 @@ class DownloadTest extends TestCase
             ])
             ->assertNotFound();
 
-        $this->assertDatabaseCount('downloads', 0);
+        $this->assertSame($antes, Download::count());
     }
 
     public function test_download_com_link_inativo_nao_registra_e_mostra_link_indisponivel(): void
@@ -88,6 +90,7 @@ class DownloadTest extends TestCase
         $usuario = $this->usuario();
         $plataforma = Plataforma::factory()->create();
         $app = Aplicativo::factory()->create();
+        $antes = Download::count();
 
         $link = LinkDownload::factory()->create([
             'aplicativo_id' => $app->id,
@@ -102,7 +105,7 @@ class DownloadTest extends TestCase
             ])
             ->assertSessionHas('erro', 'Link indisponível.');
 
-        $this->assertDatabaseCount('downloads', 0);
+        $this->assertSame($antes, Download::count());
     }
 
     public function test_download_com_link_de_outro_aplicativo_nao_registra(): void
@@ -111,6 +114,7 @@ class DownloadTest extends TestCase
         $plataforma = Plataforma::factory()->create();
         $appAlvo = Aplicativo::factory()->create();
         $outroApp = Aplicativo::factory()->create();
+        $antes = Download::count();
 
         $linkDoOutroApp = $this->linkAtivo($outroApp, $plataforma);
 
@@ -121,7 +125,7 @@ class DownloadTest extends TestCase
             ])
             ->assertSessionHas('erro', 'Link indisponível.');
 
-        $this->assertDatabaseCount('downloads', 0);
+        $this->assertSame($antes, Download::count());
     }
 
     public function test_download_com_plataforma_divergente_do_link_nao_registra(): void
@@ -131,6 +135,7 @@ class DownloadTest extends TestCase
         $outraPlataforma = Plataforma::factory()->create();
         $app = Aplicativo::factory()->create();
         $app->plataformas()->attach([$plataformaDoLink->id, $outraPlataforma->id]);
+        $antes = Download::count();
 
         $link = $this->linkAtivo($app, $plataformaDoLink);
 
@@ -141,7 +146,7 @@ class DownloadTest extends TestCase
             ])
             ->assertSessionHas('erro', 'Link indisponível.');
 
-        $this->assertDatabaseCount('downloads', 0);
+        $this->assertSame($antes, Download::count());
     }
 
     public function test_falha_no_registro_impede_redirecionamento_com_mensagem_segura(): void
@@ -149,6 +154,7 @@ class DownloadTest extends TestCase
         $usuario = $this->usuario();
         $plataforma = Plataforma::factory()->create();
         $app = Aplicativo::factory()->create();
+        $antes = Download::count();
 
         $link = $this->linkAtivo($app, $plataforma);
 
@@ -163,7 +169,7 @@ class DownloadTest extends TestCase
             ])
             ->assertSessionHas('erro', 'Não foi possível registrar o download. Tente novamente.');
 
-        $this->assertDatabaseCount('downloads', 0);
+        $this->assertSame($antes, Download::count());
     }
 
     public function test_detalhe_exibe_metodos_ativos_da_plataforma(): void

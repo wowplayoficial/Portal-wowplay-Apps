@@ -19,6 +19,7 @@
 
                 <nav class="hidden items-center gap-6 md:flex">
                     <a href="{{ route('home') }}" class="text-sm font-semibold text-on-surface-muted transition hover:text-white">Início</a>
+                    <a href="{{ route('relatos.meus') }}" class="text-sm font-semibold text-on-surface-muted transition hover:text-white">Meus relatos</a>
                     @if (Auth::user()->ehAdministrador())
                         <a href="{{ route('admin.dashboard') }}" class="text-sm font-semibold text-on-surface-muted transition hover:text-white">Administração</a>
                     @endif

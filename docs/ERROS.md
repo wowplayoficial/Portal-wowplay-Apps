@@ -21,6 +21,28 @@ Modelo de registro:
 
 ---
 
+## 06/08/2026 - Testes de download falhavam por registro residual em `downloads`
+
+- Sintoma: ao rodar `php artisan test` na Fase 9, 6 testes da Fase 8 (`DownloadTest`) falhavam com
+  `Failed asserting that table [downloads] matches expected entries count of 0. Entries found: 1.` —
+  os testes que validavam que nenhum download é registrado em fluxos negados (visitante, app inativo,
+  link inativo, link de outro aplicativo, plataforma divergente e falha de registro).
+- Causa: os testes usavam `assertDatabaseCount('downloads', 0)`, assumindo banco vazio. Como os testes
+  usam `DatabaseTransactions` (rollback apenas do que cada teste cria), um registro residual de
+  `downloads` criado por teste manual no navegador após a Fase 8 permanecia no banco de desenvolvimento
+  e quebrava as contagens. Mesmo problema conhecido e documentado no registro de 05/08/2026 ("Testes de
+  contagem falhavam com dados residuais no banco de desenvolvimento").
+- Solução aplicada: os 6 testes de `DownloadTest` foram corrigidos para não dependerem de banco vazio —
+  cada um captura `Download::count()` antes da requisição e compara com a contagem após
+  (`assertSame($antes, Download::count())`), preservando a intenção de verificar que nenhum registro foi
+  criado. Nenhum dado foi apagado do banco de desenvolvimento.
+- Como evitar no futuro: em testes de Feature, não usar `assertDatabaseCount` de tabela inteira; usar
+  contagem antes/depois quando o objetivo é verificar que nada foi criado, ou checagens por chave
+  específica. Registrar testes manuais no navegador em banco de desenvolvimento pode gerar dados
+  residuais que quebram esse tipo de asserção.
+
+---
+
 ## 06/08/2026 - Hash de senha exibido no lugar do nome do usuário logado
 
 - Sintoma: na tela inicial aparecia `$2y$12$...` (hash bcrypt) em vez do nome do perfil logado na

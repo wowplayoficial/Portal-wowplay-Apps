@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AplicativoController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ImagemAplicativoController;
 use App\Http\Controllers\Admin\LinkDownloadController;
+use App\Http\Controllers\Admin\RelatoProblemaController as RelatoProblemaAdminController;
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Auth\EsqueciSenhaController;
 use App\Http\Controllers\Auth\LoginController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Auth\RedefinirSenhaController;
 use App\Http\Controllers\Auth\TrocarSenhaController;
 use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\DownloadController;
+use App\Http\Controllers\RelatoProblemaController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -47,6 +49,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [CatalogoController::class, 'index'])->name('home');
         Route::get('/aplicativos/{aplicativo}', [CatalogoController::class, 'detalhe'])->name('catalogo.detalhe');
         Route::post('/aplicativos/{aplicativo}/baixar', [DownloadController::class, 'baixar'])->name('catalogo.baixar');
+
+        Route::get('/relatos', [RelatoProblemaController::class, 'meusRelatos'])->name('relatos.meus');
+        Route::get('/aplicativos/{aplicativo}/relatar', [RelatoProblemaController::class, 'criar'])->name('relatos.criar');
+        Route::post('/aplicativos/{aplicativo}/relatos', [RelatoProblemaController::class, 'enviar'])->name('relatos.enviar');
+        Route::post('/relatos/{relato}/complementar', [RelatoProblemaController::class, 'complementar'])->name('relatos.complementar');
 
         Route::get('/imagens/{imagem}', [ImagemAplicativoController::class, 'exibir'])->name('imagens.exibir');
 
@@ -88,6 +95,13 @@ Route::middleware('auth')->group(function () {
                 Route::delete('/{usuario}', [UsuarioController::class, 'destroy'])->name('destroy');
                 Route::get('/{usuario}/redefinir-senha', [UsuarioController::class, 'formRedefinirSenha'])->name('redefinir-senha');
                 Route::patch('/{usuario}/redefinir-senha', [UsuarioController::class, 'redefinirSenha'])->name('redefinir-senha.salvar');
+            });
+
+            Route::prefix('admin/relatos')->name('admin.relatos.')->group(function () {
+                Route::get('/', [RelatoProblemaAdminController::class, 'index'])->name('index');
+                Route::get('/{relato}/responder', [RelatoProblemaAdminController::class, 'responder'])->name('responder');
+                Route::put('/{relato}', [RelatoProblemaAdminController::class, 'atualizar'])->name('atualizar');
+                Route::delete('/{relato}', [RelatoProblemaAdminController::class, 'destroy'])->name('destroy');
             });
         });
     });

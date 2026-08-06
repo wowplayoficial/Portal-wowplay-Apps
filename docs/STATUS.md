@@ -1,6 +1,6 @@
 # Status do Projeto — HUB de Aplicativos
 
-**Última atualização:** 06/08/2026 (Fase 8 — Fluxo de download e histórico concluída)
+**Última atualização:** 06/08/2026 (Fase 9 — Relatos de problemas concluída)
 
 ## Controle de versão (Git/GitHub)
 
@@ -117,7 +117,23 @@
   redirecionamento externo); JS de alternância de plataforma em `resources/js/app.js` (com fallback: sem
   JavaScript todos os painéis permanecem visíveis). Sem armazenamento de APK. Suíte completa:
   **103 testes, 314 asserções** (`php artisan test`) e build de assets sem erros (`npm run build`).
-- **Aguarda início:** Fase 9 (relatos de problemas).
+- **Fase 9 concluída:** relatos de problemas. `RelatoProblemaController` (raiz) com `meusRelatos`
+  (apenas os próprios relatos do usuário autenticado), `criar` e `enviar` (relato vinculado ao
+  aplicativo ativo, status inicial "Aberto" e sempre com `usuario_id` do autenticado) e `complementar`
+  (append na descrição apenas pelo autor enquanto o status é "Aberto", com data).
+  `Admin\RelatoProblemaController` com `index` (filtros status, aplicativo e período), `responder`,
+  `atualizar` (resposta + status apenas por administrador; sequência Aberto → Em análise → Resolvido sem
+  retrocesso via `podeAvancarPara`) e `destroy` (soft delete via `ExclusaoService`). Model
+  `RelatoProblema` ganhou `rotulosStatus`/`rotuloStatus`, `ordemStatus`, `podeAvancarPara`, `complementar`
+  e o escopo `filtros`; Form Requests `RelatoProblemaRequest`, `ComplementarRelatoRequest` e
+  `RelatoProblemaRespostaRequest`; factory `RelatoProblemaFactory`. Views `relatos/enviar` e
+  `relatos/meus-relatos` (formulário de complemento quando "Aberto") e `admin/relatos/index` e
+  `admin/relatos/responder` no tema Cinematic Noir. Botão "Enviar problema" na página de detalhes do
+  aplicativo, link "Meus relatos" na navbar e card "Relatos" no dashboard administrativo. Rotas
+  `relatos.*` e `admin.relatos.*`. Corrigidos 6 testes da Fase 8 (`DownloadTest`) que assumiam banco
+  vazio (registro residual de download de teste manual; ver `docs/ERROS.md`). Suíte completa:
+  **129 testes, 385 asserções** (`php artisan test`) e build de assets sem erros (`npm run build`).
+- **Aguarda início:** Fase 10 (relatórios e dashboard).
 
 ## Checklist por fase (docs/PLANO.md)
 
@@ -253,7 +269,17 @@
 
 ### Fase 9 — Relatos de problemas
 
-**Status: pendente** ⏳
+- [x] Envio de problema vinculado a um aplicativo (status inicial "Aberto")
+- [x] Listagem "Meus relatos" (apenas próprios) com status e respostas
+- [x] Complemento da descrição pelo usuário enquanto o status for "Aberto"
+- [x] Gestão administrativa com filtros (status, aplicativo, período)
+- [x] Resposta e alteração de status (Aberto → Em análise → Resolvido) apenas por administrador
+- [x] Soft delete e auditoria
+- [x] Testes de Feature (`tests/Feature/RelatoProblemaTest.php` — 12 testes e
+      `tests/Feature/Admin/RelatoProblemaCrudTest.php` — 14 testes)
+- [x] Suíte completa verde (`php artisan test` — 129 testes, 385 asserções) e `npm run build` sem erros
+
+**Status: concluída** ✅
 
 ### Fase 10 — Relatórios e dashboard
 
@@ -279,15 +305,15 @@
 
 ## Fase atual
 
-**Fase 9 — Relatos de problemas**
+**Fase 10 — Relatórios e dashboard**
 
 ## Próximo passo recomendado
 
-- Abrir um novo chat/contexto e solicitar a construção da **Fase 9** usando `docs/PLANO.md`,
-  `docs/FSD.md` e `docs/DESIGN.md`: envio de problema vinculado a um aplicativo (status inicial "Aberto"),
-  listagem "Meus relatos" (apenas próprios) com status e respostas, complemento da descrição pelo usuário
-  enquanto o status for "Aberto" e gestão administrativa com filtros (status, aplicativo, período),
-  resposta e alteração de status (Aberto → Em análise → Resolvido) apenas por administrador.
+- Abrir um novo chat/contexto e solicitar a construção da **Fase 10** usando `docs/PLANO.md`,
+  `docs/FSD.md` e `docs/DESIGN.md`: dashboard com indicadores (quantidade de aplicativos, quantidade de
+  usuários e aplicativos mais utilizados) e relatório de downloads (aplicativos mais baixados, histórico
+  completo, downloads por usuário, por período, por plataforma e por método), com filtros (período,
+  plataforma, método, usuário, aplicativo) e acesso restrito ao administrador.
 
 ## Decisões e observações
 
@@ -343,6 +369,14 @@
   apenas links ativos e exibe a seção "Baixar" (pílulas de plataforma + botões de método por plataforma,
   com JS de alternância e fallback funcional sem JavaScript). Nenhum erro novo foi registrado.
   Suíte completa: **103 testes, 314 asserções** (`php artisan test`).
+- **Fase 9 (concluída):** relatos de problemas. Envio vinculado ao aplicativo ativo com status inicial
+  "Aberto" (sempre `usuario_id` do autenticado), "Meus relatos" com isolamento por usuário, complemento
+  da descrição pelo autor enquanto "Aberto" (com data), gestão administrativa com filtros (status,
+  aplicativo, período) e resposta/status apenas por administrador, respeitando a sequência
+  Aberto → Em análise → Resolvido sem retrocesso. Foram corrigidos 6 testes da Fase 8 (`DownloadTest`)
+  que usavam `assertDatabaseCount('downloads', 0)` e falhavam por um registro residual de download de
+  teste manual no banco de desenvolvimento (registro em `docs/ERROS.md`). Suíte completa:
+  **129 testes, 385 asserções** (`php artisan test`).
 - **Protótipos HTML:** `dashboard_principal/`, `detalhes_do_app/`, `minha_lista/`, `sele_o_de_perfil/`
   mantidos intactos como histórico, fora do fluxo do sistema.
 - **Backup/Git:** repositório privado `Portal-wowplay-Apps` (backup seguro do projeto Laravel). O
