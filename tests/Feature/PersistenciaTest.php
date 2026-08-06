@@ -110,7 +110,7 @@ class PersistenciaTest extends TestCase
             'status' => Aplicativo::STATUS_ATIVO,
         ]);
 
-        Aplicativo::create([
+        $inativo = Aplicativo::create([
             'nome' => 'Inativo',
             'descricao' => 'Descrição',
             'versao' => '1.0.0',
@@ -120,7 +120,7 @@ class PersistenciaTest extends TestCase
         ]);
 
         $this->assertTrue(Aplicativo::ativo()->whereKey($ativo->id)->exists());
-        $this->assertSame(1, Aplicativo::ativo()->count());
+        $this->assertFalse(Aplicativo::ativo()->whereKey($inativo->id)->exists());
     }
 
     public function test_tipos_de_relacionamento_dos_models(): void

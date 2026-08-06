@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AplicativoController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ImagemAplicativoController;
 use App\Http\Controllers\Admin\LinkDownloadController;
+use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Auth\EsqueciSenhaController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RedefinirSenhaController;
@@ -72,6 +73,18 @@ Route::middleware('auth')->group(function () {
 
             Route::prefix('admin/imagens')->name('admin.imagens.')->group(function () {
                 Route::delete('/{imagem}', [ImagemAplicativoController::class, 'destroy'])->name('destroy');
+            });
+
+            Route::prefix('admin/usuarios')->name('admin.usuarios.')->group(function () {
+                Route::get('/', [UsuarioController::class, 'index'])->name('index');
+                Route::get('/novo', [UsuarioController::class, 'create'])->name('create');
+                Route::post('/', [UsuarioController::class, 'store'])->name('store');
+                Route::get('/{usuario}/editar', [UsuarioController::class, 'edit'])->name('edit');
+                Route::put('/{usuario}', [UsuarioController::class, 'update'])->name('update');
+                Route::patch('/{usuario}/status', [UsuarioController::class, 'status'])->name('status');
+                Route::delete('/{usuario}', [UsuarioController::class, 'destroy'])->name('destroy');
+                Route::get('/{usuario}/redefinir-senha', [UsuarioController::class, 'formRedefinirSenha'])->name('redefinir-senha');
+                Route::patch('/{usuario}/redefinir-senha', [UsuarioController::class, 'redefinirSenha'])->name('redefinir-senha.salvar');
             });
         });
     });

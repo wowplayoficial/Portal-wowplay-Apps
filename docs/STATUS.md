@@ -54,7 +54,18 @@
   validações por Form Requests e mensagens da seção 14; rota de exibição acessível a todos os autenticados
   (preparada para o catálogo da Fase 7). Extensão `gd` do PHP habilitada para testes de upload. Suíte
   completa com 60 testes e 188 asserções passando (`php artisan test`).
-- **Aguarda início:** Fase 6 (CRUD de usuários).
+- **Fase 6 concluída:** CRUD administrativo de usuários — `UsuarioController` (em
+  `app/Http/Controllers/Admin/`), Form Requests `UsuarioRequest` (cadastro/edição com e-mail único,
+  perfil, status e senha obrigatória na criação) e `RedefinirSenhaUsuarioRequest` (senha mínima de 8
+  caracteres com confirmação); lista com filtros (status, perfil, busca por nome/e-mail) via escopo
+  `filtros` no model `Usuario`; cadastro com senha definida pelo administrador e troca obrigatória no
+  primeiro acesso (`deve_trocar_senha = 1`); ativar/desativar; redefinição de senha que zera tentativas
+  e bloqueio e exige nova troca; soft delete e auditoria; proteção de segurança (o administrador não pode
+  desativar, excluir nem rebaixar o próprio perfil). Views em `resources/views/admin/usuarios/` (index,
+  form, redefinir-senha) no tema Cinematic Noir; card de Usuários habilitado no dashboard administrativo.
+  Rotas: `admin.usuarios.*`. Também foram corrigidos 3 testes de contagem da Fase 5 que falhavam por
+  assumir banco vazio (ver `docs/ERROS.md`). Suíte completa: **78 testes, 239 asserções** (`php artisan test`).
+- **Aguarda início:** Fase 7 (catálogo público).
 
 ## Checklist por fase (docs/PLANO.md)
 
@@ -138,7 +149,17 @@
 
 ### Fase 6 — CRUD de usuários
 
-**Status: pendente** ⏳
+- [x] Lista de usuários com filtros (status, perfil, busca por nome/e-mail)
+- [x] Formulário de criação/edição (nome, e-mail, perfil, status, senha na criação)
+- [x] Ativar/desativar usuário
+- [x] Redefinir senha (com troca obrigatória no próximo acesso; zera tentativas e bloqueio)
+- [x] E-mail único e validações conforme seção 14 (Form Requests `UsuarioRequest` e `RedefinirSenhaUsuarioRequest`)
+- [x] Soft delete e auditoria
+- [x] Proteção de segurança: administrador não desativa/exclui/rebaixa o próprio perfil
+- [x] Testes de Feature (`tests/Feature/Admin/UsuarioCrudTest.php` — 18 testes)
+- [x] Suíte completa verde (`php artisan test` — 78 testes, 239 asserções)
+
+**Status: concluída** ✅
 
 ### Fase 7 — Catálogo público
 
@@ -176,13 +197,15 @@
 
 ## Fase atual
 
-**Fase 6 — CRUD de usuários**
+**Fase 7 — Catálogo público**
 
 ## Próximo passo recomendado
 
-- Abrir um novo chat/contexto e solicitar a construção da **Fase 6** usando `docs/PLANO.md`,
-  `docs/FSD.md` e `docs/DESIGN.md`: CRUD administrativo de usuários (criar usuários e administradores,
-  ativar/desativar, redefinir senha, editar dados) com e-mail único, filtros e soft delete.
+- Abrir um novo chat/contexto e solicitar a construção da **Fase 7** usando `docs/PLANO.md`,
+  `docs/FSD.md` e `docs/DESIGN.md`: home do catálogo com aplicativos ativos (capa, nome, categorias e
+  versão), busca por nome, ordenações (Alfabética A-Z e Ranking de downloads com posição numérica) e a
+  página de detalhes com descrição em Markdown leve (ícone, capa, galeria, versão, desenvolvedor, data
+  de atualização, tamanho, plataformas, observações e links de demonstração).
 
 ## Decisões e observações
 
@@ -214,7 +237,15 @@
   acesso no dashboard administrativo. Rotas: `admin.aplicativos.*`, `admin.links.*`, `admin.imagens.*`
   e `imagens.exibir` (autenticada). Factories de `Aplicativo`, `Categoria`, `Plataforma`, `LinkDownload`
   e `ImagemAplicativo`. Suíte completa: **60 testes, 188 asserções** (`php artisan test`). A extensão
-  `gd` do PHP foi habilitada no XAMPP para testes de upload (`docs/ERROS.md`).
+   `gd` do PHP foi habilitada no XAMPP para testes de upload (`docs/ERROS.md`).
+- **Fase 6 (concluída):** CRUD administrativo de usuários. Foram criados `UsuarioController` (em
+  `app/Http/Controllers/Admin/`), os Form Requests `UsuarioRequest` e `RedefinirSenhaUsuarioRequest`,
+  o escopo `filtros` no model `Usuario` e as views em `resources/views/admin/usuarios/` (index, form,
+  redefinir-senha) no tema Cinematic Noir, com card de Usuários habilitado no dashboard. Rotas:
+  `admin.usuarios.*`. No cadastro e na redefinição de senha, `deve_trocar_senha = 1` garante a troca
+  obrigatória no próximo acesso. Medidas de segurança: o administrador não pode desativar, excluir nem
+  rebaixar o próprio perfil. Também foram corrigidos 3 testes de contagem da Fase 5 que assumiam banco
+  vazio (registro em `docs/ERROS.md`). Suíte completa: **78 testes, 239 asserções** (`php artisan test`).
 - **Protótipos HTML:** `dashboard_principal/`, `detalhes_do_app/`, `minha_lista/`, `sele_o_de_perfil/`
   mantidos intactos como histórico, fora do fluxo do sistema.
 - **Backup/Git:** repositório privado `Portal-wowplay-Apps` (backup seguro do projeto Laravel). O

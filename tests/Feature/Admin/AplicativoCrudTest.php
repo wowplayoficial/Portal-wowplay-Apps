@@ -306,7 +306,7 @@ class AplicativoCrudTest extends TestCase
             ])
             ->assertSessionHasErrors(['imagem']);
 
-        $this->assertDatabaseCount('imagens_aplicativo', 0);
+        $this->assertSame(0, ImagemAplicativo::where('aplicativo_id', $aplicativo->id)->count());
     }
 
     public function test_upload_rejeita_arquivo_acima_do_limite(): void
@@ -323,7 +323,7 @@ class AplicativoCrudTest extends TestCase
             ])
             ->assertSessionHasErrors(['imagem']);
 
-        $this->assertDatabaseCount('imagens_aplicativo', 0);
+        $this->assertSame(0, ImagemAplicativo::where('aplicativo_id', $aplicativo->id)->count());
     }
 
     public function test_remocao_de_imagem_aplica_soft_delete(): void

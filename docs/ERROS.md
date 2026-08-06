@@ -21,6 +21,31 @@ Modelo de registro:
 
 ---
 
+## 06/08/2026 - Testes de contagem falhavam com dados residuais no banco de desenvolvimento
+
+- Sintoma: ao rodar `php artisan test`, três testes da Fase 5 falhavam — `PersistenciaTest`
+  (`aplicativo escopo ativo`) esperava 1 aplicativo ativo e encontrava 2; dois testes de upload em
+  `AplicativoCrudTest` esperavam 0 registros em `imagens_aplicativo` e encontravam 3. Também
+  `RecursosEstruturaisTest` (`erro 404 nao gera registro de log`) esperava 0 registros em `logs_erros`
+  e encontrava 1.
+- Causa: os testes usavam `assertDatabaseCount`/`count()` sobre tabelas inteiras, assumindo banco vazio.
+  Como os testes rodam no mesmo banco MySQL de desenvolvimento (`hub_apps`) com `DatabaseTransactions`
+  (que apenas faz rollback do que cada teste cria), registros pré-existentes vindos de testes manuais no
+  navegador (aplicativo "S.A Pulse" com 3 imagens) e de erros de diagnóstico quebram as contagens.
+- Solução aplicada: os testes foram corrigidos para não dependerem de banco vazio — o escopo `ativo`
+  passou a verificar que o aplicativo inativo **não** aparece no escopo (em vez de contar o total);
+  os uploads inválidos passaram a contar apenas as imagens do aplicativo recém-criado; o teste de 404
+  passou a comparar a contagem de logs antes/depois da requisição. Os 3 registros residuais em
+  `logs_erros` (gerados por tentativas de `php artisan tinker` com erro de sintaxe, registrados pelo
+  handler de exceções) foram removidos como lixo de diagnóstico. Suíte voltou a verde (60 testes na
+  Fase 5; 78 com os testes da Fase 6).
+- Como evitar no futuro: nos testes de Feature, não assumir tabela vazia; usar registros criados no
+  próprio teste (chaves específicas) ou contagem antes/depois quando o objetivo é verificar que nada
+  foi criado. Para inspeções via `php artisan tinker --execute` no PowerShell, evitar caracteres
+  `$`/`\` não escapados, que geram parse errors registrados pelo handler de exceções.
+
+---
+
 ## 06/08/2026 - Extensão GD ausente fazia testes de upload de imagem falharem
 
 - Sintoma: ao rodar `php artisan test --filter=AplicativoCrudTest`, dois testes falhavam com

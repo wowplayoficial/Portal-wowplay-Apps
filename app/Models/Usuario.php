@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\Auditavel;
 use App\Notifications\RedefinicaoSenha;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -20,6 +21,12 @@ class Usuario extends Authenticatable
      */
     public const PERFIL_USUARIO = 'usuario';
     public const PERFIL_ADMINISTRADOR = 'administrador';
+
+    /**
+     * Status do usuário.
+     */
+    public const STATUS_ATIVO = 'ativo';
+    public const STATUS_INATIVO = 'inativo';
 
     /**
      * The table associated with the model.
@@ -107,6 +114,40 @@ class Usuario extends Authenticatable
     public function sendPasswordResetNotification($token): void
     {
         $this->notify(new RedefinicaoSenha($token));
+    }
+
+    /**
+     * Escopo de filtros da listagem administrativa (status, perfil e busca
+     * por nome ou e-mail).
+     *
+     * @param  array<string, mixed>  $filtros
+     */
+    public function scopeFiltros(Builder $query, array $filtros): Builder
+    {
+        $status = $filtros['status'] ?? null;
+        $perfil = $filtros['perfil'] ?? null;
+        $busca = $filtros['busca'] ?? null;
+
+        $query->when(
+            is_string($status) && in_array($status, [self::STATUS_ATIVO, self::STATUS_INATIVO], true),
+            fn (Builder $q) => $q->where('status', $status)
+        );
+
+        $query->when(
+            is_string($perfil) && in_array($perfil, [self::PERFIL_USUARIO, self::PERFIL_ADMINISTRADOR], true),
+            fn (Builder $q) => $q->where('perfil', $perfil)
+        );
+
+        $query->when(
+            is_string($busca) && trim($busca) !== '',
+            fn (Builder $q) => $q->where(function (Builder $q2) use ($busca) {
+                $termo = trim($busca);
+                $q2->where('nome', 'like', '%'.$termo.'%')
+                    ->orWhere('email', 'like', '%'.$termo.'%');
+            })
+        );
+
+        return $query;
     }
 
     /**

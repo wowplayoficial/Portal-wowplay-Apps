@@ -170,9 +170,11 @@ class RecursosEstruturaisTest extends TestCase
     {
         config(['app.debug' => false]);
 
+        $antes = LogErro::count();
+
         $this->get('/rota-que-nao-existe')->assertNotFound();
 
-        $this->assertDatabaseCount('logs_erros', 0);
+        $this->assertSame($antes, LogErro::count());
     }
 
     public function test_exclusao_definitiva_requer_confirmacao_explicita(): void

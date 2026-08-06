@@ -16,10 +16,11 @@
                 <span class="mt-4 inline-block text-sm font-semibold text-primary-soft transition group-hover:text-primary">Gerenciar &rarr;</span>
             </a>
 
-            <div class="rounded-lg border border-white/10 bg-surface p-6 opacity-60">
+            <a href="{{ route('admin.usuarios.index') }}" class="group rounded-lg border border-white/10 bg-surface p-6 transition hover:border-primary/50 hover:bg-surface-high">
                 <h2 class="font-display text-lg font-semibold text-white">Usuários</h2>
-                <p class="mt-2 text-sm text-on-surface-muted">Gestão de acessos da organização (próxima fase).</p>
-            </div>
+                <p class="mt-2 text-sm text-on-surface-muted">Criação, edição, ativação e redefinição de senha dos acessos.</p>
+                <span class="mt-4 inline-block text-sm font-semibold text-primary-soft transition group-hover:text-primary">Gerenciar &rarr;</span>
+            </a>
 
             <div class="rounded-lg border border-white/10 bg-surface p-6 opacity-60">
                 <h2 class="font-display text-lg font-semibold text-white">Relatórios</h2>
