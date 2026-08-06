@@ -27,3 +27,41 @@
     --color-on-surface-muted: #9c9c9c;
     --color-error: #ffb4ab;
 }
+
+/* Estilo da descrição formatada em Markdown leve (catálogo, FSD seção 12) */
+@layer components {
+    .conteudo-markdown {
+        @apply space-y-4 text-on-surface;
+    }
+
+    .conteudo-markdown p {
+        @apply text-on-surface;
+    }
+
+    .conteudo-markdown strong {
+        @apply font-semibold text-white;
+    }
+
+    .conteudo-markdown h1,
+    .conteudo-markdown h2,
+    .conteudo-markdown h3 {
+        @apply font-display font-semibold text-white;
+    }
+
+    .conteudo-markdown ul,
+    .conteudo-markdown ol {
+        @apply list-disc space-y-1 pl-5;
+    }
+
+    .conteudo-markdown ol {
+        @apply list-decimal;
+    }
+
+    .conteudo-markdown a {
+        @apply text-primary underline underline-offset-2 transition hover:text-primary-soft;
+    }
+
+    .conteudo-markdown code {
+        @apply rounded bg-surface-high px-1.5 py-0.5 text-sm;
+    }
+}

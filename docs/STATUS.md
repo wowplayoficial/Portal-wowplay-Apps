@@ -1,6 +1,6 @@
 # Status do Projeto — HUB de Aplicativos
 
-**Última atualização:** 06/08/2026
+**Última atualização:** 06/08/2026 (Fase 7 — Catálogo público concluída)
 
 ## Controle de versão (Git/GitHub)
 
@@ -65,7 +65,22 @@
   form, redefinir-senha) no tema Cinematic Noir; card de Usuários habilitado no dashboard administrativo.
   Rotas: `admin.usuarios.*`. Também foram corrigidos 3 testes de contagem da Fase 5 que falhavam por
   assumir banco vazio (ver `docs/ERROS.md`). Suíte completa: **78 testes, 239 asserções** (`php artisan test`).
-- **Aguarda início:** Fase 7 (catálogo público).
+- **Fase 7 concluída:** catálogo público implementado — `CatalogoController` (em
+  `app/Http/Controllers/`) com `index` (home do catálogo) e `detalhe` (página de detalhes); rota `/`
+  passou a exibir o catálogo (nome `home` mantido) e nova rota `GET /aplicativos/{aplicativo}`
+  (`catalogo.detalhe`); serviço `MarkdownService` (renderização da descrição em Markdown leve com
+  `league/commonmark`, com `html_input = escape` e `allow_unsafe_links = false` para segurança);
+  componentes Blade `cartao-aplicativo` (capa, nome, categorias, versão e posição no ranking) e
+  `carrossel` (carrosséis estilo streaming com setas de rolagem, JS em `resources/js/app.js`);
+  views `catalogo/index` (busca por nome, ordenação Alfabética A-Z e Ranking de downloads com posição
+  numérica, seções "Mais baixados" e por categoria, estado vazio) e `catalogo/detalhe` (hero com capa e
+  gradiente, ícone, nome, desenvolvedor, versão, data de atualização, tamanho, categorias, plataformas
+  compatíveis, descrição formatada, observações, galeria e links de demonstração YouTube/Google Drive);
+  estilos de Markdown em `resources/css/app.css`. Apenas aplicativos ativos aparecem no catálogo;
+  aplicativo inativo ou inexistente no detalhe retorna 404. `HomeController`/`home.blade.php` ficaram
+  sem uso após a troca da rota (mantidos como histórico). Suíte completa: **90 testes, 276 asserções**
+  (`php artisan test`) e build de assets sem erros (`npm run build`).
+- **Aguarda início:** Fase 8 (fluxo de download e histórico).
 
 ## Checklist por fase (docs/PLANO.md)
 
@@ -163,7 +178,19 @@
 
 ### Fase 7 — Catálogo público
 
-**Status: pendente** ⏳
+- [x] Lista de aplicativos ativos com capa, nome, categorias e versão
+- [x] Busca por nome
+- [x] Ordenação Alfabética A-Z
+- [x] Ordenação por Ranking de downloads (mais baixados primeiro, posição numérica, sem limite de 10)
+- [x] Página de detalhes: nome, descrição formatada, ícone, capa, galeria, versão, desenvolvedor,
+      data de atualização, tamanho, plataformas compatíveis, observações, links YouTube/Google Drive
+- [x] Renderização de Markdown leve com `league/commonmark` (`MarkdownService`)
+- [x] Estados: vazio, sem permissão (redireciona ao login) e 404 para aplicativo inativo/inexistente
+- [x] Layout conforme `docs/DESIGN.md` (carrosséis estilo streaming, cartões com hover, tema noir)
+- [x] Testes de Feature (`tests/Feature/CatalogoTest.php` — 12 testes)
+- [x] Suíte completa verde (`php artisan test` — 90 testes, 276 asserções) e `npm run build` sem erros
+
+**Status: concluída** ✅
 
 ### Fase 8 — Fluxo de download e histórico
 
@@ -197,15 +224,15 @@
 
 ## Fase atual
 
-**Fase 7 — Catálogo público**
+**Fase 8 — Fluxo de download e histórico**
 
 ## Próximo passo recomendado
 
-- Abrir um novo chat/contexto e solicitar a construção da **Fase 7** usando `docs/PLANO.md`,
-  `docs/FSD.md` e `docs/DESIGN.md`: home do catálogo com aplicativos ativos (capa, nome, categorias e
-  versão), busca por nome, ordenações (Alfabética A-Z e Ranking de downloads com posição numérica) e a
-  página de detalhes com descrição em Markdown leve (ícone, capa, galeria, versão, desenvolvedor, data
-  de atualização, tamanho, plataformas, observações e links de demonstração).
+- Abrir um novo chat/contexto e solicitar a construção da **Fase 8** usando `docs/PLANO.md`,
+  `docs/FSD.md` e `docs/DESIGN.md`: seleção de plataforma na página de detalhes, exibição dos métodos
+  de download ativos para a plataforma escolhida, confirmação de download, registro em `downloads`
+  (usuário, aplicativo, plataforma, método, data/hora) antes do redirecionamento para o link externo e
+  tratamento de "nenhum método disponível" e "link indisponível".
 
 ## Decisões e observações
 
@@ -246,6 +273,12 @@
   obrigatória no próximo acesso. Medidas de segurança: o administrador não pode desativar, excluir nem
   rebaixar o próprio perfil. Também foram corrigidos 3 testes de contagem da Fase 5 que assumiam banco
   vazio (registro em `docs/ERROS.md`). Suíte completa: **78 testes, 239 asserções** (`php artisan test`).
+- **Fase 7 (concluída):** catálogo público. `CatalogoController` (index/detalhe), rota `/` agora exibe o
+  catálogo e nova rota `catalogo.detalhe`, `MarkdownService` (descrição em Markdown leve), componentes
+  `cartao-aplicativo` e `carrossel`, views `catalogo/index` e `catalogo/detalhe` no tema Cinematic Noir.
+  Apenas aplicativos ativos aparecem; inativo/inexistente no detalhe retorna 404. `HomeController` e
+  `home.blade.php` ficaram sem uso (mantidos como histórico; podem ser removidos em revisão futura).
+  Suíte completa: **90 testes, 276 asserções** (`php artisan test`). Nenhum erro novo foi registrado.
 - **Protótipos HTML:** `dashboard_principal/`, `detalhes_do_app/`, `minha_lista/`, `sele_o_de_perfil/`
   mantidos intactos como histórico, fora do fluxo do sistema.
 - **Backup/Git:** repositório privado `Portal-wowplay-Apps` (backup seguro do projeto Laravel). O
