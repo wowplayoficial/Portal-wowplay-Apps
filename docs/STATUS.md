@@ -1,6 +1,6 @@
 # Status do Projeto — HUB de Aplicativos
 
-**Última atualização:** 06/08/2026 (Fase 7 — Catálogo público concluída)
+**Última atualização:** 06/08/2026 (Fase 8 — Fluxo de download e histórico concluída)
 
 ## Controle de versão (Git/GitHub)
 
@@ -102,7 +102,22 @@
   detalhes e a **galeria segue o mesmo padrão visual dos cards** (`.app-card` + `.app-card-image`,
   quadrado 1:1; classe `.card-thumbnail` 16:9 removida). Suíte completa:
   **93 testes, 288 asserções** (`php artisan test`) e build de assets sem erros (`npm run build`).
-- **Aguarda início:** Fase 8 (fluxo de download e histórico).
+- **Fase 8 concluída:** fluxo de download e histórico implementado — `DownloadController` (em
+  `app/Http/Controllers/`) com o método `baixar` que registra cada download na tabela `downloads`
+  (usuário, aplicativo, plataforma, método e `realizado_em`) **antes** do redirecionamento para o link
+  externo via `redirect()->away`; nova rota `POST /aplicativos/{aplicativo}/baixar`
+  (`catalogo.baixar`, autenticada e dentro do middleware `deve.trocar.senha`); Form Request
+  `DownloadRequest` (validação de `plataforma_id` e `link_id`); regras de negócio no controller
+  (aplicativo inativo retorna 404; o link deve pertencer ao aplicativo, estar **ativo** e corresponder à
+  plataforma escolhida, senão mensagem segura "Link indisponível."); falha de registro impede o
+  redirecionamento com mensagem segura e registro em log via `LogErroService`; escopo `ativo` no model
+  `LinkDownload`; página de detalhes carrega apenas links ativos com plataforma e ganhou a seção
+  **"Baixar"** (seleção de plataforma compatível por pílulas, métodos ativos com botão de download por
+  método, estados "Nenhum método de download disponível para esta plataforma." e aviso de
+  redirecionamento externo); JS de alternância de plataforma em `resources/js/app.js` (com fallback: sem
+  JavaScript todos os painéis permanecem visíveis). Sem armazenamento de APK. Suíte completa:
+  **103 testes, 314 asserções** (`php artisan test`) e build de assets sem erros (`npm run build`).
+- **Aguarda início:** Fase 9 (relatos de problemas).
 
 ## Checklist por fase (docs/PLANO.md)
 
@@ -223,7 +238,18 @@
 
 ### Fase 8 — Fluxo de download e histórico
 
-**Status: pendente** ⏳
+- [x] Seleção de plataforma na página de detalhes (plataformas compatíveis, pílulas com estado ativo)
+- [x] Exibição dos métodos ativos disponíveis para a plataforma escolhida (escopo `ativo` no `LinkDownload`)
+- [x] Confirmação de download (botão por método dentro do painel da plataforma)
+- [x] Registro em `downloads` (usuário, aplicativo, plataforma, método, `realizado_em`) antes do
+      redirecionamento (rota `POST /aplicativos/{aplicativo}/baixar`)
+- [x] Redirecionamento para o link externo (`redirect()->away`)
+- [x] Falha de registro impede o redirecionamento com mensagem segura + log via `LogErroService`
+- [x] Tratamento de "nenhum método disponível" e "link indisponível"
+- [x] Testes de Feature (`tests/Feature/DownloadTest.php` — 10 testes)
+- [x] Suíte completa verde (`php artisan test` — 103 testes, 314 asserções) e `npm run build` sem erros
+
+**Status: concluída** ✅
 
 ### Fase 9 — Relatos de problemas
 
@@ -253,15 +279,15 @@
 
 ## Fase atual
 
-**Fase 8 — Fluxo de download e histórico**
+**Fase 9 — Relatos de problemas**
 
 ## Próximo passo recomendado
 
-- Abrir um novo chat/contexto e solicitar a construção da **Fase 8** usando `docs/PLANO.md`,
-  `docs/FSD.md` e `docs/DESIGN.md`: seleção de plataforma na página de detalhes, exibição dos métodos
-  de download ativos para a plataforma escolhida, confirmação de download, registro em `downloads`
-  (usuário, aplicativo, plataforma, método, data/hora) antes do redirecionamento para o link externo e
-  tratamento de "nenhum método disponível" e "link indisponível".
+- Abrir um novo chat/contexto e solicitar a construção da **Fase 9** usando `docs/PLANO.md`,
+  `docs/FSD.md` e `docs/DESIGN.md`: envio de problema vinculado a um aplicativo (status inicial "Aberto"),
+  listagem "Meus relatos" (apenas próprios) com status e respostas, complemento da descrição pelo usuário
+  enquanto o status for "Aberto" e gestão administrativa com filtros (status, aplicativo, período),
+  resposta e alteração de status (Aberto → Em análise → Resolvido) apenas por administrador.
 
 ## Decisões e observações
 
@@ -308,6 +334,15 @@
   Apenas aplicativos ativos aparecem; inativo/inexistente no detalhe retorna 404. `HomeController` e
   `home.blade.php` ficaram sem uso (mantidos como histórico; podem ser removidos em revisão futura).
   Suíte completa: **90 testes, 276 asserções** (`php artisan test`). Nenhum erro novo foi registrado.
+- **Fase 8 (concluída):** fluxo de download e histórico. `DownloadController::baixar` registra o download
+  em `downloads` antes do `redirect()->away` para o link externo; rota `catalogo.baixar` (POST) dentro
+  dos middlewares `auth` + `deve.trocar.senha`; `DownloadRequest` valida `plataforma_id`/`link_id`;
+  regras de negócio no controller (app inativo → 404; link inativo, de outro aplicativo ou de plataforma
+  divergente → "Link indisponível."); falha de registro → mensagem segura + `LogErroService` (sem
+  redirecionamento). Escopo `ativo` adicionado ao model `LinkDownload`; a página de detalhes carrega
+  apenas links ativos e exibe a seção "Baixar" (pílulas de plataforma + botões de método por plataforma,
+  com JS de alternância e fallback funcional sem JavaScript). Nenhum erro novo foi registrado.
+  Suíte completa: **103 testes, 314 asserções** (`php artisan test`).
 - **Protótipos HTML:** `dashboard_principal/`, `detalhes_do_app/`, `minha_lista/`, `sele_o_de_perfil/`
   mantidos intactos como histórico, fora do fluxo do sistema.
 - **Backup/Git:** repositório privado `Portal-wowplay-Apps` (backup seguro do projeto Laravel). O

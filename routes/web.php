@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RedefinirSenhaController;
 use App\Http\Controllers\Auth\TrocarSenhaController;
 use App\Http\Controllers\CatalogoController;
+use App\Http\Controllers\DownloadController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -45,6 +46,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('deve.trocar.senha')->group(function () {
         Route::get('/', [CatalogoController::class, 'index'])->name('home');
         Route::get('/aplicativos/{aplicativo}', [CatalogoController::class, 'detalhe'])->name('catalogo.detalhe');
+        Route::post('/aplicativos/{aplicativo}/baixar', [DownloadController::class, 'baixar'])->name('catalogo.baixar');
 
         Route::get('/imagens/{imagem}', [ImagemAplicativoController::class, 'exibir'])->name('imagens.exibir');
 

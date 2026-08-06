@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Auditavel;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -65,6 +66,15 @@ class LinkDownload extends Model
         'created_by',
         'updated_by',
     ];
+
+    /**
+     * Escopo: apenas links de download ativos (usados no catálogo e no
+     * fluxo de download).
+     */
+    public function scopeAtivo(Builder $query): Builder
+    {
+        return $query->where('status', self::STATUS_ATIVO);
+    }
 
     /**
      * Aplicativo ao qual o link pertence.

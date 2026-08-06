@@ -49,6 +49,60 @@
             </div>
 
             <aside class="space-y-6">
+                {{-- Fluxo de download (FSD seções 12, 13 e 14): seleção de
+                     plataforma e métodos ativos; o registro ocorre antes do
+                     redirecionamento para o link externo. --}}
+                <div class="rounded-lg border border-white/10 bg-surface p-5" data-baixar-grupos>
+                    <h3 class="font-display text-base font-semibold text-white">Baixar</h3>
+
+                    @if ($aplicativo->linksDownload->isEmpty())
+                        <p class="mt-3 text-sm text-on-surface-muted">Nenhum método de download disponível para esta plataforma.</p>
+                    @else
+                        @php
+                            $plataformaPadrao = $aplicativo->plataformas->first(
+                                fn ($plataforma) => $aplicativo->linksDownload->contains('plataforma_id', $plataforma->id)
+                            )?->id;
+                        @endphp
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            @foreach ($aplicativo->plataformas as $plataforma)
+                                <input type="radio" name="plataforma-baixar" value="{{ $plataforma->id }}"
+                                    id="plataforma-baixar-{{ $plataforma->id }}" data-baixar-plataforma
+                                    @checked($plataforma->id === $plataformaPadrao)
+                                    class="peer sr-only">
+                                <label for="plataforma-baixar-{{ $plataforma->id }}"
+                                    class="cursor-pointer rounded-md border border-outline/50 px-3 py-2 text-xs font-semibold text-on-surface-muted transition peer-checked:border-primary peer-checked:bg-primary peer-checked:text-white hover:border-primary/60">
+                                    {{ $plataforma->nome }}
+                                </label>
+                            @endforeach
+                        </div>
+
+                        @foreach ($aplicativo->plataformas as $plataforma)
+                            @php
+                                $linksDaPlataforma = $aplicativo->linksDownload
+                                    ->where('plataforma_id', $plataforma->id)
+                                    ->values();
+                            @endphp
+                            <div class="mt-3 space-y-2" data-baixar-painel="{{ $plataforma->id }}">
+                                @forelse ($linksDaPlataforma as $link)
+                                    <form method="POST" action="{{ route('catalogo.baixar', $aplicativo) }}">
+                                        @csrf
+                                        <input type="hidden" name="plataforma_id" value="{{ $plataforma->id }}">
+                                        <input type="hidden" name="link_id" value="{{ $link->id }}">
+                                        <button type="submit"
+                                            class="flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-white transition hover:bg-primary-soft hover:text-on-primary focus:outline-none focus:ring-2 focus:ring-primary/40">
+                                            Baixar — {{ $link->rotuloMetodo() }}
+                                        </button>
+                                    </form>
+                                @empty
+                                    <p class="text-sm text-on-surface-muted">Nenhum método de download disponível para esta plataforma.</p>
+                                @endforelse
+                            </div>
+                        @endforeach
+
+                        <p class="mt-4 text-xs text-on-surface-muted">Ao confirmar, você será direcionado ao link externo do aplicativo.</p>
+                    @endif
+                </div>
+
                 <div class="rounded-lg border border-white/10 bg-surface p-5">
                     <h3 class="font-display text-base font-semibold text-white">Compatibilidade</h3>
                     <ul class="mt-3 space-y-2 text-sm text-on-surface-muted">

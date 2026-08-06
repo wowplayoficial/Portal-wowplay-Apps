@@ -74,7 +74,12 @@ class CatalogoController extends Controller
             abort(404);
         }
 
-        $aplicativo->load(['categorias', 'plataformas', 'imagens']);
+        $aplicativo->load([
+            'categorias',
+            'plataformas',
+            'imagens',
+            'linksDownload' => fn ($q) => $q->ativo()->with('plataforma')->orderBy('ordem')->orderBy('id'),
+        ]);
 
         $descricaoHtml = $this->markdown->paraHtml($aplicativo->descricao);
 
