@@ -24,6 +24,28 @@ class LinkDownload extends Model
     public const STATUS_INATIVO = 'inativo';
 
     /**
+     * Rótulos exibidos para cada método de download.
+     *
+     * @return array<string, string>
+     */
+    public static function rotulosMetodos(): array
+    {
+        return [
+            self::METODO_AFTV_NEWS => 'AFTV News Downloader',
+            self::METODO_NTDOWN => 'NTDOWN',
+            self::METODO_DIRETO => 'Download direto',
+        ];
+    }
+
+    /**
+     * Rótulo exibido para o método do link.
+     */
+    public function rotuloMetodo(): string
+    {
+        return self::rotulosMetodos()[$this->metodo] ?? $this->metodo;
+    }
+
+    /**
      * The table associated with the model.
      */
     protected $table = 'links_download';

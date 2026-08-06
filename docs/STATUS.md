@@ -1,6 +1,6 @@
 # Status do Projeto — HUB de Aplicativos
 
-**Última atualização:** 05/08/2026
+**Última atualização:** 06/08/2026
 
 ## Controle de versão (Git/GitHub)
 
@@ -45,7 +45,16 @@
   (soft delete, restauração e exclusão definitiva somente com confirmação explícita); views de erro
   404/419/500 com mensagens genéricas e seguras no tema Cinematic Noir. Suíte completa com 38 testes
   passando (`php artisan test`).
-- **Aguarda início:** Fase 5 (CRUD de aplicativos, links e imagens).
+- **Fase 5 concluída:** CRUD administrativo de aplicativos, links de download e imagens — lista com
+  filtros (status, categoria, busca), formulário de cadastro/edição (categorias e plataformas múltiplas,
+  links de demonstração, descrição em Markdown leve), ativar/desativar, soft delete; gestão de links
+  (cadastrar, editar, ativar/desativar, excluir; plataforma/método/URL/status/ordem); gestão de imagens
+  (ícone, capa e galeria; JPG/PNG/WebP até 5 MB com validação de tipo real) com upload para
+  `storage/app/private/aplicativos/{id}/` e exibição via controller (`GET /imagens/{imagem}`);
+  validações por Form Requests e mensagens da seção 14; rota de exibição acessível a todos os autenticados
+  (preparada para o catálogo da Fase 7). Extensão `gd` do PHP habilitada para testes de upload. Suíte
+  completa com 60 testes e 188 asserções passando (`php artisan test`).
+- **Aguarda início:** Fase 6 (CRUD de usuários).
 
 ## Checklist por fase (docs/PLANO.md)
 
@@ -112,7 +121,20 @@
 
 ### Fase 5 — CRUD de aplicativos, links e imagens
 
-**Status: pendente** ⏳
+- [x] Lista administrativa de aplicativos com filtros (status, categoria, busca) e estado vazio
+- [x] Formulário de cadastro/edição (nome, descrição, versão, desenvolvedor, data de atualização, tamanho,
+      observações, status, links YouTube/Google Drive, múltiplas categorias e plataformas)
+- [x] Ações do formulário: salvar; salvar e gerenciar imagens; salvar e gerenciar links
+- [x] Ativar/desativar aplicativo
+- [x] Gestão de links de download (plataforma, método, URL, status, ordem; cadastrar/editar/ativar-desativar/excluir)
+- [x] Gestão de imagens (ícone, capa, galeria; JPG/PNG/WebP; até ~5 MB; validação de tipo real)
+- [x] Upload para storage protegido (`storage/app/private/aplicativos/{id}/`), servido via controller
+- [x] Validações e mensagens conforme seção 14 (Form Requests)
+- [x] Soft delete e auditoria (`created_by`/`updated_by`)
+- [x] Testes de Feature (`tests/Feature/Admin/AplicativoCrudTest.php` — 22 testes)
+- [x] Suíte completa verde (`php artisan test` — 60 testes, 188 asserções)
+
+**Status: concluída** ✅
 
 ### Fase 6 — CRUD de usuários
 
@@ -154,13 +176,13 @@
 
 ## Fase atual
 
-**Fase 5 — CRUD de aplicativos, links e imagens**
+**Fase 6 — CRUD de usuários**
 
 ## Próximo passo recomendado
 
-- Abrir um novo chat/contexto e solicitar a construção da **Fase 5** usando `docs/PLANO.md`,
-  `docs/FSD.md` e `docs/DESIGN.md`: CRUD administrativo de aplicativos, gestão de links de download e
-  gestão de imagens (ícone, capa e galeria) com upload para storage protegido servido via controller.
+- Abrir um novo chat/contexto e solicitar a construção da **Fase 6** usando `docs/PLANO.md`,
+  `docs/FSD.md` e `docs/DESIGN.md`: CRUD administrativo de usuários (criar usuários e administradores,
+  ativar/desativar, redefinir senha, editar dados) com e-mail único, filtros e soft delete.
 
 ## Decisões e observações
 
@@ -183,6 +205,16 @@
   framework), `ExclusaoService` e views de erro 404/419/500. Suíte completa: **38 testes, 118 asserções**.
   O warning de `use Throwable` sem efeito no `bootstrap/app.php` foi corrigido e registrado em
   `docs/ERROS.md`.
+- **Fase 5 (concluída):** CRUD administrativo de aplicativos, links e imagens. Foram criados
+  `AplicativoController`, `LinkDownloadController` e `ImagemAplicativoController` (em
+  `app/Http/Controllers/Admin/`), os Form Requests `AplicativoRequest`, `LinkDownloadRequest` e
+  `ImagemAplicativoRequest`, o serviço `ImagemService` (upload/exibição em `storage/app/private`),
+  o escopo `filtros` no model `Aplicativo` e os rótulos de método no `LinkDownload`. Views em
+  `resources/views/admin/aplicativos/` (index, form, links, imagens) no tema Cinematic Noir e card de
+  acesso no dashboard administrativo. Rotas: `admin.aplicativos.*`, `admin.links.*`, `admin.imagens.*`
+  e `imagens.exibir` (autenticada). Factories de `Aplicativo`, `Categoria`, `Plataforma`, `LinkDownload`
+  e `ImagemAplicativo`. Suíte completa: **60 testes, 188 asserções** (`php artisan test`). A extensão
+  `gd` do PHP foi habilitada no XAMPP para testes de upload (`docs/ERROS.md`).
 - **Protótipos HTML:** `dashboard_principal/`, `detalhes_do_app/`, `minha_lista/`, `sele_o_de_perfil/`
   mantidos intactos como histórico, fora do fluxo do sistema.
 - **Backup/Git:** repositório privado `Portal-wowplay-Apps` (backup seguro do projeto Laravel). O

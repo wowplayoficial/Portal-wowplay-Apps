@@ -21,6 +21,21 @@ Modelo de registro:
 
 ---
 
+## 06/08/2026 - Extensão GD ausente fazia testes de upload de imagem falharem
+
+- Sintoma: ao rodar `php artisan test --filter=AplicativoCrudTest`, dois testes falhavam com
+  `LogicException: GD extension is not installed` em `FileFactory.php` (uso de
+  `UploadedFile::fake()->image()`).
+- Causa: a extensão `gd` do PHP (XAMPP) não estava habilitada no `C:\xampp\php\php.ini` (linha
+  `;extension=gd` comentada), embora o DLL `php_gd.dll` existisse em `C:\xampp\php\ext`.
+- Solução aplicada: descomentada a linha `extension=gd` no `php.ini` do XAMPP (mesmo padrão da
+  habilitação anterior da extensão `zip`); conferido com `php -m` (extensão `gd` listada) e
+  `function_exists('imagecreatetruecolor')` retornando `true`. Testes passaram a verde.
+- Como evitar no futuro: em testes que usam `UploadedFile::fake()->image()`, garantir que a extensão
+  `gd` esteja habilitada no PHP usado pela CLI; conferir com `php -m`.
+
+---
+
 ## 05/08/2026 - Warning "use Throwable" sem efeito no bootstrap/app.php
 
 - Sintoma: ao rodar `php artisan test`, todos os testes emitiam o aviso "The use statement with

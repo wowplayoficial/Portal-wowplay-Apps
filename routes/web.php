@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\AplicativoController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ImagemAplicativoController;
+use App\Http\Controllers\Admin\LinkDownloadController;
 use App\Http\Controllers\Auth\EsqueciSenhaController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RedefinirSenhaController;
@@ -41,8 +44,35 @@ Route::middleware('auth')->group(function () {
     Route::middleware('deve.trocar.senha')->group(function () {
         Route::get('/', [HomeController::class, 'index'])->name('home');
 
+        Route::get('/imagens/{imagem}', [ImagemAplicativoController::class, 'exibir'])->name('imagens.exibir');
+
         Route::middleware('admin')->group(function () {
             Route::get('/admin', [DashboardController::class, 'index'])->name('admin.dashboard');
+
+            Route::prefix('admin/aplicativos')->name('admin.aplicativos.')->group(function () {
+                Route::get('/', [AplicativoController::class, 'index'])->name('index');
+                Route::get('/novo', [AplicativoController::class, 'create'])->name('create');
+                Route::post('/', [AplicativoController::class, 'store'])->name('store');
+                Route::get('/{aplicativo}/editar', [AplicativoController::class, 'edit'])->name('edit');
+                Route::put('/{aplicativo}', [AplicativoController::class, 'update'])->name('update');
+                Route::patch('/{aplicativo}/status', [AplicativoController::class, 'status'])->name('status');
+                Route::delete('/{aplicativo}', [AplicativoController::class, 'destroy'])->name('destroy');
+
+                Route::get('/{aplicativo}/links', [LinkDownloadController::class, 'index'])->name('links');
+                Route::post('/{aplicativo}/links', [LinkDownloadController::class, 'store'])->name('links.store');
+                Route::get('/{aplicativo}/imagens', [ImagemAplicativoController::class, 'index'])->name('imagens');
+                Route::post('/{aplicativo}/imagens', [ImagemAplicativoController::class, 'store'])->name('imagens.store');
+            });
+
+            Route::prefix('admin/links')->name('admin.links.')->group(function () {
+                Route::put('/{link}', [LinkDownloadController::class, 'update'])->name('update');
+                Route::patch('/{link}/status', [LinkDownloadController::class, 'status'])->name('status');
+                Route::delete('/{link}', [LinkDownloadController::class, 'destroy'])->name('destroy');
+            });
+
+            Route::prefix('admin/imagens')->name('admin.imagens.')->group(function () {
+                Route::delete('/{imagem}', [ImagemAplicativoController::class, 'destroy'])->name('destroy');
+            });
         });
     });
 });

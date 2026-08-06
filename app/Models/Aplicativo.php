@@ -60,6 +60,39 @@ class Aplicativo extends Model
     }
 
     /**
+     * Escopo de filtros da listagem administrativa (status, categoria e
+     * busca por nome).
+     *
+     * @param  array<string, mixed>  $filtros
+     */
+    public function scopeFiltros(Builder $query, array $filtros): Builder
+    {
+        $status = $filtros['status'] ?? null;
+        $categoria = $filtros['categoria'] ?? null;
+        $busca = $filtros['busca'] ?? null;
+
+        $query->when(
+            is_string($status) && in_array($status, [self::STATUS_ATIVO, self::STATUS_INATIVO], true),
+            fn (Builder $q) => $q->where('status', $status)
+        );
+
+        $query->when(
+            is_numeric($categoria) && (int) $categoria > 0,
+            fn (Builder $q) => $q->whereHas(
+                'categorias',
+                fn (Builder $c) => $c->where('categorias.id', (int) $categoria)
+            )
+        );
+
+        $query->when(
+            is_string($busca) && trim($busca) !== '',
+            fn (Builder $q) => $q->where('nome', 'like', '%'.trim($busca).'%')
+        );
+
+        return $query;
+    }
+
+    /**
      * Categorias do aplicativo (muitos para muitos).
      */
     public function categorias(): BelongsToMany
