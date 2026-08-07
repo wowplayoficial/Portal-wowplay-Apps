@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AplicativoController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ImagemAplicativoController;
 use App\Http\Controllers\Admin\LinkDownloadController;
+use App\Http\Controllers\Admin\RelatorioController;
 use App\Http\Controllers\Admin\RelatoProblemaController as RelatoProblemaAdminController;
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Auth\EsqueciSenhaController;
@@ -60,6 +61,10 @@ Route::middleware('auth')->group(function () {
         Route::middleware('admin')->group(function () {
             Route::get('/admin', [DashboardController::class, 'index'])->name('admin.dashboard');
 
+            Route::prefix('admin/relatorios')->name('admin.relatorios.')->group(function () {
+                Route::get('/', [RelatorioController::class, 'index'])->name('index');
+            });
+
             Route::prefix('admin/aplicativos')->name('admin.aplicativos.')->group(function () {
                 Route::get('/', [AplicativoController::class, 'index'])->name('index');
                 Route::get('/novo', [AplicativoController::class, 'create'])->name('create');
@@ -71,6 +76,7 @@ Route::middleware('auth')->group(function () {
 
                 Route::get('/{aplicativo}/links', [LinkDownloadController::class, 'index'])->name('links');
                 Route::post('/{aplicativo}/links', [LinkDownloadController::class, 'store'])->name('links.store');
+                Route::post('/{aplicativo}/links/reordenar', [LinkDownloadController::class, 'reordenar'])->name('links.reordenar');
                 Route::get('/{aplicativo}/imagens', [ImagemAplicativoController::class, 'index'])->name('imagens');
                 Route::post('/{aplicativo}/imagens', [ImagemAplicativoController::class, 'store'])->name('imagens.store');
             });

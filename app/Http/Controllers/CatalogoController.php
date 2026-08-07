@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Aplicativo;
-use App\Models\Categoria;
 use App\Services\MarkdownService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -20,8 +19,9 @@ class CatalogoController extends Controller
     }
 
     /**
-     * Home do catálogo: aplicativos ativos organizados por categoria,
-     * ranking de downloads e resultados filtrados por busca/ordenação.
+     * Home do catálogo: aplicativos ativos com ranking de downloads, fileira
+     * com todos os aplicativos cadastrados e resultados filtrados por
+     * busca/ordenação.
      */
     public function index(Request $request): View
     {
@@ -29,16 +29,16 @@ class CatalogoController extends Controller
         $ordenacao = $request->query('ordenacao');
         $ordenacaoValida = in_array($ordenacao, ['alfa', 'ranking'], true);
 
-        // Navegação padrão: aplicativos ativos por categoria e ranking.
-        $categorias = Categoria::query()
-            ->with(['aplicativos' => fn ($q) => $q->ativo()->with('imagens')->orderBy('nome')])
-            ->orderBy('nome')
-            ->get();
-
+        // Navegação padrão: ranking de downloads e todos os aplicativos ativos.
         $maisBaixados = Aplicativo::ativo()
             ->with('imagens')
             ->withCount('downloads')
             ->orderByDesc('downloads_count')
+            ->orderBy('nome')
+            ->get();
+
+        $todosAplicativos = Aplicativo::ativo()
+            ->with('imagens')
             ->orderBy('nome')
             ->get();
 
@@ -61,7 +61,7 @@ class CatalogoController extends Controller
                 ->get();
         }
 
-        return view('catalogo.index', compact('categorias', 'maisBaixados', 'resultados', 'busca', 'ordenacao'));
+        return view('catalogo.index', compact('todosAplicativos', 'maisBaixados', 'resultados', 'busca', 'ordenacao'));
     }
 
     /**

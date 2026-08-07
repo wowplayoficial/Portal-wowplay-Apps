@@ -21,9 +21,7 @@ class AplicativoFactory extends Factory
             'nome' => fake()->words(3, true),
             'descricao' => fake()->paragraph(),
             'versao' => fake()->semver(),
-            'desenvolvedor' => fake()->company(),
             'data_atualizacao' => fake()->date(),
-            'tamanho_arquivo' => fake()->numberBetween(10, 500).' MB',
             'status' => Aplicativo::STATUS_ATIVO,
         ];
     }

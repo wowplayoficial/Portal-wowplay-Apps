@@ -21,6 +21,123 @@ Modelo de registro:
 
 ---
 
+## 07/08/2026 - RelatorioService::downloadsPorMetodo retornava tipo de coleção incompatível
+
+- Sintoma: ao rodar os testes da Fase 10 (relatórios), as páginas de relatório falhavam com erro 500 e
+  `TypeError: RelatorioService::downloadsPorMetodo(): Return value must be of type
+  Illuminate\Database\Eloquent\Collection, Illuminate\Support\Collection returned`.
+- Causa: o método declarava retorno `Illuminate\Database\Eloquent\Collection`, mas o
+  `->map()` do Eloquent Collection **converte a coleção para a base**
+  (`Illuminate\Support\Collection`, via `toBase()`) quando os itens mapeados não são Models
+  (no caso, objetos `stdClass` com método/rótulo/total). Como a classe importada no serviço era a
+  Eloquent, o tipo de retorno real (Support) violava a assinatura.
+- Solução aplicada: o serviço passou a importar e declarar `Illuminate\Support\Collection` em todos os
+  métodos agregados (os demais retornam Eloquent Collection, que é subclasse de Support Collection e
+  continua compatível). Removido também o `sortByDesc('total')->values()` desnecessário, pois a query
+  já ordena por `orderByDesc('total')` no SQL.
+- Como evitar no futuro: ao usar `map()` sobre coleções Eloquent com transformação para `stdClass`
+  (itens não-Model), declarar o tipo de retorno como `Illuminate\Support\Collection`; conferir o tipo
+  real com `tinker` quando houver erro de tipo de coleção.
+
+---
+
+## 07/08/2026 - Testes de filtro do relatório falhavam porque os selects listam todas as entidades
+
+- Sintoma: os testes HTTP de filtro do relatório (período, plataforma, método, usuário e aplicativo)
+  falhavam no `assertDontSee($nomeDoApp)` — o nome do aplicativo excluído do filtro continuava presente
+  na página.
+- Causa: a tela de relatório exibe `<select>` de filtros que listam **todos** os aplicativos, usuários e
+  plataformas (inclusive sem downloads no período). Como o `assertDontSee`/`assertSee` operam sobre o
+  HTML inteiro da página, qualquer nome de entidade cadastrada no teste aparecia no select, invalidando
+  a asserção de ausência.
+- Solução aplicada: os 5 testes de filtro foram reescritos para validar o escopo `filtros` do model
+  `Download` por **chaves específicas** (`pluck('aplicativo_id')` + `assertContains`/
+  `assertNotContains`), seguindo a orientação já registrada em `docs/ERROS.md` de não usar asserções
+  sobre a página inteira quando os selects listam todas as entidades; o teste HTTP por aplicativo
+  passou a validar o total exibido ("3 downloads registrados no período filtrado"), determinístico por
+  usar aplicativo recém-criado.
+- Como evitar no futuro: quando a tela listar entidades em selects, não usar `assertDontSee` de nomes
+  dessas entidades; validar filtros por chave/contagem no model e usar textos únicos de conteúdo (ex.:
+  total exibido) para asserções de página.
+
+---
+
+## 07/08/2026 - Campos "Desenvolvedor" removido e home do catálogo reorganizada
+
+- Sintoma: pedido do usuário para remover o campo "Desenvolvedor" do formulário Novo aplicativo
+  (removido completamente) e para a tela inicial deixar de exibir os aplicativos por categoria,
+  mostrando **todos os aplicativos cadastrados** em cards pequenos enfileirados na horizontal.
+- Causa: campos/informações considerados desnecessários e preferência por uma listagem única de todos os
+  aplicativos na home, no lugar das seções por categoria.
+- Solução aplicada: (1) migration `2026_08_07_000002_remove_desenvolvedor_aplicativos` dropa a coluna
+  `desenvolvedor` da tabela `aplicativos` (`down` recria); campo removido de `AplicativoRequest`,
+  `AplicativoController::dados`, `fillable` do model `Aplicativo`, `AplicativoFactory`, formulário
+  `admin/aplicativos/form.blade.php`, listagem `admin/aplicativos/index.blade.php` e detalhe do catálogo.
+  (2) No `CatalogoController` foi adicionada a consulta `$todosAplicativos` (ativos, ordem alfabética) e
+  removido o carregamento de `$categorias`; a view `catalogo/index.blade.php` agora exibe "Mais baixados"
+  e "Todos os aplicativos" em `.app-hub-scroll`. Testes ajustados (`AplicativoCrudTest`, `CatalogoTest`,
+  `PersistenciaTest`, `RecursosEstruturaisTest` — removidos os envios/asserts de `desenvolvedor`).
+  Migration aplicada; suíte completa: **134 testes, 396 asserções** (`php artisan test`).
+- Como evitar no futuro: ao remover colunas, aplicar a migration antes de rodar a suíte (os testes usam
+  o mesmo banco MySQL `hub_apps` com `DatabaseTransactions`) e ajustar testes que criam/enviam os campos
+  removidos; ao reorganizar a home, atualizar o teste de estrutura da página.
+
+---
+
+## 07/08/2026 - Campos "Observações" e "Tamanho do arquivo" removidos dos aplicativos
+
+- Sintoma: pedido do usuário para remover a opção "Observação Desenvolvedor" do formulário Novo
+  aplicativo; em seguida também solicitou remover "Tamanho do arquivo", ambos completamente.
+- Causa: campos considerados desnecessários no cadastro e na exibição dos aplicativos.
+- Solução aplicada: remoção completa — migration
+  `2026_08_07_000001_remove_tamanho_observacoes_aplicativos` dropa as colunas `tamanho_arquivo` e
+  `observacoes` da tabela `aplicativos` (`down` as recria); os campos saíram do `AplicativoRequest`
+  (regras e mensagens), do `AplicativoController::dados`, do `fillable` do model `Aplicativo`, do
+  `AplicativoFactory`, do formulário `admin/aplicativos/form.blade.php` e do detalhe do catálogo
+  (`catalogo/detalhe.blade.php`). O teste `AplicativoCrudTest` foi ajustado (removidos os dados desses
+  campos). Migration aplicada; suíte completa: **134 testes, 397 asserções** (`php artisan test`) e
+  build de assets sem erros (`npm run build`).
+- Como evitar no futuro: ao remover campos do formulário e do banco, verificar todos os pontos de uso
+  (request, controller, model/fillable, factory, views admin e públicas, testes) e criar migration de
+  drop; se houver dados persistidos que devam ser preservados, tratar no `down` ou com migration de
+  dados.
+
+---
+
+## 07/08/2026 - Arrastar e soltar dos links não funcionava em alguns navegadores
+
+- Sintoma: na tela de gestão de links de download (`admin/aplicativos/{id}/links`), as linhas não eram
+  arrastadas ao segurar a alça ⠿ e mover para cima/baixo (nada acontecia).
+- Causa: a primeira versão usava o **HTML5 Drag and Drop nativo em elementos `<tr>`**
+  (`linha.draggable = true` + eventos `dragstart`/`dragover`/`dragend`). Arrastar `<tr>` via API nativa
+  de drag & drop tem comportamento **inconsistente entre navegadores** (funciona mal sobretudo no
+  Firefox e em dispositivos de toque), então o arraste nem iniciava.
+- Solução aplicada: o JS de reordenação em `resources/js/app.js` foi reescrito para usar **pointer
+  events** (`pointerdown` na alça `[data-link-handle]` → `pointermove`/`pointerup` no `document`), com
+  reordenação via `elementFromPoint` + `before()`/`after()` no DOM e persistência por `fetch` com token
+  CSRF. O `setPointerCapture` garante o arraste contínuo mesmo fora da alça. O `<span>` da alça ganhou
+  `pointer-events-none` para não interferir no hit test. Build de assets sem erros (`npm run build`).
+- Como evitar no futuro: para reordenação por arraste em tabelas, usar pointer events (não o drag & drop
+  HTML5), principalmente quando se almeja compatibilidade com Firefox e toque.
+
+---
+
+## 07/08/2026 - Servidor Laravel parado (ERR_CONNECTION_REFUSED ao acessar localhost)
+
+- Sintoma: ao abrir o site no navegador apareceu `ERR_CONNECTION_REFUSED` — "Não é possível acessar esse
+  site. A conexão com localhost foi recusada."
+- Causa: o servidor de desenvolvimento do Laravel (`php artisan serve`, porta 8000) não estava em
+  execução. Verificação: `Get-NetTCPConnection -State Listen -LocalPort 8000` não retornou nenhum
+  processo; o MySQL (`mysqld`) e o Apache (`httpd`) do XAMPP estavam ativos.
+- Solução aplicada: iniciar o servidor com `php artisan serve` a partir da raiz do projeto (com o MySQL
+  do XAMPP já iniciado) e acessar via `http://127.0.0.1:8000`.
+- Como evitar no futuro: **antes de iniciar e ao finalizar qualquer trabalho**, verificar se o servidor
+  Laravel está rodando na porta 8000 (`Get-NetTCPConnection -State Listen -LocalPort 8000`); se não
+  estiver, iniciar com `php artisan serve` e registrar a ocorrência aqui (sintoma, causa e solução).
+  Regra registrada no `AGENTS.md` na seção "Verificação obrigatória do Laravel".
+
+---
+
 ## 06/08/2026 - Testes de download falhavam por registro residual em `downloads`
 
 - Sintoma: ao rodar `php artisan test` na Fase 9, 6 testes da Fase 8 (`DownloadTest`) falhavam com

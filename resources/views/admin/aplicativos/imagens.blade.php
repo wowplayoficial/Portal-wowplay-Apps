@@ -76,9 +76,13 @@
                         <div class="app-hub-grid mt-4">
                             @foreach ($imagens->sortBy('ordem') as $imagem)
                                 <div>
-                                    <div class="flex h-40 w-full max-w-[300px] items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-surface transition duration-300 group-hover:border-primary/50">
+                                    @php
+                                        $proporcao = app(\App\Services\ImagemService::class)->proporcao($imagem);
+                                    @endphp
+                                    <div style="aspect-ratio: {{ $proporcao ?? '1 / 1' }}"
+                                        class="group relative block w-40 overflow-hidden rounded-lg border border-white/10 bg-surface-highest transition duration-300 hover:border-primary/50">
                                         <img src="{{ route('imagens.exibir', $imagem) }}" alt="{{ $aplicativo->nome }}" loading="lazy"
-                                            class="block h-full w-full object-cover object-center transition duration-300 group-hover:scale-105">
+                                            class="absolute inset-0 h-full w-full object-cover object-center transition duration-300 group-hover:scale-105">
                                     </div>
                                     <div class="flex items-center justify-between gap-2 pt-3">
                                         <span class="text-xs text-on-surface-muted">Ordem {{ $imagem->ordem }}</span>

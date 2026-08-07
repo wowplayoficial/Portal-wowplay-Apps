@@ -43,27 +43,12 @@
                     </div>
 
                     <div class="space-y-2">
-                        <label for="desenvolvedor" class="block text-sm font-semibold text-on-surface">Desenvolvedor</label>
-                        <input id="desenvolvedor" type="text" name="desenvolvedor" value="{{ old('desenvolvedor', $aplicativo->desenvolvedor) }}" placeholder="Nome do desenvolvedor" required
-                            class="w-full rounded-md border bg-surface-high px-4 py-2.5 text-sm text-on-surface outline-none transition placeholder:text-on-surface-muted/60 focus:border-primary focus:ring-2 focus:ring-primary/30 border-outline/50 {{ $errors->has('desenvolvedor') ? 'border-error/70' : '' }}">
-                        @error('desenvolvedor')
-                            <p class="text-xs text-error">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <div class="space-y-2">
                         <label for="data_atualizacao" class="block text-sm font-semibold text-on-surface">Data de atualização</label>
                         <input id="data_atualizacao" type="date" name="data_atualizacao" value="{{ old('data_atualizacao', $aplicativo->data_atualizacao?->toDateString()) }}" required
                             class="w-full rounded-md border bg-surface-high px-4 py-2.5 text-sm text-on-surface outline-none transition placeholder:text-on-surface-muted/60 focus:border-primary focus:ring-2 focus:ring-primary/30 border-outline/50 {{ $errors->has('data_atualizacao') ? 'border-error/70' : '' }}">
                         @error('data_atualizacao')
                             <p class="text-xs text-error">{{ $message }}</p>
                         @enderror
-                    </div>
-
-                    <div class="space-y-2">
-                        <label for="tamanho_arquivo" class="block text-sm font-semibold text-on-surface">Tamanho do arquivo</label>
-                        <input id="tamanho_arquivo" type="text" name="tamanho_arquivo" value="{{ old('tamanho_arquivo', $aplicativo->tamanho_arquivo) }}" placeholder="Ex.: 120 MB"
-                            class="w-full rounded-md border bg-surface-high px-4 py-2.5 text-sm text-on-surface outline-none transition placeholder:text-on-surface-muted/60 focus:border-primary focus:ring-2 focus:ring-primary/30 border-outline/50">
                     </div>
 
                     <div class="space-y-2">
@@ -100,12 +85,6 @@
                         @error('descricao')
                             <p class="text-xs text-error">{{ $message }}</p>
                         @enderror
-                    </div>
-
-                    <div class="space-y-2 md:col-span-2">
-                        <label for="observacoes" class="block text-sm font-semibold text-on-surface">Observações</label>
-                        <textarea id="observacoes" name="observacoes" rows="3" placeholder="Informações adicionais (opcional)"
-                            class="w-full rounded-md border bg-surface-high px-4 py-2.5 text-sm text-on-surface outline-none transition placeholder:text-on-surface-muted/60 focus:border-primary focus:ring-2 focus:ring-primary/30 border-outline/50">{{ old('observacoes', $aplicativo->observacoes) }}</textarea>
                     </div>
                 </div>
             </div>

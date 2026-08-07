@@ -156,6 +156,18 @@ Antes de iniciar qualquer trabalho:
 5. Ler `docs/STATUS.md`.
 6. Ler `docs/ERROS.md`.
 
+## Verificação obrigatória do Laravel
+
+Sempre antes de iniciar e ao finalizar qualquer trabalho, verificar se o servidor Laravel está rodando:
+
+- Verificar se há processo escutando na porta do desenvolvimento (`php artisan serve` usa a porta 8000):
+  `Get-NetTCPConnection -State Listen -LocalPort 8000`.
+- Se o servidor não estiver rodando (erro típico no navegador: `ERR_CONNECTION_REFUSED`), iniciar com
+  `php artisan serve` a partir da raiz do projeto (com o MySQL do XAMPP iniciado).
+- Verificar também que o MySQL (`mysqld`) e, se usado, o Apache do XAMPP estão ativos.
+- Anotar no `docs/ERROS.md` qualquer ocorrência de servidor/banco parado (sintoma, causa e solução) e
+  registrar o estado no `docs/STATUS.md`, se aplicável.
+
 Use sempre caminhos relativos à raiz do projeto.
 Não transformar estes caminhos em links absolutos.
 Não usar links `file:///`.

@@ -8,6 +8,7 @@ use App\Models\Aplicativo;
 use App\Models\LinkDownload;
 use App\Models\Plataforma;
 use App\Services\ExclusaoService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -89,6 +90,37 @@ class LinkDownloadController extends Controller
         $link->update(['status' => $status]);
 
         return back()->with('sucesso', 'Status do link alterado.');
+    }
+
+    /**
+     * Reordena os links de download do aplicativo a partir da ordem
+     * enviada (array de ids na ordem desejada). Usado pelo arrastar e
+     * soltar da tela de gestão de links.
+     */
+    public function reordenar(Request $request, Aplicativo $aplicativo): JsonResponse
+    {
+        $ids = $request->input('ordem');
+
+        if (! is_array($ids) || $ids === []) {
+            return response()->json(['erro' => 'Nenhuma ordem informada.'], 422);
+        }
+
+        $ids = array_values(array_map('intval', $ids));
+
+        $links = $aplicativo->linksDownload()
+            ->whereIn('id', $ids)
+            ->get()
+            ->keyBy('id');
+
+        if ($links->count() !== count($ids)) {
+            return response()->json(['erro' => 'Um dos links não pertence a este aplicativo.'], 422);
+        }
+
+        foreach ($ids as $indice => $id) {
+            $links[$id]->update(['ordem' => $indice]);
+        }
+
+        return response()->json(['sucesso' => true]);
     }
 
     /**

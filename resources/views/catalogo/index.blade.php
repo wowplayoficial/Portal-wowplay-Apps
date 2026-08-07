@@ -62,21 +62,21 @@
                 @endif
             </section>
 
-            @foreach ($categorias as $categoria)
-                @if ($categoria->aplicativos->isEmpty())
-                    @continue
-                @endif
-                <section class="mt-12">
-                    <div class="mb-4">
-                        <h2 class="font-display text-xl font-semibold tracking-tight text-white md:text-2xl">{{ $categoria->nome }}</h2>
-                    </div>
+            <section class="mt-12">
+                <div class="mb-4">
+                    <h2 class="font-display text-xl font-semibold tracking-tight text-white md:text-2xl">Todos os aplicativos</h2>
+                    <p class="mt-1 text-sm text-on-surface-muted">Todos os aplicativos cadastrados no HUB.</p>
+                </div>
+                @if ($todosAplicativos->isEmpty())
+                    <p class="py-10 text-sm text-on-surface-muted">Nenhum aplicativo disponível.</p>
+                @else
                     <div class="app-hub-scroll">
-                        @foreach ($categoria->aplicativos as $aplicativo)
+                        @foreach ($todosAplicativos as $aplicativo)
                             <x-cartao-aplicativo :aplicativo="$aplicativo" />
                         @endforeach
                     </div>
-                </section>
-            @endforeach
+                @endif
+            </section>
         @endif
     </section>
 @endsection

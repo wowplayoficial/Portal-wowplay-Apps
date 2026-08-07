@@ -1,6 +1,6 @@
 # Status do Projeto — HUB de Aplicativos
 
-**Última atualização:** 06/08/2026 (Fase 9 — Relatos de problemas concluída)
+**Última atualização:** 07/08/2026 (Fase 10 — Relatórios e dashboard concluída)
 
 ## Controle de versão (Git/GitHub)
 
@@ -138,7 +138,22 @@
   `relatos.*` e `admin.relatos.*`. Corrigidos 6 testes da Fase 8 (`DownloadTest`) que assumiam banco
   vazio (registro residual de download de teste manual; ver `docs/ERROS.md`). Suíte completa:
   **129 testes, 385 asserções** (`php artisan test`) e build de assets sem erros (`npm run build`).
-- **Aguarda início:** Fase 10 (relatórios e dashboard).
+- **Fase 10 concluída:** relatórios e dashboard implementados conforme as seções 12 e 22 do FSD —
+  `RelatorioService` (em `app/Services/`) com consultas agregadas: ranking `maisBaixados` (com posição
+  pela quantidade total de downloads), `downloadsPorUsuario`, `downloadsPorPlataforma`,
+  `downloadsPorMetodo` (com rótulos de `LinkDownload::rotulosMetodos`) e `totalDownloads`; escopo
+  `filtros` no model `Download` (período por `realizado_em`, plataforma, método, usuário e aplicativo —
+  todos opcionais); `DashboardController` passou a exibir indicadores (quantidade de aplicativos, de
+  usuários, de downloads e top 5 de aplicativos mais utilizados) e a view `admin/dashboard` ganhou os
+  cards de indicadores, a lista "Aplicativos mais utilizados" e o card **Relatórios** habilitado; novo
+  `Admin\RelatorioController` com a tela `admin/relatorios/index` (filtros, resumo "N downloads
+  registrados no período filtrado", ranking, agregados por plataforma/usuário/método, histórico completo
+  paginado e estado vazio "Nenhum dado para os filtros informados."); rota `admin.relatorios.index`
+  (GET /admin/relatorios) protegida pelos middlewares `auth` + `deve.trocar.senha` + `admin`;
+  `DownloadFactory` criada para testes. Suíte completa: **150 testes, 440 asserções** (`php artisan
+  test`) e build de assets sem erros (`npm run build`). Erros corrigidos e registrados em
+  `docs/ERROS.md` (tipo de coleção no serviço e testes de filtro com selects).
+- **Aguarda início:** Fase 11 (exportações CSV).
 
 ## Checklist por fase (docs/PLANO.md)
 
@@ -288,7 +303,15 @@
 
 ### Fase 10 — Relatórios e dashboard
 
-**Status: pendente** ⏳
+- [x] Dashboard com indicadores (quantidade de aplicativos, quantidade de usuários, total de downloads e aplicativos mais utilizados)
+- [x] Relatório de downloads: aplicativos mais baixados (ranking com posição), histórico completo, downloads por usuário, por período, por plataforma e por método
+- [x] Filtros: período, plataforma, método, usuário, aplicativo (todos opcionais)
+- [x] Consultas apoiadas nos índices da tabela `downloads`
+- [x] Acesso restrito ao administrador (middlewares `auth` + `deve.trocar.senha` + `admin`)
+- [x] Testes de Feature (`tests/Feature/Admin/RelatorioTest.php` — 15 testes)
+- [x] Suíte completa verde (`php artisan test` — 150 testes, 440 asserções) e `npm run build` sem erros
+
+**Status: concluída** ✅
 
 ### Fase 11 — Exportações CSV
 
@@ -310,15 +333,14 @@
 
 ## Fase atual
 
-**Fase 10 — Relatórios e dashboard**
+**Fase 11 — Exportações CSV**
 
 ## Próximo passo recomendado
 
-- Abrir um novo chat/contexto e solicitar a construção da **Fase 10** usando `docs/PLANO.md`,
-  `docs/FSD.md` e `docs/DESIGN.md`: dashboard com indicadores (quantidade de aplicativos, quantidade de
-  usuários e aplicativos mais utilizados) e relatório de downloads (aplicativos mais baixados, histórico
-  completo, downloads por usuário, por período, por plataforma e por método), com filtros (período,
-  plataforma, método, usuário, aplicativo) e acesso restrito ao administrador.
+- Abrir um novo chat/contexto e solicitar a construção da **Fase 11** usando `docs/PLANO.md`,
+  `docs/FSD.md` e `docs/DESIGN.md`: exportação em CSV de aplicativos (mesmo formato do CSV de
+  importação, permitindo reimportação), usuários (nunca inclui senha ou hash) e histórico de downloads
+  (com os mesmos filtros do relatório da Fase 10), com acesso restrito ao administrador.
 
 ## Decisões e observações
 
@@ -382,6 +404,84 @@
   que usavam `assertDatabaseCount('downloads', 0)` e falhavam por um registro residual de download de
   teste manual no banco de desenvolvimento (registro em `docs/ERROS.md`). Suíte completa:
   **129 testes, 385 asserções** (`php artisan test`).
+- **Ajuste visual da home (07/08/2026):** a tela inicial do catálogo (seções "Mais baixados" e por
+  categoria) exibe os cards em **fileira horizontal com rolagem lateral** (`.app-hub-scroll`, 160px por
+  card); a busca continua em grade `.app-hub-grid`. Registro em `docs/ERROS.md`.
+- **Verificação do Laravel (07/08/2026):** foi registrada no `AGENTS.md` a seção "Verificação
+  obrigatória do Laravel" — antes de iniciar e ao finalizar qualquer trabalho, verificar o servidor na
+  porta 8000 e iniciar com `php artisan serve` se necessário. No dia, o servidor estava parado
+  (`ERR_CONNECTION_REFUSED`) e foi reiniciado; ocorrência anotada em `docs/ERROS.md`. Servidor ativo na
+  porta 8000 (MySQL e Apache do XAMPP também ativos).
+- **Reordenação de links de download (07/08/2026):** a tela `admin/aplicativos/{id}/links` agora
+  permite **arrastar e soltar** as linhas da tabela para ajustar a ordem de exibição dos links. Foi
+  criada a rota `POST admin.aplicativos.links.reordenar` e o método `reordenar` no
+  `Admin\LinkDownloadController` (valida que todos os ids pertencem ao aplicativo e reescreve a coluna
+  `ordem` de forma sequencial, com auditoria via trait). Na view `links.blade.php` a coluna "Ordem" foi
+  substituída por uma alça de arraste (⠿) e um aviso de que a ordem é salva automaticamente; o JS de
+  drag & drop (HTML5, sem dependências) ficou em `resources/js/app.js` e envia a nova ordem por
+  `fetch` com token CSRF, com fallback (sem JS a tabela continua funcional). Na primeira versão o
+  arraste usava o drag & drop HTML5 nativo em `<tr>`, que não funcionava em alguns navegadores (ex.:
+  Firefox); o JS foi reescrito para **pointer events** com `setPointerCapture` (registro em
+  `docs/ERROS.md`). Suíte completa:
+  **134 testes, 397 asserções** (`php artisan test`).
+- **Campos removidos do aplicativo (07/08/2026):** a pedido do usuário, foram removidos
+  **completamente** (formulário, catálogo, validação, model e colunas do banco) os campos
+  **"Observações"** (`observacoes`, Observação Desenvolvedor) e **"Tamanho do arquivo"**
+  (`tamanho_arquivo`) da gestão de aplicativos. Criada a migration
+  `2026_08_07_000001_remove_tamanho_observacoes_aplicativos` que dropa as colunas
+  `tamanho_arquivo`/`observacoes` da tabela `aplicativos` (o `down` as recria); removidos também do
+  `AplicativoRequest`, do `AplicativoController::dados`, do `fillable` do model `Aplicativo`, do
+  `AplicativoFactory`, do formulário `admin/aplicativos/form.blade.php` e da página de detalhes do
+  catálogo (`catalogo/detalhe.blade.php`). Suíte completa:
+  **134 testes, 397 asserções** (`php artisan test`).
+- **Campo "Desenvolvedor" removido (07/08/2026):** a pedido do usuário, o campo **"Desenvolvedor"**
+  (`desenvolvedor`) também foi removido **completamente** da gestão de aplicativos. Criada a migration
+  `2026_08_07_000002_remove_desenvolvedor_aplicativos` que dropa a coluna `desenvolvedor` da tabela
+  `aplicativos` (`down` recria); removidos do `AplicativoRequest`, `AplicativoController::dados`,
+  `fillable` do model `Aplicativo`, `AplicativoFactory`, formulário
+  `admin/aplicativos/form.blade.php`, listagem `admin/aplicativos/index.blade.php` e detalhe do catálogo
+  (`catalogo/detalhe.blade.php`). Testes ajustados (`AplicativoCrudTest`, `CatalogoTest`,
+  `PersistenciaTest`, `RecursosEstruturaisTest`). Suíte completa:
+  **134 testes, 396 asserções** (`php artisan test`).
+- **Home do catálogo — todos os aplicativos (07/08/2026):** a pedido do usuário, as seções **por
+  categoria** foram removidas da tela inicial. Agora a home exibe "Mais baixados" e a seção **"Todos os
+  aplicativos"** com todos os aplicativos ativos em **cards pequenos enfileirados na horizontal**
+  (`.app-hub-scroll`). O `CatalogoController` carrega `$todosAplicativos` (ativos, ordem alfabética) e
+  a view `catalogo/index.blade.php` não itera mais sobre categorias. Teste `CatalogoTest` ajustado.
+  Suíte completa: **134 testes, 396 asserções** (`php artisan test`).
+- **Ícones centralizados (07/08/2026):** para o ícone preencher e centralizar de verdade, foi criada a
+  classe `.app-card-imagem` em `resources/css/app.css` (`display:block; width:100%; height:100%;
+  object-fit:cover; object-position:center;`), aplicada ao ícone/capa no componente
+  `cartao-aplicativo.blade.php` e na prévia da tela de imagens do admin
+  (`admin/aplicativos/imagens.blade.php`). O ícone da página de detalhes
+  (`catalogo/detalhe.blade.php`) teve o **padding removido** (`p-1.5` → sem padding) e passou de
+  `object-contain` para `object-cover object-center`. Garantido que o `<img>` é filho direto do
+  container escuro (sem tags intermediárias) em todos os pontos (card, prévia do admin e galeria), com
+  `width:100%; height:100%` — reforçado com as classes utilitárias `h-full w-full` diretamente em todas
+  as `<img>` que usam `app-card-imagem` (necessário para `object-fit: cover` preencher o espaço).
+  Suíte completa: **134 testes, 396 asserções** (`php artisan test`) e
+  `npm run build` sem erros.
+- **Imagens enquadradas no card (07/08/2026):** a pedido do usuário, todos os cards e ícones foram
+  refeitos para que a imagem **preencha 100% do card sem cortes**, em qualquer dimensão enviada (não
+  apenas 320x320). Causa raiz do problema: `height:100%` não resolve quando a altura do pai vem de
+  `aspect-ratio` fixo — a imagem caía para a altura natural e só preenchia o card quando era quadrada.
+  Solução definitiva: novo método `ImagemService::proporcao()` (lê `getimagesize` do arquivo no storage
+  protegido, com cache por `lastModified`) que retorna a proporção real "largura/altura"; o container do
+  card assume `style="aspect-ratio: {L}/{H}"` (com fallback `1/1`) e o `<img>` usa
+  `absolute inset-0 h-full w-full object-cover object-center` — com o container na mesma proporção da
+  imagem, o `object-cover` preenche tudo sem recortar nada. Aplicado no componente
+  `cartao-aplicativo.blade.php`, na prévia de imagens do admin (`admin/aplicativos/imagens.blade.php`) e
+  na galeria do detalhe (`catalogo/detalhe.blade.php`). Novo teste em `CatalogoTest` que gera uma imagem
+  PNG 400x200 em runtime e verifica que o card renderiza `aspect-ratio: 400/200`. Suíte completa:
+  **135 testes, 399 asserções** (`php artisan test`) e `npm run build` sem erros.
+- **Fase 10 (concluída):** relatórios e dashboard. `RelatorioService` (mais baixados, por usuário,
+  plataforma e método, total), escopo `filtros` no model `Download`, `DashboardController` com
+  indicadores, `Admin\RelatorioController` com a tela de relatório (filtros, agregados e histórico
+  paginado), card "Relatórios" habilitado no dashboard e `DownloadFactory`. Dois erros registrados em
+  `docs/ERROS.md`: tipo de retorno de coleção no `downloadsPorMetodo` (map com stdClass converte para
+  `Support\Collection`) e testes de filtro que usavam `assertDontSee` de nomes listados nos selects da
+  tela (validados por chaves específicas a partir de então). Suíte completa: **150 testes,
+  440 asserções** (`php artisan test`).
 - **Protótipos HTML:** `dashboard_principal/`, `detalhes_do_app/`, `minha_lista/`, `sele_o_de_perfil/`
   mantidos intactos como histórico, fora do fluxo do sistema.
 - **Backup/Git:** repositório privado `Portal-wowplay-Apps` (backup seguro do projeto Laravel). O

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Aplicativo;
 use App\Models\ImagemAplicativo;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -201,6 +202,32 @@ class ImagemService
         $conteudo = ob_get_clean();
 
         return $conteudo !== false ? $conteudo : '';
+    }
+
+    /**
+     * Retorna a proporção "largura/altura" da imagem real no storage.
+     * Usada para o card assumir a proporção da própria imagem, garantindo
+     * preenchimento total sem cortes, independente das dimensões enviadas.
+     */
+    public function proporcao(ImagemAplicativo $imagem): ?string
+    {
+        $disco = Storage::disk(self::DISCO);
+
+        if (! $disco->exists($imagem->caminho)) {
+            return null;
+        }
+
+        $chave = 'proporcao_imagem_' . $imagem->id . '_' . $disco->lastModified($imagem->caminho);
+
+        return Cache::remember($chave, 86400, function () use ($imagem, $disco) {
+            $dimensoes = @getimagesize($disco->path($imagem->caminho));
+
+            if ($dimensoes === false || $dimensoes[1] <= 0) {
+                return null;
+            }
+
+            return $dimensoes[0] . '/' . $dimensoes[1];
+        });
     }
 
     /**

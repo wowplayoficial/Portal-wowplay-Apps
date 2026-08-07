@@ -72,7 +72,6 @@
                             <tr class="transition hover:bg-surface-high/60">
                                 <td class="px-4 py-3">
                                     <p class="font-semibold text-on-surface">{{ $aplicativo->nome }}</p>
-                                    <p class="text-xs text-on-surface-muted">{{ $aplicativo->desenvolvedor }}</p>
                                 </td>
                                 <td class="px-4 py-3">
                                     <div class="flex flex-wrap gap-1">

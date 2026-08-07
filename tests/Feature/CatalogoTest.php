@@ -119,7 +119,7 @@ class CatalogoTest extends TestCase
             ->assertSeeInOrder([$maisBaixado->nome, $menosBaixado->nome]);
     }
 
-    public function test_home_nao_filtrada_exibe_ranking_e_aplicativos_por_categoria(): void
+    public function test_home_nao_filtrada_exibe_ranking_e_todos_os_aplicativos(): void
     {
         $categoria = Categoria::factory()->create();
         $app = Aplicativo::factory()->create(['nome' => 'App Categoria Unica '.uniqid()]);
@@ -129,7 +129,7 @@ class CatalogoTest extends TestCase
             ->get(route('home'))
             ->assertOk()
             ->assertSee('Mais baixados')
-            ->assertSee($categoria->nome)
+            ->assertSee('Todos os aplicativos')
             ->assertSee($app->nome);
     }
 
@@ -142,7 +142,6 @@ class CatalogoTest extends TestCase
             'nome' => 'App Detalhe Unico '.uniqid(),
             'descricao' => "Descrição **com negrito** e lista:\n- item 1\n- item 2",
             'versao' => '9.9.9',
-            'desenvolvedor' => 'Dev Detalhe Unico',
             'link_youtube' => 'https://www.youtube.com/watch?v=abc123',
             'link_google_drive' => 'https://drive.google.com/file/d/xyz',
         ]);
@@ -154,7 +153,6 @@ class CatalogoTest extends TestCase
             ->assertOk()
             ->assertSee($app->nome)
             ->assertSee('9.9.9')
-            ->assertSee('Dev Detalhe Unico')
             ->assertSee($categoria->nome)
             ->assertSee($plataforma->nome)
             ->assertSee('YouTube')
@@ -175,9 +173,35 @@ class CatalogoTest extends TestCase
             ->assertSee('<li>primeiro item</li>', false);
     }
 
-    public function test_detalhe_de_aplicativo_inativo_retorna_404(): void
+    public function test_card_do_catalogo_usa_proporcao_real_da_imagem(): void
     {
-        $inativo = Aplicativo::factory()->inativo()->create();
+        \Illuminate\Support\Facades\Storage::fake('local');
+
+        $imagem = imagecreatetruecolor(400, 200);
+        imagefill($imagem, 0, 0, imagecolorallocate($imagem, 255, 0, 0));
+        ob_start();
+        imagepng($imagem);
+        $binario = (string) ob_get_clean();
+        imagedestroy($imagem);
+
+        \Illuminate\Support\Facades\Storage::disk('local')->put('teste-icone.png', $binario);
+
+        $app = Aplicativo::factory()->create(['nome' => 'App Card Proporcao Unico '.uniqid()]);
+        $app->imagens()->create([
+            'tipo' => 'icone',
+            'caminho' => 'teste-icone.png',
+            'ordem' => 1,
+        ]);
+
+        $this->actingAs($this->usuario())
+            ->get(route('home'))
+            ->assertOk()
+            ->assertSee($app->nome)
+            ->assertSee('aspect-ratio: 400/200', false);
+    }
+
+    public function test_detalhe_de_aplicativo_inativo_retorna_404(): void
+    {        $inativo = Aplicativo::factory()->inativo()->create();
 
         $this->actingAs($this->usuario())
             ->get(route('catalogo.detalhe', $inativo))

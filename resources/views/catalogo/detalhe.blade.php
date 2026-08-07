@@ -12,17 +12,13 @@
         <div class="mt-6 flex flex-col gap-5 md:flex-row md:items-center md:gap-6">
             @if ($icone)
                 <img src="{{ route('imagens.exibir', $icone) }}" alt="Ícone de {{ $aplicativo->nome }}"
-                    class="h-20 w-20 flex-none rounded-lg border border-white/10 bg-surface object-contain p-1.5 shadow-lg md:h-28 md:w-28">
+                    class="h-20 w-20 flex-none rounded-lg border border-white/10 bg-surface object-cover object-center shadow-lg md:h-28 md:w-28">
             @endif
             <div class="min-w-0">
                 <h1 class="font-display text-3xl font-semibold tracking-tight text-white md:text-5xl">{{ $aplicativo->nome }}</h1>
                 <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-on-surface-muted">
-                    <span>{{ $aplicativo->desenvolvedor }}</span>
                     <span>Versão {{ $aplicativo->versao }}</span>
                     <span>Atualizado em {{ $aplicativo->data_atualizacao->format('d/m/Y') }}</span>
-                    @if ($aplicativo->tamanho_arquivo)
-                        <span>{{ $aplicativo->tamanho_arquivo }}</span>
-                    @endif
                 </div>
             </div>
         </div>
@@ -39,13 +35,6 @@
                 <div class="conteudo-markdown mt-4">
                     {!! $descricaoHtml !!}
                 </div>
-
-                @if ($aplicativo->observacoes)
-                    <div class="mt-8 rounded-lg border border-white/10 bg-surface p-5">
-                        <h3 class="font-display text-base font-semibold text-white">Observações</h3>
-                        <p class="mt-2 whitespace-pre-line text-sm text-on-surface-muted">{{ $aplicativo->observacoes }}</p>
-                    </div>
-                @endif
             </div>
 
             <aside class="space-y-6">
@@ -157,9 +146,10 @@
                 <div class="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
                     @foreach ($galeria as $imagem)
                         <a href="{{ route('imagens.exibir', $imagem) }}" target="_blank" rel="noopener noreferrer"
-                            class="flex h-40 w-full max-w-[300px] items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-surface transition hover:border-primary/50">
+                            style="aspect-ratio: {{ app(\App\Services\ImagemService::class)->proporcao($imagem) ?? '1 / 1' }}"
+                            class="relative block w-full overflow-hidden rounded-lg border border-white/10 bg-surface-highest transition hover:border-primary/50">
                             <img src="{{ route('imagens.exibir', $imagem) }}" alt="Galeria de {{ $aplicativo->nome }}"
-                                class="block h-full w-full object-cover object-center transition duration-300 group-hover:scale-105">
+                                class="absolute inset-0 h-full w-full object-cover object-center transition duration-300 group-hover:scale-105">
                         </a>
                     @endforeach
                 </div>

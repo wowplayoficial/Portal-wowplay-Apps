@@ -137,63 +137,72 @@
                 <p class="text-sm text-on-surface-muted">Nenhum link cadastrado para este aplicativo.</p>
             </div>
         @else
-            <div class="mt-8 overflow-x-auto rounded-lg border border-white/10 bg-surface">
-                <table class="min-w-full divide-y divide-white/10 text-sm">
-                    <thead class="bg-surface-high">
-                        <tr class="text-left text-xs font-semibold uppercase tracking-wider text-on-surface-muted">
-                            <th class="px-4 py-3">Plataforma</th>
-                            <th class="px-4 py-3">Método</th>
-                            <th class="px-4 py-3">URL</th>
-                            <th class="px-4 py-3">Ordem</th>
-                            <th class="px-4 py-3">Status</th>
-                            <th class="px-4 py-3 text-right">Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-white/10">
-                        @foreach ($links as $link)
-                            <tr class="transition hover:bg-surface-high/60">
-                                <td class="px-4 py-3 text-on-surface">{{ $link->plataforma?->nome }}</td>
-                                <td class="px-4 py-3 text-on-surface-muted">{{ $link->rotuloMetodo() }}</td>
-                                <td class="max-w-[260px] truncate px-4 py-3 text-on-surface-muted">{{ $link->url }}</td>
-                                <td class="px-4 py-3 text-on-surface-muted">{{ $link->ordem }}</td>
-                                <td class="px-4 py-3">
-                                    @if ($link->status === 'ativo')
-                                        <span class="rounded bg-green-500/15 px-2 py-0.5 text-xs font-semibold text-green-300">Ativo</span>
-                                    @else
-                                        <span class="rounded bg-white/10 px-2 py-0.5 text-xs font-semibold text-on-surface-muted">Inativo</span>
-                                    @endif
-                                </td>
-                                <td class="px-4 py-3">
-                                    <div class="flex flex-wrap items-center justify-end gap-2 text-xs font-semibold">
-                                        <a href="{{ route('admin.aplicativos.links', ['aplicativo' => $aplicativo, 'editar' => $link->id]) }}" class="text-primary-soft transition hover:text-primary">Editar</a>
-
-                                        @if ($link->status === 'ativo')
-                                            <form method="POST" action="{{ route('admin.links.status', $link) }}">
-                                                @csrf
-                                                @method('PATCH')
-                                                <input type="hidden" name="status" value="inativo">
-                                                <button type="submit" class="text-amber-300 transition hover:text-amber-200">Desativar</button>
-                                            </form>
-                                        @else
-                                            <form method="POST" action="{{ route('admin.links.status', $link) }}">
-                                                @csrf
-                                                @method('PATCH')
-                                                <input type="hidden" name="status" value="ativo">
-                                                <button type="submit" class="text-green-300 transition hover:text-green-200">Ativar</button>
-                                            </form>
-                                        @endif
-
-                                        <form method="POST" action="{{ route('admin.links.destroy', $link) }}" onsubmit="return confirm('Excluir este link?');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="text-error transition hover:text-error/70">Excluir</button>
-                                        </form>
-                                    </div>
-                                </td>
+            <div class="mt-8 rounded-lg border border-white/10 bg-surface">
+                <div class="border-b border-white/10 px-6 py-4">
+                    <p class="text-sm text-on-surface-muted">
+                        Arraste as linhas pelas alças <span class="text-on-surface">⠿</span> para reordenar os links. A ordem é salva automaticamente.
+                    </p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-white/10 text-sm">
+                        <thead class="bg-surface-high">
+                            <tr class="text-left text-xs font-semibold uppercase tracking-wider text-on-surface-muted">
+                                <th class="w-10 px-4 py-3"></th>
+                                <th class="px-4 py-3">Plataforma</th>
+                                <th class="px-4 py-3">Método</th>
+                                <th class="px-4 py-3">URL</th>
+                                <th class="px-4 py-3">Status</th>
+                                <th class="px-4 py-3 text-right">Ações</th>
                             </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody id="lista-links" class="divide-y divide-white/10" data-reordenar-url="{{ route('admin.aplicativos.links.reordenar', $aplicativo) }}">
+                            @foreach ($links as $link)
+                                <tr class="transition hover:bg-surface-high/60" data-link-id="{{ $link->id }}">
+                                    <td class="cursor-grab px-4 py-3 text-on-surface-muted select-none active:cursor-grabbing" data-link-handle title="Arrastar para reordenar" aria-label="Arrastar para reordenar">
+                                        <span class="pointer-events-none inline-block text-lg leading-none">⠿</span>
+                                    </td>
+                                    <td class="px-4 py-3 text-on-surface">{{ $link->plataforma?->nome }}</td>
+                                    <td class="px-4 py-3 text-on-surface-muted">{{ $link->rotuloMetodo() }}</td>
+                                    <td class="max-w-[260px] truncate px-4 py-3 text-on-surface-muted">{{ $link->url }}</td>
+                                    <td class="px-4 py-3">
+                                        @if ($link->status === 'ativo')
+                                            <span class="rounded bg-green-500/15 px-2 py-0.5 text-xs font-semibold text-green-300">Ativo</span>
+                                        @else
+                                            <span class="rounded bg-white/10 px-2 py-0.5 text-xs font-semibold text-on-surface-muted">Inativo</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        <div class="flex flex-wrap items-center justify-end gap-2 text-xs font-semibold">
+                                            <a href="{{ route('admin.aplicativos.links', ['aplicativo' => $aplicativo, 'editar' => $link->id]) }}" class="text-primary-soft transition hover:text-primary">Editar</a>
+
+                                            @if ($link->status === 'ativo')
+                                                <form method="POST" action="{{ route('admin.links.status', $link) }}">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <input type="hidden" name="status" value="inativo">
+                                                    <button type="submit" class="text-amber-300 transition hover:text-amber-200">Desativar</button>
+                                                </form>
+                                            @else
+                                                <form method="POST" action="{{ route('admin.links.status', $link) }}">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <input type="hidden" name="status" value="ativo">
+                                                    <button type="submit" class="text-green-300 transition hover:text-green-200">Ativar</button>
+                                                </form>
+                                            @endif
+
+                                            <form method="POST" action="{{ route('admin.links.destroy', $link) }}" onsubmit="return confirm('Excluir este link?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="text-error transition hover:text-error/70">Excluir</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
         @endif
     </section>

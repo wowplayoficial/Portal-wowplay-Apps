@@ -33,7 +33,6 @@ class PersistenciaTest extends TestCase
             'nome' => 'App Teste',
             'descricao' => 'Descrição',
             'versao' => '1.0.0',
-            'desenvolvedor' => 'Dev',
             'data_atualizacao' => now()->toDateString(),
             'status' => Aplicativo::STATUS_ATIVO,
             'created_by' => $admin->id,
@@ -105,7 +104,6 @@ class PersistenciaTest extends TestCase
             'nome' => 'Ativo',
             'descricao' => 'Descrição',
             'versao' => '1.0.0',
-            'desenvolvedor' => 'Dev',
             'data_atualizacao' => now()->toDateString(),
             'status' => Aplicativo::STATUS_ATIVO,
         ]);
@@ -114,7 +112,6 @@ class PersistenciaTest extends TestCase
             'nome' => 'Inativo',
             'descricao' => 'Descrição',
             'versao' => '1.0.0',
-            'desenvolvedor' => 'Dev',
             'data_atualizacao' => now()->toDateString(),
             'status' => Aplicativo::STATUS_INATIVO,
         ]);

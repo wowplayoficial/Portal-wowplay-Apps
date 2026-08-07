@@ -29,7 +29,6 @@ class RecursosEstruturaisTest extends TestCase
             'nome' => 'App '.uniqid(),
             'descricao' => 'Descrição de teste',
             'versao' => '1.0.0',
-            'desenvolvedor' => 'Dev Teste',
             'data_atualizacao' => now()->toDateString(),
             'status' => Aplicativo::STATUS_ATIVO,
         ], $atributos));
