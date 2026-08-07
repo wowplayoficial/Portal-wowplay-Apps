@@ -21,6 +21,26 @@ Modelo de registro:
 
 ---
 
+## 07/08/2026 - Linhas de CSV em testes de importação com contagem errada de colunas
+
+- Sintoma: ao rodar os testes da Fase 12 (importação CSV), o teste de link com método inválido falhava —
+  o relatório de erros vinha com "Número de colunas inválido." em vez do motivo esperado.
+- Causa: nos CSVs montados manualmente nos testes, a contagem de colunas estava errada. Em uma linha
+  com `N` caracteres `;` contíguos entre dois campos, o `fgetcsv` produz `N-1` campos vazios entre eles
+  (ex.: `2026-08-01;;;;Categoria` = 3 campos vazios entre a data e a categoria). O CSV do teste usava
+  `;;;` (2 vazios), deslocando o campo `categorias` para `link_google_drive` e resultando em 9 colunas
+  em vez de 10.
+- Solução aplicada: ajustada a linha do teste para usar `;;;;` (3 campos vazios: status, link do YouTube
+  e link do Google Drive) antes de `categorias`, corrigindo a contagem para 10 colunas. O teste passou a
+  verificar o erro esperado. Como conferência, foi usado um script de depuração isolado (lendo o CSV com
+  `fgetcsv` e rodando o serviço diretamente) antes de rodar a suíte.
+- Como evitar no futuro: ao montar linhas de CSV manualmente em testes, contar os campos separados por
+  `;` (campos = separadores + 1) e conferir a saída de `fgetcsv` (com `php -r` ou script de depuração)
+  antes de rodar a suíte; campos compostos (categorias, plataformas, links) devem estar entre aspas
+  duplas quando contiverem `;`, como faz o `fputcsv`.
+
+---
+
 ## 07/08/2026 - RelatorioService::downloadsPorMetodo retornava tipo de coleção incompatível
 
 - Sintoma: ao rodar os testes da Fase 10 (relatórios), as páginas de relatório falhavam com erro 500 e

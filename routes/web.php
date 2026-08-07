@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AplicativoController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ImagemAplicativoController;
+use App\Http\Controllers\Admin\ImportacaoController;
 use App\Http\Controllers\Admin\LinkDownloadController;
 use App\Http\Controllers\Admin\RelatorioController;
 use App\Http\Controllers\Admin\RelatoProblemaController as RelatoProblemaAdminController;
@@ -64,6 +65,12 @@ Route::middleware('auth')->group(function () {
             Route::prefix('admin/relatorios')->name('admin.relatorios.')->group(function () {
                 Route::get('/', [RelatorioController::class, 'index'])->name('index');
                 Route::get('/exportar', [RelatorioController::class, 'exportar'])->name('exportar');
+            });
+
+            Route::prefix('admin/importacoes')->name('admin.importacoes.')->group(function () {
+                Route::get('/', [ImportacaoController::class, 'index'])->name('index');
+                Route::get('/modelo', [ImportacaoController::class, 'modelo'])->name('modelo');
+                Route::post('/', [ImportacaoController::class, 'importar'])->name('importar');
             });
 
             Route::prefix('admin/aplicativos')->name('admin.aplicativos.')->group(function () {

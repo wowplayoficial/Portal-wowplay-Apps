@@ -78,6 +78,12 @@
                 <p class="mt-2 text-sm text-on-surface-muted">Indicadores, ranking de downloads e histórico completo com filtros.</p>
                 <span class="mt-4 inline-block text-sm font-semibold text-primary-soft transition group-hover:text-primary">Acessar &rarr;</span>
             </a>
+
+            <a href="{{ route('admin.importacoes.index') }}" class="group rounded-lg border border-white/10 bg-surface p-6 transition hover:border-primary/50 hover:bg-surface-high">
+                <h2 class="font-display text-lg font-semibold text-white">Importação</h2>
+                <p class="mt-2 text-sm text-on-surface-muted">Importação em massa de aplicativos via CSV, com validação linha a linha.</p>
+                <span class="mt-4 inline-block text-sm font-semibold text-primary-soft transition group-hover:text-primary">Acessar &rarr;</span>
+            </a>
         </div>
     </section>
 @endsection

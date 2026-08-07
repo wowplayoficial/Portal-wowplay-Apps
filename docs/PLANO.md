@@ -377,14 +377,14 @@ formulários e respeitando filtros e permissões da tela, conforme as seções 1
 transação por linha e relatório de erros, conforme a seção 12 e o fluxo da seção 13.
 
 **Checklist de tarefas:**
-- [ ] Modelo de CSV de referência para download
-- [ ] Upload e validação do arquivo
-- [ ] Validação linha a linha (campos obrigatórios, categorias/plataformas fixas, métodos de link,
+- [x] Modelo de CSV de referência para download
+- [x] Upload e validação do arquivo
+- [x] Validação linha a linha (campos obrigatórios, categorias/plataformas fixas, métodos de link,
       URLs, status)
-- [ ] Transação por linha: linha inválida não é importada
-- [ ] Relatório de erros por linha (número e motivo)
-- [ ] Auditoria da importação
-- [ ] Acesso restrito ao administrador
+- [x] Transação por linha: linha inválida não é importada
+- [x] Relatório de erros por linha (número e motivo)
+- [x] Auditoria da importação
+- [x] Acesso restrito ao administrador
 
 **Critérios de pronto:**
 - Linhas válidas são importadas; inválidas geram relatório com linha e motivo.

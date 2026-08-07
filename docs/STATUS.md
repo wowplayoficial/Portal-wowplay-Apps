@@ -1,6 +1,6 @@
 # Status do Projeto — HUB de Aplicativos
 
-**Última atualização:** 07/08/2026 (Fase 11 — Exportações CSV concluída)
+**Última atualização:** 07/08/2026 (Fase 12 — Importação em massa CSV concluída)
 
 ## Controle de versão (Git/GitHub)
 
@@ -170,7 +170,26 @@
   `deve.trocar.senha` + `admin`; botões "Exportar CSV" nas telas de listagem de aplicativos e usuários
   e no relatório de downloads (preservando os filtros aplicados). Suíte completa:
   **157 testes, 472 asserções** (`php artisan test`) e build de assets sem erros (`npm run build`).
-- **Aguarda início:** Fase 12 (importação em massa CSV).
+- **Fase 12 concluída:** importação em massa CSV implementada conforme as seções 12, 13 e 14 do FSD —
+  novo `ImportacaoCsvService` (em `app/Services/`) que lê o arquivo com separador detectado pela primeira
+  linha (`;` da exportação ou `,`), remove BOM UTF-8, valida o cabeçalho exato
+  (`nome;descricao;versao;data_atualizacao;status;link_youtube;link_google_drive;categorias;plataformas;links_download` —
+  mesmo formato da exportação, permitindo reimportação) e processa **linha a linha com transação por
+  linha**: campos obrigatórios (nome, descrição, versão, data `AAAA-MM-DD`, ao menos uma categoria e uma
+  plataforma), status vazio usa padrão `ativo`, URLs de demonstração e de links validadas, categorias e
+  plataformas resolvidas por nome (ou slug) das fixas, links no formato `plataforma;metodo;url` separados
+  por `|` com método em `aftv_news`/`ntdown`/`direto`; linha inválida gera relatório com **número da
+  linha e motivo** e não é importada; falha interna registra log via `LogErroService` com mensagem segura
+  no relatório; auditoria via trait `Auditavel` (admin autenticado preenche `created_by`). Novo
+  `Admin\ImportacaoController` (tela `index`, processamento `importar` e download do **modelo de
+  referência** `modelo`); Form Request `ImportacaoCsvRequest` (apenas administrador; arquivo obrigatório,
+  CSV/TXT, até 5 MB); rotas `admin.importacoes.index|importar|modelo` protegidas por `auth` +
+  `deve.trocar.senha` + `admin`; view `admin/importacoes/index` no tema Cinematic Noir (instruções do
+  formato, botão do modelo, formulário de upload com validação e painel do **resultado da importação**
+  com a lista de erros por linha); card **Importação** no dashboard administrativo e botão **Importar
+  CSV** na listagem de aplicativos (ao lado de Exportar CSV). Suíte completa:
+  **167 testes, 533 asserções** (`php artisan test`) e build de assets sem erros (`npm run build`).
+- **Aguarda início:** Fase 13 (configurações globais e logs de erros — telas admin).
 
 ## Checklist por fase (docs/PLANO.md)
 
@@ -348,7 +367,22 @@
 
 ### Fase 12 — Importação em massa CSV
 
-**Status: pendente** ⏳
+- [x] Serviço `ImportacaoCsvService` (leitura com BOM/separador detectado, validação linha a linha,
+      transação por linha, relatório de erros por linha com número e motivo, auditoria)
+- [x] Modelo de CSV de referência para download (rota `admin.importacoes.modelo`, com cabeçalho e linha de exemplo)
+- [x] Upload e validação do arquivo (Form Request `ImportacaoCsvRequest`: admin, CSV/TXT, até 5 MB)
+- [x] Validação linha a linha (campos obrigatórios, categorias/plataformas fixas por nome, métodos de link,
+      URLs, status com padrão `ativo`)
+- [x] Transação por linha: linha inválida não é importada
+- [x] Relatório de erros por linha (número e motivo) exibido na tela após a importação
+- [x] Auditoria da importação (`created_by`/`updated_by` via trait `Auditavel`)
+- [x] Acesso restrito ao administrador (middlewares `auth` + `deve.trocar.senha` + `admin`)
+- [x] Card "Importação" no dashboard e botão "Importar CSV" na listagem de aplicativos
+- [x] Formato compatível com a exportação (teste de reimportação do arquivo exportado)
+- [x] Testes de Feature (`tests/Feature/Admin/ImportacaoCsvTest.php` — 10 testes)
+- [x] Suíte completa verde (`php artisan test` — 167 testes, 533 asserções) e `npm run build` sem erros
+
+**Status: concluída** ✅
 
 ### Fase 13 — Configurações globais e logs (telas admin)
 
@@ -362,15 +396,15 @@
 
 ## Fase atual
 
-**Fase 12 — Importação em massa CSV**
+**Fase 13 — Configurações globais e logs de erros (telas admin)**
 
 ## Próximo passo recomendado
 
-- Abrir um novo chat/contexto e solicitar a construção da **Fase 12** usando `docs/PLANO.md`,
-  `docs/FSD.md` e `docs/DESIGN.md`: importação em massa de aplicativos via CSV com modelo de referência,
-  validação linha a linha, transação por linha e relatório de erros por linha (número e motivo), usando
-  o mesmo formato do CSV de exportação da Fase 11 (permitindo reimportação), com acesso restrito ao
-  administrador.
+- Abrir um novo chat/contexto e solicitar a construção da **Fase 13** usando `docs/PLANO.md`,
+  `docs/FSD.md` e `docs/DESIGN.md`: tela de configurações globais (nome do sistema, logo, tempo de
+  sessão, e-mail de contato, limite de tentativas de login, com impacto imediato e validações) e tela de
+  consulta de logs de erros (filtros por nível e período, com detalhes técnicos nunca exibidos ao
+  usuário final), ambas restritas ao administrador.
 
 ## Decisões e observações
 

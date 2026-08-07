@@ -10,6 +10,9 @@
                 <p class="mt-1 text-sm text-on-surface-muted">Gerencie o catálogo de aplicativos do HUB.</p>
             </div>
             <div class="flex flex-wrap items-center gap-3">
+                <a href="{{ route('admin.importacoes.index') }}" class="inline-flex items-center justify-center rounded-md border border-white/20 px-4 py-2.5 text-sm font-semibold text-on-surface transition hover:border-primary hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/40">
+                    Importar CSV
+                </a>
                 <a href="{{ route('admin.aplicativos.exportar', $filtros) }}" class="inline-flex items-center justify-center rounded-md border border-white/20 px-4 py-2.5 text-sm font-semibold text-on-surface transition hover:border-primary hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/40">
                     Exportar CSV
                 </a>
