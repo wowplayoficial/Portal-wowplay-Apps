@@ -7,9 +7,8 @@ use App\Services\ImagemService;
 use Illuminate\Console\Command;
 
 /**
- * Regrava todas as imagens de aplicativos no padrão de dimensões do tipo
- * (ícone 320x320; capa e galeria 1024x576), para padronizar imagens enviadas
- * antes da validação de dimensões.
+ * Regrava todos os ícones de aplicativos no padrão de dimensões (320x320),
+ * para padronizar imagens enviadas antes da validação de dimensões.
  */
 class PadronizarImagens extends Command
 {

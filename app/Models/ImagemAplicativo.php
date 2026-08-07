@@ -14,11 +14,9 @@ class ImagemAplicativo extends Model
     use HasFactory, SoftDeletes, Auditavel;
 
     /**
-     * Tipos de imagem suportados.
+     * Tipo de imagem suportado (apenas o ícone do aplicativo).
      */
     public const TIPO_ICONE = 'icone';
-    public const TIPO_CAPA = 'capa';
-    public const TIPO_GALERIA = 'galeria';
 
     /**
      * The table associated with the model.

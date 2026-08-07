@@ -114,7 +114,7 @@ class Aplicativo extends Model
     }
 
     /**
-     * Imagens do aplicativo (ícone, capa e galeria).
+     * Imagens do aplicativo (ícone).
      */
     public function imagens(): HasMany
     {

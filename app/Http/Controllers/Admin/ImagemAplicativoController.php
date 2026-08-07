@@ -13,8 +13,8 @@ use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Gestão de imagens dos aplicativos (ícone, capa e galeria) e exibição
- * dos arquivos servidos pelo storage protegido (FSD seções 12 e 21).
+ * Gestão do ícone dos aplicativos e exibição dos arquivos servidos pelo
+ * storage protegido (FSD seções 12 e 21).
  */
 class ImagemAplicativoController extends Controller
 {
@@ -35,19 +35,19 @@ class ImagemAplicativoController extends Controller
     }
 
     /**
-     * Envia e registra uma imagem do aplicativo.
+     * Envia e registra o ícone do aplicativo.
      */
     public function store(ImagemAplicativoRequest $request, Aplicativo $aplicativo): RedirectResponse
     {
         $this->imagens->salvar(
             $aplicativo,
             $request->file('imagem'),
-            $request->input('tipo'),
+            ImagemAplicativo::TIPO_ICONE,
             $request->integer('ordem')
         );
 
         return redirect()->route('admin.aplicativos.imagens', $aplicativo)
-            ->with('sucesso', 'Imagem enviada com sucesso.');
+            ->with('sucesso', 'Ícone enviado com sucesso.');
     }
 
     /**

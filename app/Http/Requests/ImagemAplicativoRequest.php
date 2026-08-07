@@ -2,12 +2,10 @@
 
 namespace App\Http\Requests;
 
-use App\Models\ImagemAplicativo;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 /**
- * Validação do upload de imagem do aplicativo (FSD seções 12, 14 e 21).
+ * Validação do upload do ícone do aplicativo (FSD seções 12, 14 e 21).
  */
 class ImagemAplicativoRequest extends FormRequest
 {
@@ -20,7 +18,7 @@ class ImagemAplicativoRequest extends FormRequest
     }
 
     /**
-     * Regras de validação do upload de imagem.
+     * Regras de validação do upload do ícone.
      *
      * @return array<string, mixed>
      */
@@ -33,11 +31,6 @@ class ImagemAplicativoRequest extends FormRequest
                 'mimes:jpg,jpeg,png,webp',
                 'max:5120',
             ],
-            'tipo' => ['required', Rule::in([
-                ImagemAplicativo::TIPO_ICONE,
-                ImagemAplicativo::TIPO_CAPA,
-                ImagemAplicativo::TIPO_GALERIA,
-            ])],
             'ordem' => ['nullable', 'integer', 'min:0'],
         ];
     }
@@ -54,8 +47,6 @@ class ImagemAplicativoRequest extends FormRequest
             'imagem.file' => 'O arquivo enviado não é válido.',
             'imagem.mimes' => 'Tipo de arquivo inválido. Envie uma imagem JPG, PNG ou WebP.',
             'imagem.max' => 'A imagem deve ter no máximo 5 MB.',
-            'tipo.required' => 'Selecione o tipo da imagem (ícone, capa ou galeria).',
-            'tipo.in' => 'Tipo de imagem inválido.',
             'ordem.integer' => 'A ordem deve ser um número inteiro.',
             'ordem.min' => 'A ordem deve ser maior ou igual a zero.',
         ];

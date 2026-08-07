@@ -206,7 +206,7 @@ class AplicativoCrudTest extends TestCase
         $this->actingAs($this->admin())
             ->get(route('admin.aplicativos.imagens', $aplicativo))
             ->assertOk()
-            ->assertSee('Enviar imagem');
+            ->assertSee('Enviar ícone');
     }
 
     public function test_administrador_cadastra_link_de_download(): void
@@ -272,7 +272,6 @@ class AplicativoCrudTest extends TestCase
 
         $this->actingAs($admin)
             ->post(route('admin.aplicativos.imagens.store', $aplicativo), [
-                'tipo' => ImagemAplicativo::TIPO_ICONE,
                 'ordem' => 0,
                 'imagem' => UploadedFile::fake()->image('icone.png', 120, 120),
             ])
@@ -286,29 +285,6 @@ class AplicativoCrudTest extends TestCase
         Storage::disk('local')->assertExists($imagem->caminho);
     }
 
-    public function test_upload_mantem_capa_original_sem_redimensionar(): void
-    {
-        Storage::fake('local');
-        $admin = $this->admin();
-        $aplicativo = Aplicativo::factory()->create();
-
-        $this->actingAs($admin)
-            ->post(route('admin.aplicativos.imagens.store', $aplicativo), [
-                'tipo' => ImagemAplicativo::TIPO_CAPA,
-                'ordem' => 0,
-                'imagem' => UploadedFile::fake()->image('capa.png', 2000, 1000),
-            ])
-            ->assertSessionHasNoErrors();
-
-        $imagem = ImagemAplicativo::where('aplicativo_id', $aplicativo->id)->first();
-        $this->assertNotNull($imagem);
-
-        $conteudo = Storage::disk('local')->get($imagem->caminho);
-        $dimensoes = getimagesizefromstring($conteudo);
-        $this->assertNotFalse($dimensoes);
-        $this->assertSame([2000, 1000], [$dimensoes[0], $dimensoes[1]]);
-    }
-
     public function test_upload_redimensiona_icone_para_padrao_320x320(): void
     {
         Storage::fake('local');
@@ -317,7 +293,6 @@ class AplicativoCrudTest extends TestCase
 
         $this->actingAs($admin)
             ->post(route('admin.aplicativos.imagens.store', $aplicativo), [
-                'tipo' => ImagemAplicativo::TIPO_ICONE,
                 'ordem' => 0,
                 'imagem' => UploadedFile::fake()->image('icone.png', 1000, 700),
             ])
@@ -340,7 +315,6 @@ class AplicativoCrudTest extends TestCase
 
         $this->actingAs($admin)
             ->post(route('admin.aplicativos.imagens.store', $aplicativo), [
-                'tipo' => ImagemAplicativo::TIPO_ICONE,
                 'ordem' => 0,
                 'imagem' => UploadedFile::fake()->image('icone.png', 200, 200),
             ])
@@ -364,7 +338,6 @@ class AplicativoCrudTest extends TestCase
         $this->actingAs($admin)
             ->from(route('admin.aplicativos.imagens', $aplicativo))
             ->post(route('admin.aplicativos.imagens.store', $aplicativo), [
-                'tipo' => ImagemAplicativo::TIPO_ICONE,
                 'imagem' => UploadedFile::fake()->create('arquivo.txt', 100),
             ])
             ->assertSessionHasErrors(['imagem']);
@@ -381,8 +354,7 @@ class AplicativoCrudTest extends TestCase
         $this->actingAs($admin)
             ->from(route('admin.aplicativos.imagens', $aplicativo))
             ->post(route('admin.aplicativos.imagens.store', $aplicativo), [
-                'tipo' => ImagemAplicativo::TIPO_CAPA,
-                'imagem' => UploadedFile::fake()->image('capa.png', 2000, 2000)->size(6000),
+                'imagem' => UploadedFile::fake()->image('icone.png', 2000, 2000)->size(6000),
             ])
             ->assertSessionHasErrors(['imagem']);
 
@@ -414,7 +386,7 @@ class AplicativoCrudTest extends TestCase
 
         $imagem = ImagemAplicativo::create([
             'aplicativo_id' => $aplicativo->id,
-            'tipo' => ImagemAplicativo::TIPO_CAPA,
+            'tipo' => ImagemAplicativo::TIPO_ICONE,
             'caminho' => $caminho,
             'ordem' => 0,
         ]);

@@ -5,38 +5,30 @@
 @section('content')
     @php
         $icone = $aplicativo->imagens->firstWhere('tipo', 'icone');
-        $galeria = $aplicativo->imagens->where('tipo', 'galeria')->sortBy('ordem');
     @endphp
 
-    <section class="pb-12">
-        <div class="mt-6 flex flex-col gap-5 md:flex-row md:items-center md:gap-6">
+    <section class="mx-auto w-full max-w-5xl pb-12">
+        <div class="mt-6 flex flex-col items-center gap-5 text-center md:flex-row md:justify-center md:gap-6">
             @if ($icone)
                 <img src="{{ route('imagens.exibir', $icone) }}" alt="Ícone de {{ $aplicativo->nome }}"
                     class="h-20 w-20 flex-none rounded-lg border border-white/10 bg-surface object-cover object-center shadow-lg md:h-28 md:w-28">
             @endif
             <div class="min-w-0">
                 <h1 class="font-display text-3xl font-semibold tracking-tight text-white md:text-5xl">{{ $aplicativo->nome }}</h1>
-                <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-on-surface-muted">
+                <div class="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-on-surface-muted">
                     <span>Versão {{ $aplicativo->versao }}</span>
                     <span>Atualizado em {{ $aplicativo->data_atualizacao->format('d/m/Y') }}</span>
                 </div>
             </div>
         </div>
 
-        <div class="mt-6 flex flex-wrap gap-2">
+        <div class="mt-6 flex flex-wrap justify-center gap-2">
             @foreach ($aplicativo->categorias as $categoria)
                 <span class="rounded bg-surface-high px-3 py-1 text-xs font-semibold text-on-surface">{{ $categoria->nome }}</span>
             @endforeach
         </div>
 
         <div class="mt-8 grid gap-8 lg:grid-cols-3">
-            <div class="lg:col-span-2">
-                <h2 class="font-display text-lg font-semibold text-white">Sobre o aplicativo</h2>
-                <div class="conteudo-markdown mt-4">
-                    {!! $descricaoHtml !!}
-                </div>
-            </div>
-
             <aside class="space-y-6">
                 {{-- Fluxo de download (FSD seções 12, 13 e 14): seleção de
                      plataforma e métodos ativos; o registro ocorre antes do
@@ -138,22 +130,13 @@
                     </a>
                 </div>
             </aside>
-        </div>
 
-        @if ($galeria->isNotEmpty())
-            <div class="mt-10">
-                <h2 class="font-display text-lg font-semibold text-white">Galeria</h2>
-                <div class="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-                    @foreach ($galeria as $imagem)
-                        <a href="{{ route('imagens.exibir', $imagem) }}" target="_blank" rel="noopener noreferrer"
-                            style="aspect-ratio: {{ app(\App\Services\ImagemService::class)->proporcao($imagem) ?? '1 / 1' }}"
-                            class="relative block w-full overflow-hidden rounded-lg border border-white/10 bg-surface-highest transition hover:border-primary/50">
-                            <img src="{{ route('imagens.exibir', $imagem) }}" alt="Galeria de {{ $aplicativo->nome }}"
-                                class="absolute inset-0 h-full w-full object-cover object-center transition duration-300 group-hover:scale-105">
-                        </a>
-                    @endforeach
+            <div class="lg:col-span-2">
+                <h2 class="font-display text-lg font-semibold text-white">Sobre o aplicativo</h2>
+                <div class="conteudo-markdown mt-4">
+                    {!! $descricaoHtml !!}
                 </div>
             </div>
-        @endif
+        </div>
     </section>
 @endsection

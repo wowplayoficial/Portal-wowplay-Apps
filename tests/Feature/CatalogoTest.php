@@ -173,7 +173,7 @@ class CatalogoTest extends TestCase
             ->assertSee('<li>primeiro item</li>', false);
     }
 
-    public function test_card_do_catalogo_usa_proporcao_real_da_imagem(): void
+    public function test_card_do_catalogo_usa_formato_de_icone_padrao(): void
     {
         \Illuminate\Support\Facades\Storage::fake('local');
 
@@ -186,7 +186,7 @@ class CatalogoTest extends TestCase
 
         \Illuminate\Support\Facades\Storage::disk('local')->put('teste-icone.png', $binario);
 
-        $app = Aplicativo::factory()->create(['nome' => 'App Card Proporcao Unico '.uniqid()]);
+        $app = Aplicativo::factory()->create(['nome' => 'App Card Formato Unico '.uniqid()]);
         $app->imagens()->create([
             'tipo' => 'icone',
             'caminho' => 'teste-icone.png',
@@ -197,7 +197,8 @@ class CatalogoTest extends TestCase
             ->get(route('home'))
             ->assertOk()
             ->assertSee($app->nome)
-            ->assertSee('aspect-ratio: 400/200', false);
+            ->assertSee('app-card-link', false)
+            ->assertSee('app-card-icone', false);
     }
 
     public function test_detalhe_de_aplicativo_inativo_retorna_404(): void

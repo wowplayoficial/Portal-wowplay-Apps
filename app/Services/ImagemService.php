@@ -5,15 +5,15 @@ namespace App\Services;
 use App\Models\Aplicativo;
 use App\Models\ImagemAplicativo;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Serviço de imagens dos aplicativos (FSD seção 21).
  *
- * O arquivo é gravado no storage protegido (fora da pasta pública) e o
- * acesso é feito somente via controller, sem exposição direta por URL.
+ * O sistema trabalha apenas com o ícone do aplicativo: o arquivo é gravado
+ * no storage protegido (fora da pasta pública), redimensionado para o padrão
+ * 320x320, e o acesso é feito somente via controller, sem exposição direta.
  */
 class ImagemService
 {
@@ -23,20 +23,18 @@ class ImagemService
     public const DISCO = 'local';
 
     /**
-     * Dimensões padrão (largura x altura) por tipo de imagem.
+     * Dimensão padrão (largura x altura) do ícone do aplicativo.
      *
-     * O upload é redimensionado para estes padrões proporcionais, evitando
+     * O upload é redimensionado para este padrão em modo "cover", evitando
      * que imagens grandes estourem os layouts (catálogo, detalhes e admin).
      */
     public const DIMENSOES_PADRAO = [
         ImagemAplicativo::TIPO_ICONE => ['largura' => 320, 'altura' => 320],
-        ImagemAplicativo::TIPO_CAPA => ['largura' => 1024, 'altura' => 576],
-        ImagemAplicativo::TIPO_GALERIA => ['largura' => 1024, 'altura' => 576],
     ];
 
     /**
      * Grava o arquivo no storage protegido, redimensionado para o padrão do
-     * tipo, e registra a imagem do aplicativo.
+     * tipo, e registra o ícone do aplicativo.
      */
     public function salvar(
         Aplicativo $aplicativo,
@@ -46,9 +44,7 @@ class ImagemService
     ): ImagemAplicativo {
         $caminho = 'aplicativos/'.$arquivo->hashName();
         $origem = $arquivo->getRealPath();
-        $conteudo = $this->deveRedimensionar($tipo)
-            ? $this->redimensionar($origem, $tipo, $arquivo->getClientOriginalExtension())
-            : (string) file_get_contents($origem);
+        $conteudo = $this->redimensionar($origem, $tipo, $arquivo->getClientOriginalExtension());
         Storage::disk(self::DISCO)->put($caminho, $conteudo);
 
         return ImagemAplicativo::create([
@@ -66,14 +62,14 @@ class ImagemService
      */
     public function dimensaoPadrao(string $tipo): array
     {
-        $padrao = self::DIMENSOES_PADRAO[$tipo] ?? self::DIMENSOES_PADRAO[ImagemAplicativo::TIPO_CAPA];
+        $padrao = self::DIMENSOES_PADRAO[$tipo] ?? self::DIMENSOES_PADRAO[ImagemAplicativo::TIPO_ICONE];
 
         return [$padrao['largura'], $padrao['altura']];
     }
 
     /**
-     * Indica se o upload deve ser redimensionado. Capa e galeria são gravadas
-     * como enviadas (originais); apenas o ícone segue o padrão 320x320.
+     * Indica se o upload deve ser redimensionado. O ícone sempre segue o
+     * padrão 320x320.
      */
     public function deveRedimensionar(string $tipo): bool
     {
@@ -202,32 +198,6 @@ class ImagemService
         $conteudo = ob_get_clean();
 
         return $conteudo !== false ? $conteudo : '';
-    }
-
-    /**
-     * Retorna a proporção "largura/altura" da imagem real no storage.
-     * Usada para o card assumir a proporção da própria imagem, garantindo
-     * preenchimento total sem cortes, independente das dimensões enviadas.
-     */
-    public function proporcao(ImagemAplicativo $imagem): ?string
-    {
-        $disco = Storage::disk(self::DISCO);
-
-        if (! $disco->exists($imagem->caminho)) {
-            return null;
-        }
-
-        $chave = 'proporcao_imagem_' . $imagem->id . '_' . $disco->lastModified($imagem->caminho);
-
-        return Cache::remember($chave, 86400, function () use ($imagem, $disco) {
-            $dimensoes = @getimagesize($disco->path($imagem->caminho));
-
-            if ($dimensoes === false || $dimensoes[1] <= 0) {
-                return null;
-            }
-
-            return $dimensoes[0] . '/' . $dimensoes[1];
-        });
     }
 
     /**

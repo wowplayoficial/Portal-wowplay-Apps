@@ -76,17 +76,45 @@
         border-radius: 9999px;
     }
 
-    .app-card-nome {
-        @apply truncate font-display text-base font-semibold text-white transition group-hover:text-primary;
+    /* Card de aplicativo (formato do portal de referência): fundo translúcido
+       com borda, ícone 64px com cantos arredondados e hover elevado. */
+    .app-card,
+    .app-card-link {
+        display: block;
+        padding: 14px 10px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        text-align: center;
+        transition: all 0.25s ease;
+        outline: none;
     }
 
-    .app-card-versao {
-        @apply mt-1.5 text-xs text-on-surface-muted;
+    .app-card:hover,
+    .app-card-link:hover {
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(255, 255, 255, 0.25);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
     }
 
-    /* Imagem do ícone/capa dentro do card: preenche todo o card mantendo a
-       proporção (object-fit: cover — pode cortar as bordas, padrão de lojas). */
-    .app-card-imagem {
+    .app-card-link:focus-visible {
+        box-shadow: 0 0 0 2px var(--color-primary);
+    }
+
+    .app-card-icone {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 10px;
+        overflow: hidden;
+        border-radius: 12px;
+        background: var(--color-surface-highest);
+    }
+
+    .app-card-icone img {
         display: block;
         width: 100%;
         height: 100%;
@@ -94,8 +122,16 @@
         object-position: center;
     }
 
+    .app-card-nome {
+        @apply truncate font-display text-sm font-semibold text-white/85 transition group-hover:text-primary;
+    }
+
     .app-card-categorias {
-        @apply mt-1.5 flex flex-wrap gap-1;
+        @apply mt-1.5 flex flex-wrap justify-center gap-1;
+    }
+
+    .app-card-versao {
+        @apply mt-1 text-[11px] text-on-surface-muted;
     }
 
     .conteudo-markdown p {
