@@ -172,11 +172,30 @@ class ExportacaoCsvService
     /**
      * Escreve uma linha no arquivo CSV com o separador do sistema.
      *
+     * Células que iniciam com caracteres de fórmula (=, +, -, @) recebem
+     * um apóstrofo inicial para evitar injeção de fórmula ao abrir o
+     * arquivo em planilhas (FSD seção 24 — proteção de exportações).
+     *
      * @param  resource  $arquivo
      * @param  list<mixed>  $campos
      */
     private function escreverLinha($arquivo, array $campos): void
     {
-        fputcsv($arquivo, $campos, self::SEPARADOR);
+        fputcsv($arquivo, array_map([self::class, 'sanitizarCelula'], $campos), self::SEPARADOR);
+    }
+
+    /**
+     * Neutraliza células que comecem com caracteres interpretados como
+     * fórmula por planilhas (OWASP CSV Injection).
+     */
+    private static function sanitizarCelula(mixed $valor): string
+    {
+        $texto = (string) $valor;
+
+        if ($texto !== '' && preg_match('/^[=+\-@]/', $texto) === 1) {
+            return "'".$texto;
+        }
+
+        return $texto;
     }
 }

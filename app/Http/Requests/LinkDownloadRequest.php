@@ -33,7 +33,7 @@ class LinkDownloadRequest extends FormRequest
                 LinkDownload::METODO_NTDOWN,
                 LinkDownload::METODO_DIRETO,
             ])],
-            'url' => ['required', 'url'],
+            'url' => ['required', 'url', 'regex:/^https?:\/\//i'],
             'status' => ['required', Rule::in([LinkDownload::STATUS_ATIVO, LinkDownload::STATUS_INATIVO])],
             'ordem' => ['nullable', 'integer', 'min:0'],
         ];
@@ -53,6 +53,7 @@ class LinkDownloadRequest extends FormRequest
             'metodo.in' => 'Método de download inválido.',
             'url.required' => 'Informe a URL do link.',
             'url.url' => 'URL inválida.',
+            'url.regex' => 'URL inválida.',
             'status.required' => 'Selecione o status do link.',
             'status.in' => 'Status inválido.',
             'ordem.integer' => 'A ordem deve ser um número inteiro.',

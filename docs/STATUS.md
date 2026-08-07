@@ -1,6 +1,6 @@
 # Status do Projeto — HUB de Aplicativos
 
-**Última atualização:** 07/08/2026 (Fase 13 — Configurações globais e logs de erros concluída)
+**Última atualização:** 07/08/2026 (Fase 14 — Revisão final concluída)
 
 ## Controle de versão (Git/GitHub)
 
@@ -203,7 +203,28 @@
   `configuracoes.logo` protegidas por `auth` + `deve.trocar.senha` + `admin` (o logo usa `auth`, pois o
   cabeçalho também aparece na troca de senha). Suíte completa: **189 testes, 596 asserções**
   (`php artisan test`) e build de assets sem erros (`npm run build`).
-- **Aguarda início:** Fase 14 (revisão final — segurança, qualidade e critérios de aceitação do FSD).
+- **Fase 14 concluída:** revisão final de segurança e qualidade, conforme os critérios de aceitação da
+  seção 26 do FSD. **Revisão de segurança** (auditoria de código com ferramentas e leitura integral
+  dos arquivos sensíveis): sem vulnerabilidades críticas ou altas; XSS, CSRF, SQL injection, uploads
+  (tipo real + storage protegido), RBAC no backend, isolamento de dados, sessão, soft delete/auditoria
+  e segredos fora do versionamento verificados e corretos. **Correções aplicadas:** (1) `.htaccess` da
+  raiz passou a bloquear também `.git/`, `.gitignore`, `.gitattributes` e `node_modules/` (validado via
+  Apache local com 403); (2) rate limiting por IP (`throttle:30,1`) nas rotas `POST /login` e
+  `POST /esqueci-a-senha`, somando-se ao bloqueio por usuário já existente; (3) URLs de demonstração
+  (YouTube/Google Drive) e de links de download restritas a `http(s)` nos Form Requests, alinhando as
+  telas ao critério da importação CSV; (4) células do CSV exportado com prefixo de fórmula (`=`, `+`,
+  `-`, `@`) neutralizadas com apóstrofo (OWASP CSV Injection); (5) código morto removido com aprovação
+  do usuário: `HomeController`, `resources/views/home.blade.php` e `resources/views/welcome.blade.php`.
+  **Revisão de qualidade:** MVC respeitado (views sem banco, regras em models/services, validações em
+  Form Requests), estados vazio/erro/sucesso tratados, tema Cinematic Noir consistente, sem
+  funcionalidades fora do escopo do FSD. **Verificações executadas:** suíte completa
+  **189 testes, 596 asserções** (`php artisan test`), `npm run build` sem erros, `php artisan
+  route:list` (63 rotas, nenhuma pública além de login/recuperação/redefinição/health) e testes manuais
+  via HTTP dos fluxos principais (login 302→home, catálogo 200, detalhes 200, imagens servidas via
+  controller 200, download com registro no histórico antes do redirecionamento externo, telas admin
+  200, proteção `.htaccess` via Apache com 403). Criado **`docs/INSTALACAO.md`** (guia de instalação em
+  XAMPP e verificações para publicação em produção, incluindo `APP_DEBUG=false` e
+  `SESSION_SECURE_COOKIE=true` com HTTPS). Achados e decisões registrados em `docs/ERROS.md`.
 
 ## Checklist por fase (docs/PLANO.md)
 
@@ -421,22 +442,49 @@
 
 ### Fase 14 — Revisão final
 
-**Status: pendente** ⏳
+- [x] Revisão de segurança: rotas, uploads, mensagens de erro, proteção de arquivos internos
+- [x] Rate limiting por IP no login e na recuperação de senha (`throttle:30,1`)
+- [x] `.htaccess` ampliado (bloqueio de `.git/`, `node_modules/` e arquivos de metadados Git)
+- [x] URLs de demonstração e de links restritas a `http(s)` nas telas (alinhamento com a importação)
+- [x] Neutralização de injeção de fórmula em células do CSV exportado
+- [x] Remoção de código morto (HomeController, home.blade.php, welcome.blade.php — aprovação do usuário)
+- [x] Revisão de qualidade: testes dos fluxos principais e critérios de aceitação (MVC, validações, estados, tema)
+- [x] Verificação de ausência de funcionalidades fora do escopo do FSD
+- [x] Documentação da instalação (`docs/INSTALACAO.md`)
+- [x] Atualização de `docs/STATUS.md` e `docs/ERROS.md`
+- [x] Suíte completa verde (`php artisan test` — 189 testes, 596 asserções) e `npm run build` sem erros
+- [x] Testes manuais dos fluxos principais via HTTP (login, catálogo, detalhes, imagens, download com
+      registro, telas admin) e proteção `.htaccess` via Apache (403 nas pastas internas)
+
+**Status: concluída** ✅
 
 ---
 
 ## Fase atual
 
-**Fase 14 — Revisão final (segurança, qualidade e critérios de aceitação do FSD)**
+**Todas as fases do `docs/PLANO.md` (1 a 14) estão concluídas.** O sistema atende aos critérios de
+aceitação técnicos e funcionais da seção 26 do FSD.
 
 ## Próximo passo recomendado
 
-- Abrir um novo chat/contexto e solicitar a construção da **Fase 14** usando `docs/PLANO.md`,
-  `docs/FSD.md` e `docs/DESIGN.md`: revisão final do sistema — segurança (auditoria das práticas do
-  FSD), qualidade (revisão de código e mensagens de erro genéricas) e critérios de aceitação
-  (validação de todas as funcionalidades das Fases 1 a 13 antes da publicação).
+- A codificação do sistema está **concluída** (Fases 1 a 14). Recomenda-se, antes da publicação:
+  1. executar o **prompt de validação de segurança do passo 5** em um novo chat, cobrindo rotas,
+     uploads, mensagens de erro e proteção de arquivos internos (verificação independente);
+  2. publicar conforme `docs/INSTALACAO.md` (produção: `APP_DEBUG=false`,
+     `SESSION_SECURE_COOKIE=true` com HTTPS, `config/config.php` com valores reais, extensão `gd`,
+     pastas internas protegidas e `.git/`/`node_modules/` fora do servidor);
+  3. configurar o SMTP real em `config/config.php` para a recuperação de senha em produção.
 
 ## Decisões e observações
+
+- **Fase 14 (concluída, 07/08/2026):** revisão final de segurança e qualidade executada. Correções
+  aplicadas: `.htaccess` ampliado (`.git`, `node_modules`), throttle por IP no login/recuperação,
+  URLs restritas a `http(s)` nas telas, sanitização de fórmula no CSV exportado e remoção de código
+  morto (aprovação do usuário). Criado `docs/INSTALACAO.md`. Itens mantidos por requisito do FSD:
+  mensagens de login diferenciadas ("Conta inativa."/"Acesso bloqueado temporariamente.") e senha
+  padrão fixa do primeiro administrador (com troca obrigatória). Suíte completa:
+  **189 testes, 596 asserções** (`php artisan test`) e `npm run build` sem erros. Detalhes em
+  `docs/ERROS.md`.
 
 - **Desvio de versão:** FSD define Laravel 11.x; a linha 11.x está bloqueada por avisos de segurança no
   Packagist (CVE-2026-48019 e outros). Aprovado o uso de **Laravel 12.x** (seguro). Detalhes em

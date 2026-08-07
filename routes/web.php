@@ -27,10 +27,10 @@ use Illuminate\Support\Facades\Route;
 */
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showForm'])->name('login');
-    Route::post('/login', [LoginController::class, 'login'])->name('login.entrar');
+    Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:30,1')->name('login.entrar');
 
     Route::get('/esqueci-a-senha', [EsqueciSenhaController::class, 'showForm'])->name('senha.esqueci');
-    Route::post('/esqueci-a-senha', [EsqueciSenhaController::class, 'enviar'])->name('senha.esqueci.enviar');
+    Route::post('/esqueci-a-senha', [EsqueciSenhaController::class, 'enviar'])->middleware('throttle:30,1')->name('senha.esqueci.enviar');
 
     Route::get('/redefinir-senha/{token}', [RedefinirSenhaController::class, 'showForm'])->name('senha.redefinir');
     Route::post('/redefinir-senha', [RedefinirSenhaController::class, 'salvar'])->name('senha.redefinir.salvar');

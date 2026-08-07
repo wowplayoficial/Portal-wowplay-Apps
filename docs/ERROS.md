@@ -21,7 +21,94 @@ Modelo de registro:
 
 ---
 
-## 07/08/2026 - ConfiguracoesRequest validava campos obrigatórios também no upload da logo
+## 07/08/2026 - Revisão final (Fase 14): achados de segurança corrigidos
+
+Durante a revisão final de segurança e qualidade (Fase 14), foram identificados e
+corrigidos os itens abaixo. Nenhum erro foi reportado por usuário; todos foram
+encontrados por auditoria de código.
+
+### 1. Pastas `.git/` e `node_modules/` não bloqueadas no `.htaccess` da raiz
+
+- Sintoma: o `.htaccess` da raiz bloqueava as pastas internas (`app`, `config`,
+  `database`, `storage`, `vendor` etc.) e o `.env`, mas não cobria `.git/`,
+  `node_modules/`, `.gitignore` e `.gitattributes` — se o projeto fosse publicado
+  em pasta servida pelo Apache com esses diretórios presentes, o histórico do
+  repositório e as dependências ficariam acessíveis por URL.
+- Causa: a lista de regras `RewriteRule ... - [F,L]` estava incompleta.
+- Solução aplicada: adicionadas as regras `^\.git(/|$)`, `^\.gitignore$`,
+  `^\.gitattributes$` e `^node_modules(/|$)` ao `.htaccess` da raiz. Validado via
+  Apache local (`http://localhost/Hub%20Apps/...`): `app/`, `config/`, `docs/`,
+  `.env` e `.git/` retornam 403.
+- Como evitar no futuro: ao ampliar a estrutura do projeto, conferir o `.htaccess`
+  para manter o bloqueio de todas as pastas/arquivos internos; não publicar
+  `.git/` e `node_modules/` no servidor.
+
+### 2. Ausência de limite de tentativas por IP no login
+
+- Sintoma: o bloqueio por tentativas existia apenas por usuário
+  (`tentativas_login`/`bloqueado_ate`), sem rastreio por IP — permitia força bruta
+  distribuída entre vários e-mails e o "sequestro" do bloqueio de uma conta
+  conhecida, sem limitação por origem.
+- Causa: as rotas `POST /login` e `POST /esqueci-a-senha` não tinham middleware
+  `throttle`.
+- Solução aplicada: adicionado `middleware('throttle:30,1')` (30 tentativas por
+  minuto por IP) nas rotas `login.entrar` e `senha.esqueci.enviar`. O bloqueio por
+  usuário (configurável) e o bloqueio por IP agora funcionam em conjunto. O valor
+  30 foi escolhido para não interferir nos testes de autenticação (que exercem o
+  fluxo de bloqueio de 5 tentativas do mesmo IP de teste).
+- Como evitar no futuro: proteger rotas de autenticação pública com `throttle`;
+  ao alterar o limite, conferir os testes de Feature que exercitam essas rotas.
+
+### 3. URLs de demonstração e de links aceitavam esquemas perigosos
+
+- Sintoma: `AplicativoRequest` (links YouTube/Google Drive) e `LinkDownloadRequest`
+  (URL do link) usavam apenas a regra `url`, que aceita esquemas como `javascript:`
+  e `data:`; o CSV de importação já restringia a `http(s)`, criando critério
+  divergente.
+- Causa: validação incompleta de esquema nos Form Requests das telas.
+- Solução aplicada: adicionada a regra `regex:/^https?:\/\//i` aos campos
+  `link_youtube`, `link_google_drive` e `url`, com mensagens `URL inválida.` em
+  pt_BR — alinhando as telas ao critério da importação.
+- Como evitar no futuro: manter o mesmo critério de URL (somente `http/https`) nas
+  telas e na importação; revisar campos `url` com testes de esquema inválido.
+
+### 4. Injeção de fórmula em células do CSV exportado
+
+- Sintoma: células do CSV exportado iniciadas por `=`, `+`, `-` ou `@` seriam
+  interpretadas como fórmula ao abrir o arquivo no Excel (OWASP CSV Injection).
+- Causa: `ExportacaoCsvService::escreverLinha` gravava as células sem neutralizar
+  prefixos de fórmula.
+- Solução aplicada: células com prefixo de fórmula passam a receber um apóstrofo
+  inicial (`'`) via `sanitizarCelula`, aplicado a todas as linhas (cabeçalho e
+  dados) das três exportações (aplicativos, usuários e downloads).
+- Como evitar no futuro: sempre sanitizar prefixos de fórmula em exportações CSV
+  consumidas por planilhas.
+
+### 5. Código morto removido (aprovação do usuário)
+
+- Sintoma: `HomeController`, `resources/views/home.blade.php` e
+  `resources/views/welcome.blade.php` não eram referenciados por nenhuma rota
+  (a rota `/` aponta para `CatalogoController@index` desde a Fase 7).
+- Causa: sobras do boilerplate do framework e da rota inicial anterior.
+- Solução aplicada: os 3 arquivos foram removidos com aprovação do usuário
+  (decisão registrada em `docs/STATUS.md`).
+- Como evitar no futuro: ao substituir rotas/telas, remover os arquivos órfãos na
+  mesma fase ou registrá-los como pendência de limpeza.
+
+### Itens avaliados e mantidos (decisões da revisão)
+
+- **Mensagens de login diferenciadas** ("Conta inativa." / "Acesso bloqueado
+  temporariamente."): o FSD (seção 14) define essas mensagens explicitamente;
+  mantidas, com a enumeração mitigada pelo throttle por IP.
+- **Senha padrão fixa do primeiro administrador**: requisito do FSD (seção 11),
+  exibida no seed e com troca obrigatória no primeiro acesso; mantida.
+- **`APP_DEBUG=true` no desenvolvimento local**: mantido; documentado no
+  `docs/INSTALACAO.md` que produção deve usar `APP_DEBUG=false` e
+  `SESSION_SECURE_COOKIE=true` com HTTPS.
+
+---
+
+
 
 - Sintoma: ao enviar a nova logo na tela de configurações, a validação falhava com "O nome do sistema é
   obrigatório", "Informe o tempo de sessão" e "Informe o limite de tentativas de login", mesmo enviando
