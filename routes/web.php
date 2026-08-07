@@ -63,10 +63,12 @@ Route::middleware('auth')->group(function () {
 
             Route::prefix('admin/relatorios')->name('admin.relatorios.')->group(function () {
                 Route::get('/', [RelatorioController::class, 'index'])->name('index');
+                Route::get('/exportar', [RelatorioController::class, 'exportar'])->name('exportar');
             });
 
             Route::prefix('admin/aplicativos')->name('admin.aplicativos.')->group(function () {
                 Route::get('/', [AplicativoController::class, 'index'])->name('index');
+                Route::get('/exportar', [AplicativoController::class, 'exportar'])->name('exportar');
                 Route::get('/novo', [AplicativoController::class, 'create'])->name('create');
                 Route::post('/', [AplicativoController::class, 'store'])->name('store');
                 Route::get('/{aplicativo}/editar', [AplicativoController::class, 'edit'])->name('edit');
@@ -93,6 +95,7 @@ Route::middleware('auth')->group(function () {
 
             Route::prefix('admin/usuarios')->name('admin.usuarios.')->group(function () {
                 Route::get('/', [UsuarioController::class, 'index'])->name('index');
+                Route::get('/exportar', [UsuarioController::class, 'exportar'])->name('exportar');
                 Route::get('/novo', [UsuarioController::class, 'create'])->name('create');
                 Route::post('/', [UsuarioController::class, 'store'])->name('store');
                 Route::get('/{usuario}/editar', [UsuarioController::class, 'edit'])->name('edit');

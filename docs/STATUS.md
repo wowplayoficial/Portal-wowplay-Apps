@@ -1,6 +1,6 @@
 # Status do Projeto — HUB de Aplicativos
 
-**Última atualização:** 07/08/2026 (Fase 10 — Relatórios e dashboard concluída)
+**Última atualização:** 07/08/2026 (Fase 11 — Exportações CSV concluída)
 
 ## Controle de versão (Git/GitHub)
 
@@ -153,7 +153,24 @@
   `DownloadFactory` criada para testes. Suíte completa: **150 testes, 440 asserções** (`php artisan
   test`) e build de assets sem erros (`npm run build`). Erros corrigidos e registrados em
   `docs/ERROS.md` (tipo de coleção no serviço e testes de filtro com selects).
-- **Aguarda início:** Fase 11 (exportações CSV).
+- **Fase 11 concluída:** exportações CSV implementadas conforme as seções 12 e 22 do FSD — novo
+  `ExportacaoCsvService` (em `app/Services/`) com os métodos `aplicativos`, `usuarios` e `downloads`,
+  gerando arquivos CSV com **separador `;` e BOM UTF-8** (abertura correta no Excel pt-BR) via
+  `streamDownload`; colunas do CSV de aplicativos seguem o formato de importação/exportação do FSD
+  **adaptado às remoções já aprovadas** (sem `desenvolvedor`, `tamanho_arquivo` e `observacoes`):
+  `nome;descricao;versao;data_atualizacao;status;link_youtube;link_google_drive;categorias;plataformas;links_download`
+  (categorias e plataformas por nome separados por `;`; links no formato `plataforma;metodo;url`
+  separados por `|` — mesmo formato será usado na importação da Fase 12); exportação de usuários com
+  colunas `nome;email;perfil;status` (nunca inclui senha ou hash); exportação de downloads com os
+  mesmos filtros do relatório (período, plataforma, método, usuário e aplicativo) e colunas
+  `aplicativo;usuario;plataforma;metodo;realizado_em` (método com o rótulo exibido na tela e data no
+  formato `d/m/Y H:i`). Métodos `exportar` nos controllers `Admin\AplicativoController`,
+  `Admin\UsuarioController` e `Admin\RelatorioController`; rotas GET `admin.aplicativos.exportar`,
+  `admin.usuarios.exportar` e `admin.relatorios.exportar` protegidas pelos middlewares `auth` +
+  `deve.trocar.senha` + `admin`; botões "Exportar CSV" nas telas de listagem de aplicativos e usuários
+  e no relatório de downloads (preservando os filtros aplicados). Suíte completa:
+  **157 testes, 472 asserções** (`php artisan test`) e build de assets sem erros (`npm run build`).
+- **Aguarda início:** Fase 12 (importação em massa CSV).
 
 ## Checklist por fase (docs/PLANO.md)
 
@@ -315,7 +332,19 @@
 
 ### Fase 11 — Exportações CSV
 
-**Status: pendente** ⏳
+- [x] Exportação de aplicativos no mesmo formato do CSV de importação (permitindo reimportação), com
+      colunas `nome;descricao;versao;data_atualizacao;status;link_youtube;link_google_drive;categorias;plataformas;links_download`
+      (adaptado às remoções de `desenvolvedor`, `tamanho_arquivo` e `observacoes`)
+- [x] Exportação de usuários (nunca inclui senha ou hash): `nome;email;perfil;status`
+- [x] Exportação de histórico de downloads com os mesmos filtros do relatório (período, plataforma,
+      método, usuário e aplicativo): `aplicativo;usuario;plataforma;metodo;realizado_em`
+- [x] Formato dos arquivos: separador `;` e BOM UTF-8 (Excel pt-BR), via `streamDownload`
+- [x] Botões "Exportar CSV" nas telas de aplicativos, usuários e relatório (preservando filtros)
+- [x] Acesso restrito ao administrador (rotas dentro dos middlewares `auth` + `deve.trocar.senha` + `admin`)
+- [x] Testes de Feature (`tests/Feature/Admin/ExportacaoCsvTest.php` — 7 testes)
+- [x] Suíte completa verde (`php artisan test` — 157 testes, 472 asserções) e `npm run build` sem erros
+
+**Status: concluída** ✅
 
 ### Fase 12 — Importação em massa CSV
 
@@ -333,14 +362,15 @@
 
 ## Fase atual
 
-**Fase 11 — Exportações CSV**
+**Fase 12 — Importação em massa CSV**
 
 ## Próximo passo recomendado
 
-- Abrir um novo chat/contexto e solicitar a construção da **Fase 11** usando `docs/PLANO.md`,
-  `docs/FSD.md` e `docs/DESIGN.md`: exportação em CSV de aplicativos (mesmo formato do CSV de
-  importação, permitindo reimportação), usuários (nunca inclui senha ou hash) e histórico de downloads
-  (com os mesmos filtros do relatório da Fase 10), com acesso restrito ao administrador.
+- Abrir um novo chat/contexto e solicitar a construção da **Fase 12** usando `docs/PLANO.md`,
+  `docs/FSD.md` e `docs/DESIGN.md`: importação em massa de aplicativos via CSV com modelo de referência,
+  validação linha a linha, transação por linha e relatório de erros por linha (número e motivo), usando
+  o mesmo formato do CSV de exportação da Fase 11 (permitindo reimportação), com acesso restrito ao
+  administrador.
 
 ## Decisões e observações
 
@@ -482,6 +512,19 @@
   `Support\Collection`) e testes de filtro que usavam `assertDontSee` de nomes listados nos selects da
   tela (validados por chaves específicas a partir de então). Suíte completa: **150 testes,
   440 asserções** (`php artisan test`).
+- **Fase 11 (concluída):** exportações CSV. `ExportacaoCsvService` (aplicativos, usuários e downloads)
+  com separador `;` + BOM UTF-8 via `streamDownload`; métodos `exportar` em `AplicativoController`,
+  `UsuarioController` e `RelatorioController` (admin); rotas `admin.aplicativos.exportar`,
+  `admin.usuarios.exportar` e `admin.relatorios.exportar`; botões "Exportar CSV" nas três telas
+  (preservando filtros). **Formato do CSV de aplicativos (definido nesta fase, usado na Fase 12):**
+  `nome;descricao;versao;data_atualizacao;status;link_youtube;link_google_drive;categorias;plataformas;links_download`
+  — sem `desenvolvedor`, `tamanho_arquivo` e `observacoes` (campos removidos do sistema); categorias e
+  plataformas por nome separados por `;`; `links_download` no formato `plataforma;metodo;url` separados
+  por `|`; `data_atualizacao` em `AAAA-MM-DD`; `status` `ativo`/`inativo`; método em `aftv_news`,
+  `ntdown` ou `direto`. Usuários: `nome;email;perfil;status` (sem senha/hash). Downloads:
+  `aplicativo;usuario;plataforma;metodo;realizado_em` (método com rótulo e data `d/m/Y H:i`, como na
+  tela). Suíte completa: **157 testes, 472 asserções** (`php artisan test`). Nenhum erro novo
+  registrado.
 - **Protótipos HTML:** `dashboard_principal/`, `detalhes_do_app/`, `minha_lista/`, `sele_o_de_perfil/`
   mantidos intactos como histórico, fora do fluxo do sistema.
 - **Backup/Git:** repositório privado `Portal-wowplay-Apps` (backup seguro do projeto Laravel). O

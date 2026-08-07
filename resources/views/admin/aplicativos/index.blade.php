@@ -9,9 +9,14 @@
                 <h1 class="font-display text-3xl font-semibold tracking-tight text-white">Aplicativos</h1>
                 <p class="mt-1 text-sm text-on-surface-muted">Gerencie o catálogo de aplicativos do HUB.</p>
             </div>
-            <a href="{{ route('admin.aplicativos.create') }}" class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-white transition hover:bg-primary-soft hover:text-on-primary focus:outline-none focus:ring-2 focus:ring-primary/40">
-                Novo aplicativo
-            </a>
+            <div class="flex flex-wrap items-center gap-3">
+                <a href="{{ route('admin.aplicativos.exportar', $filtros) }}" class="inline-flex items-center justify-center rounded-md border border-white/20 px-4 py-2.5 text-sm font-semibold text-on-surface transition hover:border-primary hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/40">
+                    Exportar CSV
+                </a>
+                <a href="{{ route('admin.aplicativos.create') }}" class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-white transition hover:bg-primary-soft hover:text-on-primary focus:outline-none focus:ring-2 focus:ring-primary/40">
+                    Novo aplicativo
+                </a>
+            </div>
         </div>
 
         <div class="mt-8 rounded-lg border border-white/10 bg-surface p-5">

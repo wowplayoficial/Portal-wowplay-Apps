@@ -9,6 +9,13 @@
             <h1 class="font-display text-3xl font-semibold tracking-tight text-white">Relatório de downloads</h1>
         </div>
 
+        <div class="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-surface p-5">
+            <p class="text-sm text-on-surface-muted">O CSV exportado reflete os filtros aplicados na tela.</p>
+            <a href="{{ route('admin.relatorios.exportar', $filtros) }}" class="inline-flex items-center justify-center rounded-md border border-white/20 px-4 py-2.5 text-sm font-semibold text-on-surface transition hover:border-primary hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/40">
+                Exportar CSV
+            </a>
+        </div>
+
         <div class="mt-8 rounded-lg border border-white/10 bg-surface p-5">
             <form method="GET" action="{{ route('admin.relatorios.index') }}" class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 <div class="space-y-2">

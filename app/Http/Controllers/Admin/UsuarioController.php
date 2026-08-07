@@ -7,10 +7,12 @@ use App\Http\Requests\RedefinirSenhaUsuarioRequest;
 use App\Http\Requests\UsuarioRequest;
 use App\Models\Usuario;
 use App\Services\ExclusaoService;
+use App\Services\ExportacaoCsvService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Gestão administrativa de usuários (FSD seções 12 e 14).
@@ -35,6 +37,15 @@ class UsuarioController extends Controller
             ->withQueryString();
 
         return view('admin.usuarios.index', compact('usuarios', 'filtros'));
+    }
+
+    /**
+     * Exporta os usuários em CSV com os filtros atuais da listagem.
+     * A exportação nunca inclui senha ou hash.
+     */
+    public function exportar(Request $request, ExportacaoCsvService $exportacao): StreamedResponse
+    {
+        return $exportacao->usuarios($request->only(['status', 'perfil', 'busca']));
     }
 
     /**

@@ -8,9 +8,11 @@ use App\Models\Aplicativo;
 use App\Models\Categoria;
 use App\Models\Plataforma;
 use App\Services\ExclusaoService;
+use App\Services\ExportacaoCsvService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Gestão administrativa de aplicativos do catálogo (FSD seções 12 e 13).
@@ -38,6 +40,15 @@ class AplicativoController extends Controller
         $categorias = Categoria::orderBy('nome')->get();
 
         return view('admin.aplicativos.index', compact('aplicativos', 'categorias', 'filtros'));
+    }
+
+    /**
+     * Exporta os aplicativos em CSV com os filtros atuais da listagem.
+     * O formato segue o CSV de importação, permitindo a reimportação.
+     */
+    public function exportar(Request $request, ExportacaoCsvService $exportacao): StreamedResponse
+    {
+        return $exportacao->aplicativos($request->only(['status', 'categoria', 'busca']));
     }
 
     /**

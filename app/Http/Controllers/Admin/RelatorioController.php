@@ -8,9 +8,11 @@ use App\Models\Download;
 use App\Models\LinkDownload;
 use App\Models\Plataforma;
 use App\Models\Usuario;
+use App\Services\ExportacaoCsvService;
 use App\Services\RelatorioService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Relatório de downloads (FSD seções 12 e 22): histórico completo e
@@ -74,5 +76,21 @@ class RelatorioController extends Controller
             'plataformas',
             'rotulosMetodos'
         ));
+    }
+
+    /**
+     * Exporta o histórico de downloads em CSV com os mesmos filtros
+     * aplicados na tela do relatório.
+     */
+    public function exportar(Request $request, ExportacaoCsvService $exportacao): StreamedResponse
+    {
+        return $exportacao->downloads($request->only([
+            'data_inicio',
+            'data_fim',
+            'plataforma',
+            'metodo',
+            'usuario',
+            'aplicativo',
+        ]));
     }
 }
