@@ -21,6 +21,50 @@ Modelo de registro:
 
 ---
 
+## 07/08/2026 - ConfiguracoesRequest validava campos obrigatórios também no upload da logo
+
+- Sintoma: ao enviar a nova logo na tela de configurações, a validação falhava com "O nome do sistema é
+  obrigatório", "Informe o tempo de sessão" e "Informe o limite de tentativas de login", mesmo enviando
+  apenas o arquivo de imagem.
+- Causa: o Form Request `ConfiguracoesRequest` aplicava as mesmas regras (com campos obrigatórios) para
+  o formulário de salvar configurações e para o envio da logo, pois ambos usavam o mesmo request.
+- Solução aplicada: as regras ficaram condicionais — quando o request possui o arquivo `logo`
+  (`hasFile('logo')`), valida apenas a imagem; caso contrário, valida os demais campos.
+- Como evitar no futuro: ao reutilizar um Form Request para formulários diferentes, tornar as regras
+  condicionais por contexto (ex.: presença de campo) ou criar requests separados por fluxo.
+
+---
+
+## 07/08/2026 - Teste de estado vazio de logs falhava por dados residuais no banco de desenvolvimento
+
+- Sintoma: o teste de estado vazio dos logs de erros falhava com `assertSee` de "Nenhum log encontrado",
+  pois a tela listava registros antigos reais de `logs_erros` do banco local.
+- Causa: testes de Feature rodam contra o banco de desenvolvimento (com dados de uso real), e o teste
+  assumia incorretamente que a tabela `logs_erros` estaria vazia.
+- Solução aplicada: o estado vazio passou a ser validado filtrando por um período sem registros
+  (ex.: 2000-01-01 a 2000-01-02), garantindo resultado vazio independente dos dados residuais.
+- Como evitar no futuro: não assumir tabela vazia em testes de Feature; para validar estados vazios, usar
+  filtros que garantam resultado vazio ou limpar apenas os dados criados pelo próprio teste.
+
+---
+
+## 07/08/2026 - Migration de remoção de capa/galeria falhava com "Data truncated for column 'tipo'"
+
+- Sintoma: ao rodar `php artisan migrate` para aplicar a migration
+  `2026_08_07_000003_remove_capa_galeria_imagens` (que altera o ENUM de `tipo` para apenas `icone`),
+  ocorria `SQLSTATE[01000]: Warning: 1265 Data truncated for column 'tipo' at row 2`.
+- Causa: o `ALTER TABLE ... MODIFY tipo ENUM('icone')` falha quando existem registros com os valores
+  antigos (`capa`/`galeria`) na coluna, mesmo que esses registros já tenham recebido soft delete
+  (`deleted_at` preenchido) — o valor da coluna continua sendo `capa`/`galeria`.
+- Solução aplicada: a migration passou a definir também `tipo = 'icone'` no mesmo `UPDATE` que aplica o
+  soft delete aos registros antigos, antes do `ALTER TABLE`. Os registros antigos ficam ocultos
+  (`deleted_at` preenchido) e com um valor válido do novo ENUM.
+- Como evitar no futuro: ao reduzir valores de uma coluna ENUM em MySQL, garantir que **todos** os
+  registros com valores removidos sejam primeiro atualizados para um valor remanescente (ou excluídos);
+  apenas marcar soft delete não basta, pois o ALTER valida o valor real da coluna, não o `deleted_at`.
+
+---
+
 ## 07/08/2026 - Linhas de CSV em testes de importação com contagem errada de colunas
 
 - Sintoma: ao rodar os testes da Fase 12 (importação CSV), o teste de link com método inválido falhava —

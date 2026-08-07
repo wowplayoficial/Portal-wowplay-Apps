@@ -84,6 +84,18 @@
                 <p class="mt-2 text-sm text-on-surface-muted">Importação em massa de aplicativos via CSV, com validação linha a linha.</p>
                 <span class="mt-4 inline-block text-sm font-semibold text-primary-soft transition group-hover:text-primary">Acessar &rarr;</span>
             </a>
+
+            <a href="{{ route('admin.configuracoes.index') }}" class="group rounded-lg border border-white/10 bg-surface p-6 transition hover:border-primary/50 hover:bg-surface-high">
+                <h2 class="font-display text-lg font-semibold text-white">Configurações</h2>
+                <p class="mt-2 text-sm text-on-surface-muted">Nome do sistema, logo, tempo de sessão, e-mail de contato e tentativas de login.</p>
+                <span class="mt-4 inline-block text-sm font-semibold text-primary-soft transition group-hover:text-primary">Gerenciar &rarr;</span>
+            </a>
+
+            <a href="{{ route('admin.logs.index') }}" class="group rounded-lg border border-white/10 bg-surface p-6 transition hover:border-primary/50 hover:bg-surface-high">
+                <h2 class="font-display text-lg font-semibold text-white">Logs de erros</h2>
+                <p class="mt-2 text-sm text-on-surface-muted">Consulta de falhas registradas para diagnóstico, com filtros por nível e período.</p>
+                <span class="mt-4 inline-block text-sm font-semibold text-primary-soft transition group-hover:text-primary">Consultar &rarr;</span>
+            </a>
         </div>
     </section>
 @endsection

@@ -1,3 +1,4 @@
+@inject('configuracoes', 'App\Services\ConfiguracoesService')
 <!DOCTYPE html>
 <html lang="pt-BR" class="dark">
 <head>
@@ -13,7 +14,7 @@
         <header class="fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-black/70 backdrop-blur-xl">
             <div class="mx-auto flex h-16 max-w-[1920px] items-center justify-between gap-4 px-4 md:px-8 lg:px-16">
                 <a href="{{ route('home') }}" class="flex items-center gap-3">
-                    <img src="{{ asset(config('config.configuracoes_padrao.logo')) }}" alt="{{ config('app.name') }}" class="h-9 w-auto">
+                    <img src="{{ $configuracoes->urlLogo() }}" alt="{{ config('app.name') }}" class="h-9 w-auto">
                     <span class="font-display text-lg font-bold tracking-tight text-white">{{ config('app.name') }}</span>
                 </a>
 

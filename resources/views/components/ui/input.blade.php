@@ -7,6 +7,8 @@
     'autofocus' => false,
     'required' => false,
     'minlength' => null,
+    'min' => null,
+    'max' => null,
     'autocomplete' => null,
 ])
 
@@ -29,6 +31,8 @@
         @if ($autofocus) autofocus @endif
         @if ($required) required @endif
         @if ($minlength) minlength="{{ $minlength }}" @endif
+        @if ($min !== null) min="{{ $min }}" @endif
+        @if ($max !== null) max="{{ $max }}" @endif
         @if ($autocomplete) autocomplete="{{ $autocomplete }}" @endif
         class="w-full rounded-md border bg-surface-high px-4 py-2.5 text-sm text-on-surface outline-none transition placeholder:text-on-surface-muted/60 focus:border-primary focus:ring-2 focus:ring-primary/30 {{ $erro ? 'border-error/70' : 'border-outline/50' }}"
     >

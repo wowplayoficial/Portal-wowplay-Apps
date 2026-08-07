@@ -1,6 +1,6 @@
 # Status do Projeto — HUB de Aplicativos
 
-**Última atualização:** 07/08/2026 (Fase 12 — Importação em massa CSV concluída)
+**Última atualização:** 07/08/2026 (Fase 13 — Configurações globais e logs de erros concluída)
 
 ## Controle de versão (Git/GitHub)
 
@@ -189,7 +189,21 @@
   com a lista de erros por linha); card **Importação** no dashboard administrativo e botão **Importar
   CSV** na listagem de aplicativos (ao lado de Exportar CSV). Suíte completa:
   **167 testes, 533 asserções** (`php artisan test`) e build de assets sem erros (`npm run build`).
-- **Aguarda início:** Fase 13 (configurações globais e logs de erros — telas admin).
+- **Fase 13 concluída:** configurações globais e logs de erros (telas admin) implementadas conforme as
+  seções 12 e 13 do FSD — tela **Configurações** (`Admin\ConfiguracaoController` + `ConfiguracoesRequest`)
+  para editar nome do sistema, e-mail de contato, tempo de sessão (minutos) e limite de tentativas de
+  login (com validação e mensagens em pt_BR; nome aplicado dinamicamente via `AppServiceProvider`;
+  tempo de sessão e limite lidos do banco com fallback do `config/config.php`); **logo do sistema**
+  (upload JPG/PNG/WebP até 5 MB com validação de tipo real, salva em storage protegido e servida pela
+  rota autenticada `GET /logo`, remoção com restauração do padrão `public/img/logo.png`, prévia na
+  tela, logo dinâmica no cabeçalho via `ConfiguracoesService::urlLogo()`); tela **Logs de erros**
+  (`Admin\LogErroController`) com listagem paginada, badges de nível, filtros por nível e período
+  (data início/fim) e detalhes técnicos visíveis apenas ao administrador; cards "Configurações" e
+  "Logs de erros" no dashboard administrativo; rotas `admin.configuracoes.*`, `admin.logs.index` e
+  `configuracoes.logo` protegidas por `auth` + `deve.trocar.senha` + `admin` (o logo usa `auth`, pois o
+  cabeçalho também aparece na troca de senha). Suíte completa: **189 testes, 596 asserções**
+  (`php artisan test`) e build de assets sem erros (`npm run build`).
+- **Aguarda início:** Fase 14 (revisão final — segurança, qualidade e critérios de aceitação do FSD).
 
 ## Checklist por fase (docs/PLANO.md)
 
@@ -386,7 +400,24 @@
 
 ### Fase 13 — Configurações globais e logs (telas admin)
 
-**Status: pendente** ⏳
+- [x] Tela de configurações globais (nome do sistema, e-mail de contato, tempo de sessão e limite de
+      tentativas de login) com validação e mensagens em pt_BR (`Admin\ConfiguracaoController` +
+      `ConfiguracoesRequest`)
+- [x] Impacto imediato das configurações (nome do sistema dinâmico via `AppServiceProvider`; tempo de
+      sessão e limite lidos do banco com fallback)
+- [x] Logo do sistema: upload (JPG/PNG/WebP até 5 MB, tipo real), armazenamento protegido, exibição via
+      rota autenticada `GET /logo`, remoção com restauração do padrão e prévia na tela
+- [x] Logo e nome dinâmicos no cabeçalho das telas autenticadas (`ConfiguracoesService::urlLogo()`)
+- [x] Tela de consulta de logs de erros com listagem paginada, badges de nível e filtros por nível e
+      período (`Admin\LogErroController`)
+- [x] Detalhes técnicos exibidos apenas ao administrador (nunca ao usuário final)
+- [x] Cards "Configurações" e "Logs de erros" no dashboard administrativo
+- [x] Acesso restrito ao administrador (middlewares `auth` + `deve.trocar.senha` + `admin`)
+- [x] Testes de Feature (`tests/Feature/Admin/ConfiguracoesTest.php` — 13 testes;
+      `tests/Feature/Admin/LogErroTest.php` — 9 testes)
+- [x] Suíte completa verde (`php artisan test` — 189 testes, 596 asserções) e `npm run build` sem erros
+
+**Status: concluída** ✅
 
 ### Fase 14 — Revisão final
 
@@ -396,15 +427,14 @@
 
 ## Fase atual
 
-**Fase 13 — Configurações globais e logs de erros (telas admin)**
+**Fase 14 — Revisão final (segurança, qualidade e critérios de aceitação do FSD)**
 
 ## Próximo passo recomendado
 
-- Abrir um novo chat/contexto e solicitar a construção da **Fase 13** usando `docs/PLANO.md`,
-  `docs/FSD.md` e `docs/DESIGN.md`: tela de configurações globais (nome do sistema, logo, tempo de
-  sessão, e-mail de contato, limite de tentativas de login, com impacto imediato e validações) e tela de
-  consulta de logs de erros (filtros por nível e período, com detalhes técnicos nunca exibidos ao
-  usuário final), ambas restritas ao administrador.
+- Abrir um novo chat/contexto e solicitar a construção da **Fase 14** usando `docs/PLANO.md`,
+  `docs/FSD.md` e `docs/DESIGN.md`: revisão final do sistema — segurança (auditoria das práticas do
+  FSD), qualidade (revisão de código e mensagens de erro genéricas) e critérios de aceitação
+  (validação de todas as funcionalidades das Fases 1 a 13 antes da publicação).
 
 ## Decisões e observações
 
@@ -471,6 +501,54 @@
 - **Ajuste visual da home (07/08/2026):** a tela inicial do catálogo (seções "Mais baixados" e por
   categoria) exibe os cards em **fileira horizontal com rolagem lateral** (`.app-hub-scroll`, 160px por
   card); a busca continua em grade `.app-hub-grid`. Registro em `docs/ERROS.md`.
+- **Cards e ícones no formato do portal de referência (07/08/2026):** a pedido do usuário, os cards de
+  aplicativos do catálogo (home, seções e resultados de busca — componente
+  `cartao-aplicativo.blade.php`) passaram a seguir o formato do portal de referência enviado: **card
+  inteiro clicável** com fundo translúcido `rgba(255,255,255,0.06)`, borda `rgba(255,255,255,0.1)`,
+  cantos de 12px (`rounded-xl`), padding 14px/10px e **hover elevado** (fundo 0.12, borda 0.25,
+  `translateY(-3px)` e sombra `0 8px 25px rgba(0,0,0,0.3)`); **ícone fixo de 64x64** centralizado com
+  cantos de 12px e `object-fit: cover` (classe `.app-card-icone`; fallback com a inicial do app); nome
+  truncado, categorias (até 2, como badges) e versão abaixo. O tema **Cinematic Noir** foi mantido
+  (fundo #141414, primária vermelha, fontes Archivo Narrow + Inter) — apenas o formato dos cards/ícones
+  foi replicado do portal de referência. Classes novas em `resources/css/app.css` (`.app-card-link`,
+  `.app-card-icone`); a classe `.app-card-imagem` (formato antigo de imagem preenchendo o card) foi
+  removida por não ser mais usada em nenhuma view. Teste `CatalogoTest` ajustado
+  (`test_card_do_catalogo_usa_formato_de_icone_padrao` — verifica as classes `app-card-link` e
+  `app-card-icone` no lugar do antigo `aspect-ratio` dinâmico; `ImagemService::proporcao` permanece em
+  uso na galeria do detalhe). Suíte completa: **168 testes, 537 asserções** (`php artisan test`) e
+  `npm run build` sem erros.
+- **Tela de imagens do admin no formato do portal de referência (07/08/2026):** a pedido do usuário, a
+  tela `admin/aplicativos/{id}/imagens` passou a exibir as miniaturas (ícone, capa e galeria) no mesmo
+  formato dos cards do catálogo: card com fundo translúcido e borda (classe `.app-card`, compartilhada
+  com o catálogo no `app.css` — `.app-card, .app-card-link`), miniatura fixa de **64x64** com cantos de
+  12px (`.app-card-icone`), "Ordem X" e botão "Remover" (alvo mínimo 44px) dentro do card, com hover
+  elevado. O aspect-ratio dinâmico foi removido desta tela. Suíte completa:
+  **168 testes, 537 asserções** (`php artisan test`) e `npm run build` sem erros.
+- **Remoção de Capa e Galeria do sistema (07/08/2026):** a pedido do usuário (imagens não enquadravam
+  nos cards), o sistema passou a trabalhar **apenas com o ÍCONE do aplicativo** — os tipos "Capa" e
+  "Galeria" foram removidos completamente. Criada a migration
+  `2026_08_07_000003_remove_capa_galeria_imagens` que aplica soft delete nos registros existentes dos
+  dois tipos, remove os arquivos correspondentes do storage protegido e altera o ENUM da coluna `tipo`
+  para `('icone')`. Removidos: constantes `TIPO_CAPA`/`TIPO_GALERIA` do model `ImagemAplicativo`; o
+  campo `tipo` do `ImagemAplicativoRequest` (o upload é sempre ícone, controlado pelo controller); a
+  seção "Galeria" da página de detalhes do catálogo; o fallback para capa no componente
+  `cartao-aplicativo` (sem ícone, o card mostra a inicial do nome); os padrões 1024x576 de
+  `ImagemService::DIMENSOES_PADRAO` e o método `ImagemService::proporcao` (sem uso após a remoção da
+  galeria). A tela `admin/aplicativos/{id}/imagens` virou "Ícone — {aplicativo}" (formulário sem select
+  de tipo, lista "Ícones enviados"). Testes ajustados (`AplicativoCrudTest`: removido teste de capa
+  original, campo `tipo` dos payloads, textos da tela). Erro de ENUM da migration corrigido e registrado
+  em `docs/ERROS.md`. Suíte completa: **167 testes, 533 asserções** (`php artisan test`) e
+  `npm run build` sem erros.
+- **Tela de detalhes centralizada (07/08/2026):** a pedido do usuário, a tela `catalogo/detalhe` passou
+  a usar **largura limitada e centralizada** (`max-w-5xl` ≈ 1024px com `mx-auto`) em vez de esticar no
+  container de 1920px; o cabeçalho (ícone + nome + versão/atualização) e as categorias ficaram
+  centralizados horizontalmente; as seções de conteúdo mantiveram o layout em 2 colunas. Suíte completa:
+  **167 testes, 533 asserções** (`php artisan test`) e `npm run build` sem erros.
+- **Colunas da tela de detalhes invertidas (07/08/2026):** a pedido do usuário, na tela
+  `catalogo/detalhe` as **informações do aplicativo** (Baixar, Compatibilidade, Demonstração e
+  Encontrou um problema?) agora ficam **à esquerda** e a seção **"Sobre o aplicativo"** (descrição)
+  fica **à direita**, ocupando o espaço maior. Suíte completa: **167 testes, 533 asserções**
+  (`php artisan test`).
 - **Verificação do Laravel (07/08/2026):** foi registrada no `AGENTS.md` a seção "Verificação
   obrigatória do Laravel" — antes de iniciar e ao finalizar qualquer trabalho, verificar o servidor na
   porta 8000 e iniciar com `php artisan serve` se necessário. No dia, o servidor estava parado

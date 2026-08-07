@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\Admin\AplicativoController;
+use App\Http\Controllers\Admin\ConfiguracaoController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ImagemAplicativoController;
 use App\Http\Controllers\Admin\ImportacaoController;
 use App\Http\Controllers\Admin\LinkDownloadController;
+use App\Http\Controllers\Admin\LogErroController;
 use App\Http\Controllers\Admin\RelatorioController;
 use App\Http\Controllers\Admin\RelatoProblemaController as RelatoProblemaAdminController;
 use App\Http\Controllers\Admin\UsuarioController;
@@ -46,6 +48,8 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/trocar-senha', [TrocarSenhaController::class, 'showForm'])->name('senha.trocar');
     Route::post('/trocar-senha', [TrocarSenhaController::class, 'salvar'])->name('senha.trocar.salvar');
+
+    Route::get('/logo', [ConfiguracaoController::class, 'exibirLogo'])->name('configuracoes.logo');
 
     Route::middleware('deve.trocar.senha')->group(function () {
         Route::get('/', [CatalogoController::class, 'index'])->name('home');
@@ -118,6 +122,17 @@ Route::middleware('auth')->group(function () {
                 Route::get('/{relato}/responder', [RelatoProblemaAdminController::class, 'responder'])->name('responder');
                 Route::put('/{relato}', [RelatoProblemaAdminController::class, 'atualizar'])->name('atualizar');
                 Route::delete('/{relato}', [RelatoProblemaAdminController::class, 'destroy'])->name('destroy');
+            });
+
+            Route::prefix('admin/configuracoes')->name('admin.configuracoes.')->group(function () {
+                Route::get('/', [ConfiguracaoController::class, 'index'])->name('index');
+                Route::put('/', [ConfiguracaoController::class, 'salvar'])->name('salvar');
+                Route::post('/logo', [ConfiguracaoController::class, 'enviarLogo'])->name('logo.enviar');
+                Route::delete('/logo', [ConfiguracaoController::class, 'removerLogo'])->name('logo.remover');
+            });
+
+            Route::prefix('admin/logs')->name('admin.logs.')->group(function () {
+                Route::get('/', [LogErroController::class, 'index'])->name('index');
             });
         });
     });

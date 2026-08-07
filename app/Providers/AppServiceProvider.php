@@ -23,8 +23,10 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Bootstrap any application services.
      *
-     * Aplica o tempo de sessão da configuração global `tempo_sessao`
-     * (com fallback para o valor padrão em config/config.php).
+     * Aplica o tempo de sessão e o nome do sistema das configurações
+     * globais (com fallback para os valores padrão em config/config.php),
+     * fazendo com que as alterações da tela de configurações reflitam no
+     * sistema imediatamente no próximo request.
      */
     public function boot(): void
     {
@@ -38,6 +40,12 @@ class AppServiceProvider extends ServiceProvider
 
             if ($tempoSessao > 0) {
                 config(['session.lifetime' => $tempoSessao]);
+            }
+
+            $nomeSistema = $servico->get(Configuracao::CHAVE_NOME_SISTEMA);
+
+            if ($nomeSistema !== null && $nomeSistema !== '') {
+                config(['app.name' => $nomeSistema]);
             }
         } catch (\Throwable $e) {
             // Banco indisponível (ex.: primeira instalação): mantém o fallback.
