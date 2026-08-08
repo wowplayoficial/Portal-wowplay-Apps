@@ -1,6 +1,6 @@
 # Status do Projeto — HUB de Aplicativos
 
-**Última atualização:** 07/08/2026 (Fase 14 — Revisão final concluída)
+**Última atualização:** 08/08/2026 (Fluxo de download com stepper e download direto na home)
 
 ## Controle de versão (Git/GitHub)
 
@@ -476,6 +476,33 @@ aceitação técnicos e funcionais da seção 26 do FSD.
   3. configurar o SMTP real em `config/config.php` para a recuperação de senha em produção.
 
 ## Decisões e observações
+
+- **Fluxo de download com stepper e download direto (08/08/2026):** a pedido do usuário, a página de
+  detalhes foi **substituída por um fluxo guiado (stepper) em telas próprias** e os cards da home
+  ganharam dois botões de ação. (1) **Botão "Download direto"** no card: registra o download com o
+  **primeiro método ativo** do aplicativo (ordem cadastrada) e redireciona para o link externo, sem
+  etapas — rota `POST /aplicativos/{aplicativo}/baixar/direto` (`catalogo.baixar.direto`,
+  `DownloadController::baixarDireto`), com as mesmas regras de segurança do fluxo normal (app inativo →
+  404; sem links → "Nenhum método de download disponível para este aplicativo."; falha de registro →
+  mensagem segura + log). (2) **Botão "Escolher opção"** no card: leva ao fluxo stepper.
+  **Stepper (3 passos):** Passo 1 "Aplicativo" (concluído), Passo 2 "Plataforma" (escolha da
+  plataforma compatível), Passo 3 "Método" (escolha do método e confirmação do download). A rota
+  `GET /aplicativos/{aplicativo}` (`catalogo.detalhe`) virou o **Passo 2** do fluxo: informações do
+  aplicativo + descrição formatada + "Escolha a plataforma" (botões por plataforma, com a plataforma
+  sem links desabilitada) + atalho "Download direto" + Compatibilidade + Demonstração + Enviar problema
+  (mantidos). Nova rota `GET /aplicativos/{aplicativo}/plataforma/{plataforma}`
+  (`catalogo.stepper.metodo`, `CatalogoController::escolherMetodo`) é o **Passo 3**: lista os métodos
+  ativos da plataforma ("Baixar — {método}", POST `catalogo.baixar` que registra antes do
+  redirecionamento), com "Trocar plataforma" para voltar; plataforma não compatível retorna 404.
+  Componente visual `<x-stepper>` (`resources/views/components/stepper.blade.php`) com indicador de
+  passos (concluído ✓ / atual / pendente). CSS novo em `resources/css/app.css` (`.app-card-acoes`,
+  `.app-btn`, `.app-btn-primario`, `.app-btn-secundario` — botões com alvo mínimo de 44px). JS de
+  alternância de plataforma (`data-baixar-*`) removido do `resources/js/app.js` (sem uso na nova tela;
+  sem JS o fluxo continua funcional por navegação entre telas). Testes: `DownloadTest` reescrito
+  (plataformas no detalhe, métodos apenas no Passo 3, download direto com/sem links e app inativo,
+  plataforma não compatível) e novo teste de stepper em `CatalogoTest`. Suíte completa:
+  **196 testes, 614 asserções** (`php artisan test`) e `npm run build` sem erros. Nenhum erro novo
+  registrado (apenas o servidor parado do dia, em `docs/ERROS.md`).
 
 - **Fase 14 (concluída, 07/08/2026):** revisão final de segurança e qualidade executada. Correções
   aplicadas: `.htaccess` ampliado (`.git`, `node_modules`), throttle por IP no login/recuperação,

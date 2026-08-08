@@ -54,7 +54,9 @@ Route::middleware('auth')->group(function () {
     Route::middleware('deve.trocar.senha')->group(function () {
         Route::get('/', [CatalogoController::class, 'index'])->name('home');
         Route::get('/aplicativos/{aplicativo}', [CatalogoController::class, 'detalhe'])->name('catalogo.detalhe');
+        Route::get('/aplicativos/{aplicativo}/plataforma/{plataforma}', [CatalogoController::class, 'escolherMetodo'])->name('catalogo.stepper.metodo');
         Route::post('/aplicativos/{aplicativo}/baixar', [DownloadController::class, 'baixar'])->name('catalogo.baixar');
+        Route::post('/aplicativos/{aplicativo}/baixar/direto', [DownloadController::class, 'baixarDireto'])->name('catalogo.baixar.direto');
 
         Route::get('/relatos', [RelatoProblemaController::class, 'meusRelatos'])->name('relatos.meus');
         Route::get('/aplicativos/{aplicativo}/relatar', [RelatoProblemaController::class, 'criar'])->name('relatos.criar');

@@ -201,6 +201,21 @@ class CatalogoTest extends TestCase
             ->assertSee('app-card-icone', false);
     }
 
+    public function test_detalhe_exibe_stepper_e_escolha_de_plataforma(): void
+    {
+        $plataforma = Plataforma::factory()->create();
+        $app = Aplicativo::factory()->create(['nome' => 'App Stepper Unico '.uniqid()]);
+        $app->plataformas()->attach($plataforma->id);
+
+        $this->actingAs($this->usuario())
+            ->get(route('catalogo.detalhe', $app))
+            ->assertOk()
+            ->assertSee('Aplicativo')
+            ->assertSee('Plataforma')
+            ->assertSee('Método')
+            ->assertSee('Escolha a plataforma');
+    }
+
     public function test_detalhe_de_aplicativo_inativo_retorna_404(): void
     {        $inativo = Aplicativo::factory()->inativo()->create();
 

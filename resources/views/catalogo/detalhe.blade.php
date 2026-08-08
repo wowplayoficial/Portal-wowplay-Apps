@@ -8,7 +8,13 @@
     @endphp
 
     <section class="mx-auto w-full max-w-5xl pb-12">
-        <div class="mt-6 flex flex-col items-center gap-5 text-center md:flex-row md:justify-center md:gap-6">
+        {{-- Passo 1 do fluxo de download: aplicativo escolhido; o usuário
+             escolhe a plataforma para seguir para o método (passo 2). --}}
+        <div class="mt-6 flex justify-center">
+            <x-stepper :passoAtual="2" />
+        </div>
+
+        <div class="mt-8 flex flex-col items-center gap-5 text-center md:flex-row md:justify-center md:gap-6">
             @if ($icone)
                 <img src="{{ route('imagens.exibir', $icone) }}" alt="Ícone de {{ $aplicativo->nome }}"
                     class="h-20 w-20 flex-none rounded-lg border border-white/10 bg-surface object-cover object-center shadow-lg md:h-28 md:w-28">
@@ -30,58 +36,42 @@
 
         <div class="mt-8 grid gap-8 lg:grid-cols-3">
             <aside class="space-y-6">
-                {{-- Fluxo de download (FSD seções 12, 13 e 14): seleção de
-                     plataforma e métodos ativos; o registro ocorre antes do
-                     redirecionamento para o link externo. --}}
-                <div class="rounded-lg border border-white/10 bg-surface p-5" data-baixar-grupos>
-                    <h3 class="font-display text-base font-semibold text-white">Baixar</h3>
+                {{-- Escolha da plataforma (passo 2 do stepper): cada plataforma
+                     compatível leva à tela de métodos de download (passo 3). --}}
+                <div class="rounded-lg border border-white/10 bg-surface p-5">
+                    <h3 class="font-display text-base font-semibold text-white">Escolha a plataforma</h3>
+                    <p class="mt-1 text-sm text-on-surface-muted">Selecione a plataforma para ver os métodos de download.</p>
 
                     @if ($aplicativo->linksDownload->isEmpty())
-                        <p class="mt-3 text-sm text-on-surface-muted">Nenhum método de download disponível para esta plataforma.</p>
+                        <p class="mt-3 text-sm text-on-surface-muted">Nenhum método de download disponível para este aplicativo.</p>
                     @else
-                        @php
-                            $plataformaPadrao = $aplicativo->plataformas->first(
-                                fn ($plataforma) => $aplicativo->linksDownload->contains('plataforma_id', $plataforma->id)
-                            )?->id;
-                        @endphp
-                        <div class="mt-3 flex flex-wrap gap-2">
+                        <div class="mt-3 grid gap-2">
                             @foreach ($aplicativo->plataformas as $plataforma)
-                                <input type="radio" name="plataforma-baixar" value="{{ $plataforma->id }}"
-                                    id="plataforma-baixar-{{ $plataforma->id }}" data-baixar-plataforma
-                                    @checked($plataforma->id === $plataformaPadrao)
-                                    class="peer sr-only">
-                                <label for="plataforma-baixar-{{ $plataforma->id }}"
-                                    class="cursor-pointer rounded-md border border-outline/50 px-3 py-2 text-xs font-semibold text-on-surface-muted transition peer-checked:border-primary peer-checked:bg-primary peer-checked:text-white hover:border-primary/60">
+                                @php
+                                    $plataformaTemLinks = $aplicativo->linksDownload->contains('plataforma_id', $plataforma->id);
+                                @endphp
+                                <a href="{{ route('catalogo.stepper.metodo', [$aplicativo, $plataforma]) }}"
+                                    class="flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-white/20 px-4 py-2.5 text-sm font-semibold text-on-surface transition hover:border-primary hover:text-primary {{ $plataformaTemLinks ? '' : 'pointer-events-none opacity-50' }}">
                                     {{ $plataforma->nome }}
-                                </label>
+                                </a>
                             @endforeach
                         </div>
-
-                        @foreach ($aplicativo->plataformas as $plataforma)
-                            @php
-                                $linksDaPlataforma = $aplicativo->linksDownload
-                                    ->where('plataforma_id', $plataforma->id)
-                                    ->values();
-                            @endphp
-                            <div class="mt-3 space-y-2" data-baixar-painel="{{ $plataforma->id }}">
-                                @forelse ($linksDaPlataforma as $link)
-                                    <form method="POST" action="{{ route('catalogo.baixar', $aplicativo) }}">
-                                        @csrf
-                                        <input type="hidden" name="plataforma_id" value="{{ $plataforma->id }}">
-                                        <input type="hidden" name="link_id" value="{{ $link->id }}">
-                                        <button type="submit"
-                                            class="flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-white transition hover:bg-primary-soft hover:text-on-primary focus:outline-none focus:ring-2 focus:ring-primary/40">
-                                            Baixar — {{ $link->rotuloMetodo() }}
-                                        </button>
-                                    </form>
-                                @empty
-                                    <p class="text-sm text-on-surface-muted">Nenhum método de download disponível para esta plataforma.</p>
-                                @endforelse
-                            </div>
-                        @endforeach
-
-                        <p class="mt-4 text-xs text-on-surface-muted">Ao confirmar, você será direcionado ao link externo do aplicativo.</p>
                     @endif
+
+                    <div class="mt-4 border-t border-white/10 pt-4">
+                        <form method="POST" action="{{ route('catalogo.baixar.direto', $aplicativo) }}">
+                            @csrf
+                            <button type="submit"
+                                class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-white transition hover:bg-primary-soft hover:text-on-primary focus:outline-none focus:ring-2 focus:ring-primary/40">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4">
+                                    <path d="M10.75 2.75a.75.75 0 0 0-1.5 0v8.614L6.295 8.235a.75.75 0 1 0-1.09 1.03l4.25 4.5a.75.75 0 0 0 1.09 0l4.25-4.5a.75.75 0 0 0-1.09-1.03l-2.955 3.129V2.75Z" />
+                                    <path d="M3.5 12.75a.75.75 0 0 0-1.5 0v2.5A2.75 2.75 0 0 0 4.75 18h10.5A2.75 2.75 0 0 0 18 15.25v-2.5a.75.75 0 0 0-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5Z" />
+                                </svg>
+                                Download direto
+                            </button>
+                        </form>
+                        <p class="mt-2 text-center text-xs text-on-surface-muted">Baixa pelo primeiro método disponível, sem etapas.</p>
+                    </div>
                 </div>
 
                 <div class="rounded-lg border border-white/10 bg-surface p-5">
@@ -125,7 +115,7 @@
                     <h3 class="font-display text-base font-semibold text-white">Encontrou um problema?</h3>
                     <p class="mt-1 text-sm text-on-surface-muted">Reporte para a equipe acompanhar e resolver.</p>
                     <a href="{{ route('relatos.criar', $aplicativo) }}"
-                        class="mt-3 flex items-center justify-center gap-2 rounded-md border border-white/20 px-4 py-2.5 text-sm font-semibold text-on-surface transition hover:border-primary hover:text-primary">
+                        class="mt-3 flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-white/20 px-4 py-2.5 text-sm font-semibold text-on-surface transition hover:border-primary hover:text-primary">
                         Enviar problema
                     </a>
                 </div>

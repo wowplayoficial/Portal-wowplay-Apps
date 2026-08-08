@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Aplicativo;
+use App\Models\Plataforma;
 use App\Services\MarkdownService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -84,5 +85,33 @@ class CatalogoController extends Controller
         $descricaoHtml = $this->markdown->paraHtml($aplicativo->descricao);
 
         return view('catalogo.detalhe', compact('aplicativo', 'descricaoHtml'));
+    }
+
+    /**
+     * Passo 2 do fluxo de download (stepper): exibe os métodos de download
+     * ativos disponíveis para a plataforma escolhida no passo 1. A plataforma
+     * precisa ser compatível com o aplicativo; o registro do download
+     * acontece na confirmação (POST), antes do redirecionamento externo.
+     */
+    public function escolherMetodo(Aplicativo $aplicativo, Plataforma $plataforma): View
+    {
+        if ($aplicativo->status !== Aplicativo::STATUS_ATIVO) {
+            abort(404);
+        }
+
+        if (! $aplicativo->plataformas()->whereKey($plataforma->id)->exists()) {
+            abort(404);
+        }
+
+        $aplicativo->load([
+            'categorias',
+            'imagens',
+            'linksDownload' => fn ($q) => $q->ativo()
+                ->where('plataforma_id', $plataforma->id)
+                ->orderBy('ordem')
+                ->orderBy('id'),
+        ]);
+
+        return view('catalogo.stepper-metodo', compact('aplicativo', 'plataforma'));
     }
 }

@@ -134,6 +134,57 @@
         @apply mt-1 text-[11px] text-on-surface-muted;
     }
 
+    /* Botões de ação do card do catálogo: "Download direto" e "Escolher
+       opção", com alvo de toque mínimo de 44px (acessibilidade). */
+    .app-card-acoes {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .app-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 44px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.2;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        outline: none;
+    }
+
+    .app-btn-primario {
+        background: var(--color-primary);
+        color: #fff;
+    }
+
+    .app-btn-primario:hover {
+        background: var(--color-primary-soft);
+        color: var(--color-on-primary, #690003);
+    }
+
+    .app-btn-primario:focus-visible,
+    .app-btn-secundario:focus-visible {
+        box-shadow: 0 0 0 2px var(--color-primary);
+    }
+
+    .app-btn-secundario {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: var(--color-on-surface);
+        text-decoration: none;
+    }
+
+    .app-btn-secundario:hover {
+        border-color: var(--color-primary);
+        color: var(--color-primary-soft);
+    }
+
     .conteudo-markdown p {
         @apply text-on-surface;
     }

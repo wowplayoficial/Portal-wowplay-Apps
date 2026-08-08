@@ -172,7 +172,22 @@ class DownloadTest extends TestCase
         $this->assertSame($antes, Download::count());
     }
 
-    public function test_detalhe_exibe_metodos_ativos_da_plataforma(): void
+    public function test_detalhe_exibe_plataformas_para_escolha(): void
+    {
+        $plataforma = Plataforma::factory()->create();
+        $app = Aplicativo::factory()->create(['nome' => 'App Metodos Unico '.uniqid()]);
+        $app->plataformas()->attach($plataforma->id);
+
+        $this->linkAtivo($app, $plataforma, LinkDownload::METODO_AFTV_NEWS);
+
+        $this->actingAs($this->usuario())
+            ->get(route('catalogo.detalhe', $app))
+            ->assertOk()
+            ->assertSee('Escolha a plataforma')
+            ->assertSee($plataforma->nome);
+    }
+
+    public function test_passo_metodo_exibe_apenas_metodos_ativos_da_plataforma(): void
     {
         $plataforma = Plataforma::factory()->create();
         $app = Aplicativo::factory()->create(['nome' => 'App Metodos Unico '.uniqid()]);
@@ -187,7 +202,7 @@ class DownloadTest extends TestCase
         ]);
 
         $this->actingAs($this->usuario())
-            ->get(route('catalogo.detalhe', $app))
+            ->get(route('catalogo.stepper.metodo', [$app, $plataforma]))
             ->assertOk()
             ->assertSee('Baixar — AFTV News Downloader')
             ->assertDontSee('Baixar — Download direto')
@@ -201,23 +216,97 @@ class DownloadTest extends TestCase
         $this->actingAs($this->usuario())
             ->get(route('catalogo.detalhe', $app))
             ->assertOk()
+            ->assertSee('Nenhum método de download disponível para este aplicativo.');
+    }
+
+    public function test_passo_metodo_sem_links_mostra_mensagem_da_plataforma(): void
+    {
+        $plataforma = Plataforma::factory()->create();
+        $app = Aplicativo::factory()->create(['nome' => 'App Plataforma Vazia Unico '.uniqid()]);
+        $app->plataformas()->attach($plataforma->id);
+
+        $this->actingAs($this->usuario())
+            ->get(route('catalogo.stepper.metodo', [$app, $plataforma]))
+            ->assertOk()
             ->assertSee('Nenhum método de download disponível para esta plataforma.');
     }
 
-    public function test_detalhe_mostra_mensagem_vazia_para_plataforma_sem_metodos(): void
+    public function test_passo_metodo_de_plataforma_nao_compativel_retorna_404(): void
     {
-        $plataformaComLink = Plataforma::factory()->create();
-        $plataformaSemLink = Plataforma::factory()->create();
-        $app = Aplicativo::factory()->create(['nome' => 'App Plataforma Vazia Unico '.uniqid()]);
-        $app->plataformas()->attach([$plataformaComLink->id, $plataformaSemLink->id]);
-
-        $this->linkAtivo($app, $plataformaComLink, LinkDownload::METODO_DIRETO);
+        $plataformaCompativel = Plataforma::factory()->create();
+        $plataformaFora = Plataforma::factory()->create();
+        $app = Aplicativo::factory()->create();
+        $app->plataformas()->attach($plataformaCompativel->id);
 
         $this->actingAs($this->usuario())
-            ->get(route('catalogo.detalhe', $app))
+            ->get(route('catalogo.stepper.metodo', [$app, $plataformaFora]))
+            ->assertNotFound();
+    }
+
+    public function test_download_direto_registra_com_primeiro_metodo_e_redireciona(): void
+    {
+        $usuario = $this->usuario();
+        $plataforma = Plataforma::factory()->create();
+        $app = Aplicativo::factory()->create(['nome' => 'App Direto Unico '.uniqid()]);
+        $app->plataformas()->attach($plataforma->id);
+
+        $segundo = $this->linkAtivo($app, $plataforma, LinkDownload::METODO_AFTV_NEWS, 'https://externo.example.com/segundo');
+        $segundo->ordem = 2;
+        $segundo->save();
+        $primeiro = $this->linkAtivo($app, $plataforma, LinkDownload::METODO_NTDOWN, 'https://externo.example.com/primeiro');
+        $primeiro->ordem = 1;
+        $primeiro->save();
+
+        $this->actingAs($usuario)
+            ->post(route('catalogo.baixar.direto', $app))
+            ->assertRedirect('https://externo.example.com/primeiro');
+
+        $this->assertDatabaseHas('downloads', [
+            'usuario_id' => $usuario->id,
+            'aplicativo_id' => $app->id,
+            'plataforma_id' => $plataforma->id,
+            'metodo' => LinkDownload::METODO_NTDOWN,
+        ]);
+    }
+
+    public function test_download_direto_sem_links_mostra_erro_e_nao_registra(): void
+    {
+        $usuario = $this->usuario();
+        $app = Aplicativo::factory()->create();
+        $antes = Download::count();
+
+        $this->actingAs($usuario)
+            ->from(route('home'))
+            ->post(route('catalogo.baixar.direto', $app))
+            ->assertSessionHas('erro', 'Nenhum método de download disponível para este aplicativo.');
+
+        $this->assertSame($antes, Download::count());
+    }
+
+    public function test_download_direto_de_aplicativo_inativo_retorna_404(): void
+    {
+        $usuario = $this->usuario();
+        $plataforma = Plataforma::factory()->create();
+        $app = Aplicativo::factory()->inativo()->create();
+        $this->linkAtivo($app, $plataforma);
+        $antes = Download::count();
+
+        $this->actingAs($usuario)
+            ->post(route('catalogo.baixar.direto', $app))
+            ->assertNotFound();
+
+        $this->assertSame($antes, Download::count());
+    }
+
+    public function test_home_exibe_botoes_download_direto_e_escolher_opcao(): void
+    {
+        $app = Aplicativo::factory()->create(['nome' => 'App Botoes Card Unico '.uniqid()]);
+
+        $this->actingAs($this->usuario())
+            ->get(route('home'))
             ->assertOk()
-            ->assertSee($plataformaComLink->nome)
-            ->assertSee($plataformaSemLink->nome)
-            ->assertSee('Nenhum método de download disponível para esta plataforma.');
+            ->assertSee('Download direto')
+            ->assertSee('Escolher opção')
+            ->assertSee(route('catalogo.detalhe', $app), false);
     }
 }

@@ -21,6 +21,23 @@ Modelo de registro:
 
 ---
 
+## 08/08/2026 - Servidor Laravel parado novamente (ERR_CONNECTION_REFUSED)
+
+- Sintoma: ao acessar `http://127.0.0.1:8000` no navegador, erro
+  `ERR_CONNECTION_REFUSED` — "A conexão com 127.0.0.1 foi recusada."
+- Causa: o processo `php artisan serve` não estava em execução (nenhum processo
+  escutando na porta 8000); o MySQL (`mysqld`) estava ativo.
+- Solução aplicada: servidor iniciado em segundo plano com
+  `Start-Process php artisan serve` a partir da raiz do projeto; porta 8000
+  voltou a responder (HTTP 200 em `/login`).
+- Como evitar no futuro: antes de iniciar e ao finalizar qualquer trabalho,
+  verificar a porta 8000 (`Get-NetTCPConnection -State Listen -LocalPort 8000`);
+  se não houver processo, iniciar com `php artisan serve` e registrar aqui.
+  Regra já documentada no `AGENTS.md` (seção "Verificação obrigatória do
+  Laravel").
+
+---
+
 ## 07/08/2026 - Revisão final (Fase 14): achados de segurança corrigidos
 
 Durante a revisão final de segurança e qualidade (Fase 14), foram identificados e

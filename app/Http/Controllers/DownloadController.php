@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\DownloadRequest;
 use App\Models\Aplicativo;
 use App\Models\Download;
+use App\Models\LinkDownload;
 use App\Services\LogErroService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Throwable;
 
 /**
@@ -45,6 +47,40 @@ class DownloadController extends Controller
             return back()->with('erro', 'Link indisponível.');
         }
 
+        return $this->registrarERedirecionar($request, $aplicativo, $link);
+    }
+
+    /**
+     * Download direto (atalho da home do catálogo): registra o download
+     * usando o primeiro método ativo do aplicativo (pela ordem cadastrada)
+     * e redireciona para o link externo, sem etapas de escolha.
+     */
+    public function baixarDireto(Request $request, Aplicativo $aplicativo): RedirectResponse
+    {
+        if ($aplicativo->status !== Aplicativo::STATUS_ATIVO) {
+            abort(404);
+        }
+
+        $link = $aplicativo->linksDownload()
+            ->ativo()
+            ->orderBy('ordem')
+            ->orderBy('id')
+            ->first();
+
+        if (! $link) {
+            return back()->with('erro', 'Nenhum método de download disponível para este aplicativo.');
+        }
+
+        return $this->registrarERedirecionar($request, $aplicativo, $link);
+    }
+
+    /**
+     * Registra o download na tabela `downloads` antes do redirecionamento
+     * externo. Uma falha de registro impede o redirecionamento e exibe
+     * mensagem segura (detalhe técnico apenas no log).
+     */
+    private function registrarERedirecionar(Request $request, Aplicativo $aplicativo, LinkDownload $link): RedirectResponse
+    {
         try {
             Download::create([
                 'usuario_id' => $request->user()->id,
