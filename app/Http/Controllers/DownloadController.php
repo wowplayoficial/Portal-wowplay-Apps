@@ -52,7 +52,7 @@ class DownloadController extends Controller
 
     /**
      * Download direto (atalho da home do catálogo): registra o download
-     * usando o primeiro método ativo do aplicativo (pela ordem cadastrada)
+     * usando o link ativo com método "direto" cadastrado pelo administrador
      * e redireciona para o link externo, sem etapas de escolha.
      */
     public function baixarDireto(Request $request, Aplicativo $aplicativo): RedirectResponse
@@ -63,6 +63,7 @@ class DownloadController extends Controller
 
         $link = $aplicativo->linksDownload()
             ->ativo()
+            ->where('metodo', LinkDownload::METODO_DIRETO)
             ->orderBy('ordem')
             ->orderBy('id')
             ->first();

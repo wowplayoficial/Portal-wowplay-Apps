@@ -204,8 +204,9 @@ class DownloadTest extends TestCase
         $this->actingAs($this->usuario())
             ->get(route('catalogo.stepper.metodo', [$app, $plataforma]))
             ->assertOk()
-            ->assertSee('Baixar — AFTV News Downloader')
-            ->assertDontSee('Baixar — Download direto')
+            ->assertSee(\App\Models\LinkDownload::rotulosMetodos()[LinkDownload::METODO_AFTV_NEWS])
+            ->assertSee('plataforma-cartao', false)
+            ->assertDontSee('Download direto')
             ->assertDontSee($linkInativo->url);
     }
 
@@ -243,30 +244,51 @@ class DownloadTest extends TestCase
             ->assertNotFound();
     }
 
-    public function test_download_direto_registra_com_primeiro_metodo_e_redireciona(): void
+    public function test_download_direto_registra_com_metodo_direto_e_redireciona(): void
     {
         $usuario = $this->usuario();
         $plataforma = Plataforma::factory()->create();
         $app = Aplicativo::factory()->create(['nome' => 'App Direto Unico '.uniqid()]);
         $app->plataformas()->attach($plataforma->id);
 
-        $segundo = $this->linkAtivo($app, $plataforma, LinkDownload::METODO_AFTV_NEWS, 'https://externo.example.com/segundo');
-        $segundo->ordem = 2;
-        $segundo->save();
         $primeiro = $this->linkAtivo($app, $plataforma, LinkDownload::METODO_NTDOWN, 'https://externo.example.com/primeiro');
         $primeiro->ordem = 1;
         $primeiro->save();
 
+        $direto = $this->linkAtivo($app, $plataforma, LinkDownload::METODO_DIRETO, 'https://externo.example.com/direto');
+        $direto->ordem = 5;
+        $direto->save();
+
         $this->actingAs($usuario)
             ->post(route('catalogo.baixar.direto', $app))
-            ->assertRedirect('https://externo.example.com/primeiro');
+            ->assertRedirect('https://externo.example.com/direto');
 
         $this->assertDatabaseHas('downloads', [
             'usuario_id' => $usuario->id,
             'aplicativo_id' => $app->id,
             'plataforma_id' => $plataforma->id,
-            'metodo' => LinkDownload::METODO_NTDOWN,
+            'metodo' => LinkDownload::METODO_DIRETO,
         ]);
+    }
+
+    public function test_download_direto_usar_metodo_direto_ignorando_ordem(): void
+    {
+        $usuario = $this->usuario();
+        $plataforma = Plataforma::factory()->create();
+        $app = Aplicativo::factory()->create(['nome' => 'App Direto Ordem Unico '.uniqid()]);
+        $app->plataformas()->attach($plataforma->id);
+
+        $direto = $this->linkAtivo($app, $plataforma, LinkDownload::METODO_DIRETO, 'https://externo.example.com/direto');
+        $direto->ordem = 9;
+        $direto->save();
+
+        $outro = $this->linkAtivo($app, $plataforma, LinkDownload::METODO_AFTV_NEWS, 'https://externo.example.com/outro');
+        $outro->ordem = 1;
+        $outro->save();
+
+        $this->actingAs($usuario)
+            ->post(route('catalogo.baixar.direto', $app))
+            ->assertRedirect('https://externo.example.com/direto');
     }
 
     public function test_download_direto_sem_links_mostra_erro_e_nao_registra(): void

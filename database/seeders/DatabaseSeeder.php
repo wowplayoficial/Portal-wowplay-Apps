@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             PrimeiroAdministradorSeeder::class,
             CategoriasSeeder::class,
             PlataformasSeeder::class,
+            MetodosDownloadSeeder::class,
         ]);
     }
 }

@@ -163,6 +163,27 @@ The design system uses **Soft (Level 1)** roundedness.
 - **Primary:** Netflix Red background, white text. Bold weight. High-contrast.
 - **Secondary:** Translucent gray (rgba(255,255,255,0.2)) with a heavy backdrop blur. White text. Used for "More Info."
 - **Icon Buttons:** Circular, translucent backgrounds used for "Play" or "Add to List" within card overlays.
+- **Shine/Sweep effect (aplicar em TODOS os botões do HUB):** todo botão recebe um "brilho" que atravessa
+  o elemento da esquerda para a direita quando o mouse passa por cima, seguindo a técnica abaixo:
+  - **Pseudo-elemento (`::before` ou `::after`):** o brilho é um elemento invisível criado por código,
+    sobreposto ao botão (sem usar imagem).
+  - **Gradiente (`linear-gradient`):** o "flash" é um gradiente linear semi-transparente (tons de branco e
+    transparente) inclinado em um ângulo de **~45 graus**.
+  - **Animação de movimento (`transform: translateX`):** o gradiente é animado para percorrer rapidamente
+    o botão, da esquerda para a direita, "cortando" o elemento.
+  - **Gatilho (`:hover` ou `@keyframes`):** o brilho passa no **`:hover`** (combinado com o hover padrão
+    do botão); **apenas no `:hover`** — sem repetição contínua automática (`@keyframes` infinito não é
+    usado em nenhum botão; decisão do usuário em 08/08/2026). Respeitar sempre
+    `prefers-reduced-motion`.
+  - **Regras obrigatórias:** `overflow: hidden` no botão para o brilho não vazar; o efeito não pode reduzir
+    o alvo de toque mínimo de **44x44px** nem o contraste do texto; em `prefers-reduced-motion: reduce`,
+    desabilitar a animação (o botão mantém apenas o hover de cor/sombra).
+  - **Implementação no projeto:** regra **global** no `resources/css/app.css` (efeito `.app-btn-shine`
+    aplicado a `button`, `.app-btn`, `a[class*="app-btn"]`, `a[class*="bg-primary"]` e
+    `a[class*="border-white/20"]` — cobre todos os botões primários, secundários, de tabela e âncoras
+    estilizadas como botão), com `position: relative`, `overflow: hidden`, `isolation: isolate` e
+    `pointer-events: none` no brilho; disparo **apenas no `:hover`** (passagem única) e desabilitado em
+    `prefers-reduced-motion: reduce`. Implementado em 08/08/2026.
 
 ### Content Carousels
 - Horizontal scrolling containers.

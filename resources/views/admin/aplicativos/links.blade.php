@@ -32,8 +32,8 @@
                         <label for="editar-metodo" class="block text-sm font-semibold text-on-surface">Método</label>
                         <select id="editar-metodo" name="metodo" required
                             class="w-full rounded-md border bg-surface-high px-4 py-2.5 text-sm text-on-surface outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/30 border-outline/50">
-                            @foreach (\App\Models\LinkDownload::rotulosMetodos() as $valor => $rotulo)
-                                <option value="{{ $valor }}" @selected(old('metodo', $linkParaEditar->metodo) === $valor)>{{ $rotulo }}</option>
+                            @foreach ($metodos as $metodo)
+                                <option value="{{ $metodo->valor }}" @selected(old('metodo', $linkParaEditar->metodo) === $metodo->valor)>{{ $metodo->nome }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -90,8 +90,8 @@
                     <label for="metodo" class="block text-sm font-semibold text-on-surface">Método</label>
                     <select id="metodo" name="metodo" required
                         class="w-full rounded-md border bg-surface-high px-4 py-2.5 text-sm text-on-surface outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/30 border-outline/50">
-                        @foreach (\App\Models\LinkDownload::rotulosMetodos() as $valor => $rotulo)
-                            <option value="{{ $valor }}" @selected(old('metodo', $novoLink->metodo) === $valor)>{{ $rotulo }}</option>
+                        @foreach ($metodos as $metodo)
+                            <option value="{{ $metodo->valor }}" @selected(old('metodo', $novoLink->metodo) === $metodo->valor)>{{ $metodo->nome }}</option>
                         @endforeach
                     </select>
                 </div>

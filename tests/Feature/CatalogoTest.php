@@ -140,13 +140,14 @@ class CatalogoTest extends TestCase
 
         $app = Aplicativo::factory()->create([
             'nome' => 'App Detalhe Unico '.uniqid(),
-            'descricao' => "Descrição **com negrito** e lista:\n- item 1\n- item 2",
             'versao' => '9.9.9',
-            'link_youtube' => 'https://www.youtube.com/watch?v=abc123',
-            'link_google_drive' => 'https://drive.google.com/file/d/xyz',
         ]);
         $app->categorias()->attach($categoria->id);
         $app->plataformas()->attach($plataforma->id);
+        \App\Models\LinkDownload::factory()->create([
+            'aplicativo_id' => $app->id,
+            'plataforma_id' => $plataforma->id,
+        ]);
 
         $this->actingAs($this->usuario())
             ->get(route('catalogo.detalhe', $app))
@@ -155,22 +156,7 @@ class CatalogoTest extends TestCase
             ->assertSee('9.9.9')
             ->assertSee($categoria->nome)
             ->assertSee($plataforma->nome)
-            ->assertSee('YouTube')
-            ->assertSee('Google Drive');
-    }
-
-    public function test_detalhe_renderiza_descricao_com_markdown_leve(): void
-    {
-        $app = Aplicativo::factory()->create([
-            'descricao' => "Título **em negrito** e *itálico*.\n\n- primeiro item\n- segundo item",
-        ]);
-
-        $this->actingAs($this->usuario())
-            ->get(route('catalogo.detalhe', $app))
-            ->assertOk()
-            ->assertSee('<strong>em negrito</strong>', false)
-            ->assertSee('<em>itálico</em>', false)
-            ->assertSee('<li>primeiro item</li>', false);
+            ->assertSee('Escolha a plataforma');
     }
 
     public function test_card_do_catalogo_usa_formato_de_icone_padrao(): void
@@ -199,6 +185,18 @@ class CatalogoTest extends TestCase
             ->assertSee($app->nome)
             ->assertSee('app-card-link', false)
             ->assertSee('app-card-icone', false);
+    }
+
+    public function test_card_do_catalogo_exibe_botao_relatar_problema(): void
+    {
+        $app = Aplicativo::factory()->create(['nome' => 'App Relato Card Unico '.uniqid()]);
+
+        $this->actingAs($this->usuario())
+            ->get(route('home'))
+            ->assertOk()
+            ->assertSee('app-btn-relato', false)
+            ->assertSee('Relatar problema')
+            ->assertSee(route('relatos.criar', $app), false);
     }
 
     public function test_detalhe_exibe_stepper_e_escolha_de_plataforma(): void

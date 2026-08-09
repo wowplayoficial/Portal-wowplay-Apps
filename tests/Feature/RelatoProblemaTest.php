@@ -74,14 +74,15 @@ class RelatoProblemaTest extends TestCase
             ->assertSee($app->nome);
     }
 
-    public function test_detalhe_do_aplicativo_exibe_link_enviar_problema(): void
+    public function test_home_do_catalogo_exibe_link_enviar_problema(): void
     {
         $app = Aplicativo::factory()->create(['nome' => 'App Detalhe Relato '.uniqid()]);
 
         $this->actingAs($this->usuario())
-            ->get(route('catalogo.detalhe', $app))
+            ->get(route('home'))
             ->assertOk()
-            ->assertSee('Enviar problema');
+            ->assertSee('Relatar problema')
+            ->assertSee(route('relatos.criar', $app), false);
     }
 
     public function test_usuario_visualiza_apenas_os_proprios_relatos(): void

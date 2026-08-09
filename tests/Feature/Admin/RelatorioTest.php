@@ -250,7 +250,7 @@ class RelatorioTest extends TestCase
             ->assertSee('Downloads por método')
             ->assertSee($usuario->nome)
             ->assertSee($plataforma->nome)
-            ->assertSee('AFTV News Downloader');
+            ->assertSee(\App\Models\LinkDownload::rotulosMetodos()[LinkDownload::METODO_AFTV_NEWS]);
     }
 
     public function test_filtro_sem_resultado_mostra_estado_vazio(): void

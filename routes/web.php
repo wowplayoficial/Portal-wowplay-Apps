@@ -7,6 +7,8 @@ use App\Http\Controllers\Admin\ImagemAplicativoController;
 use App\Http\Controllers\Admin\ImportacaoController;
 use App\Http\Controllers\Admin\LinkDownloadController;
 use App\Http\Controllers\Admin\LogErroController;
+use App\Http\Controllers\Admin\MetodoDownloadController;
+use App\Http\Controllers\Admin\PlataformaController;
 use App\Http\Controllers\Admin\RelatorioController;
 use App\Http\Controllers\Admin\RelatoProblemaController as RelatoProblemaAdminController;
 use App\Http\Controllers\Admin\UsuarioController;
@@ -64,6 +66,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/relatos/{relato}/complementar', [RelatoProblemaController::class, 'complementar'])->name('relatos.complementar');
 
         Route::get('/imagens/{imagem}', [ImagemAplicativoController::class, 'exibir'])->name('imagens.exibir');
+
+        Route::get('/plataformas/{plataforma}/icone', [PlataformaController::class, 'exibirIcone'])->name('plataformas.icone');
+
+        Route::get('/metodos/{metodo}/icone', [MetodoDownloadController::class, 'exibirIcone'])->name('metodos.icone');
 
         Route::middleware('admin')->group(function () {
             Route::get('/admin', [DashboardController::class, 'index'])->name('admin.dashboard');
@@ -131,6 +137,23 @@ Route::middleware('auth')->group(function () {
                 Route::put('/', [ConfiguracaoController::class, 'salvar'])->name('salvar');
                 Route::post('/logo', [ConfiguracaoController::class, 'enviarLogo'])->name('logo.enviar');
                 Route::delete('/logo', [ConfiguracaoController::class, 'removerLogo'])->name('logo.remover');
+            });
+
+            Route::prefix('admin/plataformas')->name('admin.plataformas.')->group(function () {
+                Route::get('/', [PlataformaController::class, 'index'])->name('index');
+                Route::post('/{plataforma}/icone', [PlataformaController::class, 'enviarIcone'])->name('icone.enviar');
+                Route::delete('/{plataforma}/icone', [PlataformaController::class, 'removerIcone'])->name('icone.remover');
+            });
+
+            Route::prefix('admin/metodos')->name('admin.metodos.')->group(function () {
+                Route::get('/', [MetodoDownloadController::class, 'index'])->name('index');
+                Route::post('/', [MetodoDownloadController::class, 'store'])->name('store');
+                Route::put('/{metodo}', [MetodoDownloadController::class, 'update'])->name('update');
+                Route::patch('/{metodo}/status', [MetodoDownloadController::class, 'status'])->name('status');
+                Route::delete('/{metodo}', [MetodoDownloadController::class, 'destroy'])->name('destroy');
+                Route::get('/{metodo}/icone', [MetodoDownloadController::class, 'icone'])->name('icone');
+                Route::post('/{metodo}/icone', [MetodoDownloadController::class, 'enviarIcone'])->name('icone.enviar');
+                Route::delete('/{metodo}/icone', [MetodoDownloadController::class, 'removerIcone'])->name('icone.remover');
             });
 
             Route::prefix('admin/logs')->name('admin.logs.')->group(function () {

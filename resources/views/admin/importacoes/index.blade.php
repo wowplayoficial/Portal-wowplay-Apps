@@ -18,7 +18,7 @@
                 </p>
                 <ul class="mt-4 space-y-2 text-sm text-on-surface-muted">
                     <li>&bull; Categorias e plataformas por nome, separadas por <span class="text-on-surface">;</span> (TV Box; Fire Stick / Google TV; Computador; Mobile).</li>
-                    <li>&bull; Links de download no formato <span class="text-on-surface">plataforma;metodo;url</span> separados por <span class="text-on-surface">|</span>, com método em <span class="text-on-surface">aftv_news</span>, <span class="text-on-surface">ntdown</span> ou <span class="text-on-surface">direto</span>.</li>
+                    <li>&bull; Links de download no formato <span class="text-on-surface">plataforma;metodo;url</span> separados por <span class="text-on-surface">|</span>, com método em <span class="text-on-surface">aftv_news</span>, <span class="text-on-surface">ntdown</span>, <span class="text-on-surface">direto</span> ou o valor (chave) de um método personalizado cadastrado.</li>
                     <li>&bull; Data de atualização em <span class="text-on-surface">AAAA-MM-DD</span>; status <span class="text-on-surface">ativo</span> ou <span class="text-on-surface">inativo</span> (vazio usa <span class="text-on-surface">ativo</span>).</li>
                     <li>&bull; Cada linha é validada individualmente; linhas com erro não são importadas e aparecem no relatório com o número da linha e o motivo.</li>
                 </ul>

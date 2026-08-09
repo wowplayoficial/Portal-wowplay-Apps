@@ -1,6 +1,6 @@
 # Status do Projeto — HUB de Aplicativos
 
-**Última atualização:** 08/08/2026 (Fluxo de download com stepper e download direto na home)
+**Última atualização:** 09/08/2026 (Ícones dos métodos de download)
 
 ## Controle de versão (Git/GitHub)
 
@@ -476,6 +476,120 @@ aceitação técnicos e funcionais da seção 26 do FSD.
   3. configurar o SMTP real em `config/config.php` para a recuperação de senha em produção.
 
 ## Decisões e observações
+
+- **Ícones dos métodos de download (09/08/2026):** a pedido do usuário, os métodos de download passaram
+  a aceitar **ícone próprio**, exibido no passo "Método" do fluxo de download (stepper), no mesmo padrão
+  visual dos ícones de plataforma (cartão com imagem de 56px em círculo via
+  `.plataforma-cartao`/`.plataforma-cartao-icone`; a inicial do nome como fallback quando não há ícone).
+  Implementação espelhando `PlataformaIconeService`: migration
+  `2026_08_09_000001_add_icone_caminho_metodos_download` (coluna `icone_caminho` nullable em
+  `metodos_download`), serviço `MetodoDownloadIconeService` (upload JPG/PNG/WebP até 5 MB no storage
+  protegido `metodos/`, redimensionamento GD 320x320 pelo `ImagemService` reutilizado, remoção e exibição
+  via controller), Form Request `MetodoDownloadIconeRequest` (apenas admin), e rotas
+  `admin.metodos.icone` (GET, tela de gestão), `admin.metodos.icone.enviar` (POST), `admin.metodos.icone.remover`
+  (DELETE) no grupo admin e `GET /metodos/{metodo}/icone` (`metodos.icone`, autenticada) para servir o
+  ícone no catálogo. Conforme o padrão das demais telas de CRUD, o **envio fica na coluna "Ações"** da
+  listagem (`admin/metodos/index.blade.php`): link "Ícone" que abre a tela dedicada
+  `admin/metodos/icone.blade.php` (upload, prévia e remoção) — o upload embutido na coluna "Ícone" da
+  tabela foi removido. A view `catalogo/stepper-metodo.blade.php` passou a exibir o ícone via
+  `route('metodos.icone', $metodo)` quando `temIcone()` (helper novo no model `MetodoDownload`), senão a
+  inicial. `CatalogoController::escolherMetodo` agora carrega os métodos ativos em coleção `keyBy('valor')`
+  para a view. **Testes:** 8 novos em `MetodoDownloadCrudTest` (tela de gestão, envio, exibição pela rota
+  autenticada, exigência de autenticação, remoção, rejeição de não-imagem e proibição a usuário comum).
+  Também foram **tornados robustos 3 testes pré-existentes** que dependiam do estado do banco real
+  (método `aftv_news` renomeado para "Downloader" e sistema renomeado para "Wow Apps"): `DownloadTest`
+  e `RelatorioTest` passaram a usar `LinkDownload::rotulosMetodos()` dinamicamente e
+  `RecursosEstruturaisTest` limpa a chave e reseta o singleton do `ConfiguracoesService` antes de testar
+  o fallback. Suíte completa: **226 testes, 695 asserções** (`php artisan test`). Nenhum erro novo.
+
+- **Ícones com hard delete quando fora de uso (08/08/2026):** a pedido do usuário, ícones que deixam
+  de ser usados não são mais mantidos no sistema — a remoção passou a ser **exclusão definitiva**
+  (registro + arquivo do storage), em vez de soft delete. Implementação: `ImagemService::excluir()`
+  (apaga o arquivo em `storage/app/private` e faz `forceDelete` no registro), usado no
+  `Admin\ImagemAplicativoController::destroy` (o `ExclusaoService` deixou de ser injetado nesse
+  controller); e `ImagemService::removerIconesAnteriores()` — ao **enviar um novo ícone**, os ícones
+  anteriores do aplicativo são removidos com hard delete, de modo que cada aplicativo mantém apenas o
+  ícone em uso (o teste `test_novo_upload_substitui_icones_anteriores_com_hard_delete` cobre esse
+  comportamento). Também foi corrigida uma robustez no redimensionamento: `ImagemService::redimensionar`
+  passou a capturar o retorno `false` (e não `null`) do `criarImagem()`, evitando falha silenciosa ao
+  decodificar imagens. Dados existentes limpos: 12 registros órfãos (sem arquivo) e ícones antigos
+  duplicados dos apps ativos foram removidos com hard delete. Suíte completa: **219 testes, 676
+  asserções** (`php artisan test`). Nenhum erro novo registrado.
+
+- **Métodos de download personalizáveis (08/08/2026):** a pedido do usuário, o administrador agora
+  pode **criar, editar, ativar/desativar e excluir métodos de download** além dos padrão (AFTV News
+  Downloader, NTDOWN e Download direto). **Desvio aprovado do FSD** (seções 11 e 12 definiam métodos
+  fixos). Implementação: nova tabela `metodos_download` (migration `2026_08_08_000002`, com `nome`,
+  `valor`/chave único, `status`, `ordem`, auditoria e soft delete), colunas `metodo` de `links_download`
+  e `downloads` alteradas de ENUM para `VARCHAR(50)` (migration `2026_08_08_000003`) para aceitar
+  valores personalizados, seeder `MetodosDownloadSeeder` com os 3 métodos padrão (registrado no
+  `DatabaseSeeder`), model `MetodoDownload` (com scopes/relacionamentos e factory), e
+  `LinkDownload::rotulosMetodos()`/`metodosValidos()` dinâmicos (leem do banco, com fallback para os
+  padrão). CRUD administrativo em `Admin\MetodoDownloadController` (rotas `admin.metodos.*`), Form
+  Request `MetodoDownloadRequest` (nome obrigatório, valor único) e view `admin/metodos/index` no tema
+  Noir com lista (nome, valor, ordem, uso, status) e formulários de cadastro/edição inline; card
+  "Métodos de download" no dashboard. A tela de links de download passou a listar os métodos ativos do
+  banco no select (antes usava lista fixa); a validação do `LinkDownloadRequest` passou a aceitar
+  métodos cadastrados; o relatório de downloads e a exportação CSV de downloads usam os rótulos
+  dinâmicos; a importação CSV aceita o valor (chave) de métodos personalizados na coluna `links_download`
+  (a instrução da tela de importação foi atualizada). O botão "Download direto" do catálogo continua
+  usando o método `direto`. Suíte completa: **218 testes, 672 asserções** (`php artisan test`) e
+  `npm run build` sem erros. Nenhum erro novo registrado.
+
+- **Download direto usa o método "direto" (08/08/2026):** a pedido do usuário, o botão "Download direto"
+  da home do catálogo passou a registrar e redirecionar usando o link ativo com método **`direto`**
+  cadastrado pelo administrador, em vez do primeiro método ativo pela ordem. Alteração em
+  `DownloadController::baixarDireto` (`where('metodo', LinkDownload::METODO_DIRETO)` + `orderBy('ordem')`).
+  Testes atualizados em `DownloadTest` (`test_download_direto_registra_com_metodo_direto_e_redireciona`
+  e novo `test_download_direto_usar_metodo_direto_ignorando_ordem`). Suíte completa:
+  **209 testes, 648 asserções** (`php artisan test`) e `npm run build` sem erros. Nenhum erro novo.
+
+- **Botão "Relatar problema" na home (08/08/2026):** a pedido do usuário, o componente
+  `cartao-aplicativo.blade.php` ganhou, **logo abaixo das ações de download**, o botão **"Relatar
+  problema"** (link para `relatos.criar` — tela de envio de relato já existente, preenchida com o
+  aplicativo do card). O botão ocupa a largura total do card (classe `.app-btn-relato` em
+  `resources/css/app.css`, `width: 100%` + `margin-top: 8px`), segue o padrão `.app-btn app-btn-secundario`
+  com o efeito "shine/sweep" no hover e alvo de toque mínimo de 44px, e aparece em todos os usos do card
+  (seções "Mais baixados", "Todos os aplicativos" e resultados de busca). Teste novo em `CatalogoTest`
+  (`test_card_do_catalogo_exibe_botao_relatar_problema`). Suíte completa: **196 testes, 620 asserções**
+  (`php artisan test`) e `npm run build` sem erros. Nenhum erro novo registrado.
+
+- **Efeito "shine/sweep" nos botões (08/08/2026):** a pedido do usuário, foi **implementado** em **todos
+  os botões do sistema** o efeito de brilho que atravessa o botão da esquerda para a direita no `:hover`.
+  Técnica: pseudo-elemento `::before` com gradiente `linear-gradient` semi-transparente (branco →
+  transparente) inclinado a ~45° (skew -25°), animado via `transform: translateX` (keyframes
+  `app-btn-shine`). Aplicação **global por CSS** em `resources/css/app.css` (`button`, `.app-btn`,
+  `a[class*="app-btn"]`, `a[class*="bg-primary"]` e `a[class*="border-white/20"]` — cobre primários,
+  secundários, botões de tabela e as âncoras estilizadas como botão) com `position: relative`,
+  `overflow: hidden`, `isolation: isolate`, `pointer-events: none` no brilho e `z-index: 1`; desabilitado
+  em `prefers-reduced-motion: reduce`. **Ajuste posterior (pedido do usuário):** o efeito dispara
+  **apenas no `:hover`** (passagem única de 0.85s ao passar o mouse) — a variante de repetição contínua
+  `.app-btn-shine-continuo` foi removida do CSS e dos CTAs de download. Especificação registrada em
+  `docs/DESIGN.md` (seção "Components > Buttons") e regra para a IA no `AGENTS.md` (seção "Interface").
+  Suíte completa: **207 testes, 641 asserções** (`php artisan test`)
+  e `npm run build` sem erros.
+
+- **Ícones das plataformas (08/08/2026):** a pedido do usuário, a escolha de plataforma do passo 2 do
+  fluxo de download passou a exibir **os ícones das plataformas no centro da tela, alinhados na
+  horizontal**, no lugar dos botões de texto. Cada plataforma virou um **cartão com ícone redondo**
+  (classe `.plataforma-cartao`/`.plataforma-cartao-icone` em `resources/css/app.css`): imagem de 56px em
+  círculo (ou a inicial do nome como fallback) e o nome logo abaixo, com hover elevado e estado
+  desabilitado (`is-desabilitado`) para plataformas sem métodos de download. O bloco "Escolha a
+  plataforma" agora fica **centralizado** entre o cabeçalho do aplicativo e o grid de conteúdo, com o
+  botão "Download direto" logo abaixo; no aside permanecem Compatibilidade, Demonstração e Enviar
+  problema. Para alimentar esses ícones foi criada a gestão de ícones no admin: migration
+  `2026_08_08_000001_add_icone_caminho_plataformas` (coluna `icone_caminho` nullable), serviço
+  `PlataformaIconeService` (upload JPG/PNG/WebP até 5 MB no storage protegido `plataformas/`, com
+  redimensionamento GD 320x320 pelo `ImagemService` reutilizado, remoção e exibição via controller),
+  Form Request `PlataformaIconeRequest` (apenas admin), `Admin\PlataformaController` (index, enviar e
+  remover ícone) e as rotas `admin.plataformas.index`, `admin.plataformas.icone.enviar`,
+  `admin.plataformas.icone.remover` (admin) e `GET /plataformas/{plataforma}/icone` (`plataformas.icone`,
+  autenticada, para servir o ícone no catálogo). Nova view `admin/plataformas/index.blade.php` (cards com
+  prévia, upload e remoção) e card "Plataformas" no dashboard administrativo. Model `Plataforma` ganhou
+  o helper `temIcone()`. Corrigido durante o desenvolvimento: o controller usava o helper `flash()`
+  (inexistente no projeto); passou a usar `redirect()->back()->with('sucesso', ...)`, mesmo padrão do
+  `ConfiguracaoController`. Suíte completa: **207 testes, 641 asserções** (`php artisan test`) e
+  `npm run build` sem erros. Nenhum erro novo registrado.
 
 - **Fluxo de download com stepper e download direto (08/08/2026):** a pedido do usuário, a página de
   detalhes foi **substituída por um fluxo guiado (stepper) em telas próprias** e os cards da home

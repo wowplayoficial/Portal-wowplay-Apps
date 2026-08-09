@@ -48,17 +48,15 @@
             @if ($aplicativo->imagens->isEmpty())
                 <p class="mt-2 text-sm text-on-surface-muted">Nenhum ícone enviado.</p>
             @else
-                <div class="app-hub-grid mt-4">
+                <div class="mt-4 flex flex-wrap gap-4">
                     @foreach ($aplicativo->imagens->sortBy('ordem') as $imagem)
-                        <div class="app-card">
-                            <div class="app-card-icone">
-                                <img src="{{ route('imagens.exibir', $imagem) }}" alt="{{ $aplicativo->nome }}" loading="lazy">
-                            </div>
-                            <p class="mt-2 text-xs font-semibold text-on-surface-muted">Ordem {{ $imagem->ordem }}</p>
-                            <form method="POST" action="{{ route('admin.imagens.destroy', $imagem) }}" onsubmit="return confirm('Remover este ícone?');" class="mt-1">
+                        <div class="flex flex-col items-center gap-1.5">
+                            <img src="{{ route('imagens.exibir', $imagem) }}" alt="{{ $aplicativo->nome }}" loading="lazy"
+                                class="h-16 w-16 flex-none rounded-lg border border-white/10 object-cover object-center">
+                            <form method="POST" action="{{ route('admin.imagens.destroy', $imagem) }}" onsubmit="return confirm('Remover este ícone?');" class="flex min-h-[44px] items-center">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="flex min-h-[44px] w-full items-center justify-center text-xs font-semibold text-error transition hover:text-error/70">Remover</button>
+                                <button type="submit" class="text-xs font-semibold text-error transition hover:text-error/70">Remover</button>
                             </form>
                         </div>
                     @endforeach

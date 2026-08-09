@@ -80,9 +80,15 @@ class RecursosEstruturaisTest extends TestCase
 
     public function test_configuracoes_service_usa_fallback_para_chave_ausente(): void
     {
+        Configuracao::where('chave', Configuracao::CHAVE_NOME_SISTEMA)->delete();
+
+        $this->app->forgetInstance(ConfiguracoesService::class);
         $servico = app(ConfiguracoesService::class);
 
-        $this->assertSame('HUB de Aplicativos', $servico->get(Configuracao::CHAVE_NOME_SISTEMA));
+        $this->assertSame(
+            (string) config('config.configuracoes_padrao.nome_sistema'),
+            $servico->get(Configuracao::CHAVE_NOME_SISTEMA)
+        );
     }
 
     public function test_configuracoes_service_salva_e_recupera_valor(): void

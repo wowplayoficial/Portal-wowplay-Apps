@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\LinkDownloadRequest;
 use App\Models\Aplicativo;
 use App\Models\LinkDownload;
+use App\Models\MetodoDownload;
 use App\Models\Plataforma;
 use App\Services\ExclusaoService;
 use Illuminate\Http\JsonResponse;
@@ -38,6 +39,7 @@ class LinkDownloadController extends Controller
             ->get();
 
         $plataformas = Plataforma::orderBy('nome')->get();
+        $metodos = MetodoDownload::query()->ativo()->orderBy('ordem')->orderBy('nome')->get();
 
         $novoLink = new LinkDownload([
             'status' => LinkDownload::STATUS_ATIVO,
@@ -51,7 +53,7 @@ class LinkDownloadController extends Controller
             $linkParaEditar = $aplicativo->linksDownload()->find($editarId);
         }
 
-        return view('admin.aplicativos.links', compact('aplicativo', 'links', 'plataformas', 'novoLink', 'linkParaEditar'));
+        return view('admin.aplicativos.links', compact('aplicativo', 'links', 'plataformas', 'metodos', 'novoLink', 'linkParaEditar'));
     }
 
     /**

@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ImagemAplicativoRequest;
 use App\Models\Aplicativo;
 use App\Models\ImagemAplicativo;
-use App\Services\ExclusaoService;
 use App\Services\ImagemService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -19,8 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
 class ImagemAplicativoController extends Controller
 {
     public function __construct(
-        private ImagemService $imagens,
-        private ExclusaoService $exclusao
+        private ImagemService $imagens
     ) {
     }
 
@@ -51,12 +49,13 @@ class ImagemAplicativoController extends Controller
     }
 
     /**
-     * Exclui (soft delete) o registro da imagem.
+     * Exclui definitivamente o ícone (hard delete: registro e arquivo do
+     * storage). Ícones fora de uso não são mantidos no sistema.
      */
     public function destroy(ImagemAplicativo $imagem): RedirectResponse
     {
         $aplicativoId = $imagem->aplicativo_id;
-        $this->exclusao->excluir($imagem);
+        $this->imagens->excluir($imagem);
 
         return redirect()->route('admin.aplicativos.imagens', $aplicativoId)
             ->with('sucesso', 'Imagem removida.');

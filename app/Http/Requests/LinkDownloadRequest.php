@@ -28,11 +28,7 @@ class LinkDownloadRequest extends FormRequest
     {
         return [
             'plataforma_id' => ['required', 'integer', 'exists:plataformas,id'],
-            'metodo' => ['required', Rule::in([
-                LinkDownload::METODO_AFTV_NEWS,
-                LinkDownload::METODO_NTDOWN,
-                LinkDownload::METODO_DIRETO,
-            ])],
+            'metodo' => ['required', Rule::in(LinkDownload::metodosValidos())],
             'url' => ['required', 'url', 'regex:/^https?:\/\//i'],
             'status' => ['required', Rule::in([LinkDownload::STATUS_ATIVO, LinkDownload::STATUS_INATIVO])],
             'ordem' => ['nullable', 'integer', 'min:0'],

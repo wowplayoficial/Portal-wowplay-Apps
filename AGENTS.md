@@ -196,6 +196,13 @@ tipografia Archivo Narrow (títulos) + Inter (texto), carrosséis estilo streami
 estados (vazio, erro, sucesso, carregando, sem permissão) com mensagens adequadas. Exemplos fora de
 escopo no DESIGN (favoritos, reprodução de mídia) são apenas ilustrativos e não devem ser implementados.
 
+**Botões — efeito "shine/sweep" obrigatório:** todos os botões do sistema devem aplicar o efeito de
+"brilho" que atravessa o botão da esquerda para a direita no `:hover` (pseudo-elemento `::before`/
+`::after` com gradiente linear semi-transparente inclinado a ~45° animado via `transform: translateX`).
+O efeito dispara **apenas no `:hover`** (sem repetição contínua automática). Respeitar `overflow:
+hidden`, alvo de toque mínimo de 44x44px, contraste do texto e `prefers-reduced-motion: reduce`.
+Especificação completa em `docs/DESIGN.md` (seção "Components > Buttons").
+
 ## Decisões registradas
 
 - **Desvio de versão (aprovado pelo usuário):** FSD define Laravel 11.x, mas a linha 11.x está bloqueada

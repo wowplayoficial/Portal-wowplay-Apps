@@ -47,12 +47,44 @@ class ImagemService
         $conteudo = $this->redimensionar($origem, $tipo, $arquivo->getClientOriginalExtension());
         Storage::disk(self::DISCO)->put($caminho, $conteudo);
 
-        return ImagemAplicativo::create([
+        $imagem = ImagemAplicativo::create([
             'aplicativo_id' => $aplicativo->id,
             'tipo' => $tipo,
             'caminho' => $caminho,
             'ordem' => $ordem,
         ]);
+
+        $this->removerIconesAnteriores($aplicativo, $imagem);
+
+        return $imagem;
+    }
+
+    /**
+     * Remove os ícones anteriores do aplicativo (hard delete: registro e
+     * arquivo do storage). Cada aplicativo mantém apenas o ícone em uso.
+     */
+    public function removerIconesAnteriores(Aplicativo $aplicativo, ImagemAplicativo $atual): void
+    {
+        $aplicativo->imagens()
+            ->where('tipo', ImagemAplicativo::TIPO_ICONE)
+            ->whereKeyNot($atual->id)
+            ->get()
+            ->each(fn (ImagemAplicativo $imagem) => $this->excluir($imagem));
+    }
+
+    /**
+     * Exclui definitivamente a imagem: remove o arquivo do storage protegido
+     * e apaga o registro (hard delete). Ícones fora de uso não são mantidos.
+     */
+    public function excluir(ImagemAplicativo $imagem): void
+    {
+        $disco = Storage::disk(self::DISCO);
+
+        if ($disco->exists($imagem->caminho)) {
+            $disco->delete($imagem->caminho);
+        }
+
+        $imagem->forceDelete();
     }
 
     /**
@@ -128,7 +160,7 @@ class ImagemService
         [$larguraOrigem, $alturaOrigem, $tipoImagem] = $info;
 
         $origem = $this->criarImagem($caminhoOrigem, $tipoImagem);
-        if ($origem === null) {
+        if ($origem === false) {
             return (string) file_get_contents($caminhoOrigem);
         }
 

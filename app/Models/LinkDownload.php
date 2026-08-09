@@ -27,15 +27,66 @@ class LinkDownload extends Model
     /**
      * Rótulos exibidos para cada método de download.
      *
+     * Lê os métodos cadastrados na tabela `metodos_download` (desvio
+     * aprovado do FSD: o administrador pode criar métodos personalizados).
+     * Retorna todos os métodos (ativos e inativos) para que rótulos de
+     * histórico e relatórios continuem resolvendo mesmo após desativação.
+     * Se a tabela ainda não existir (ex.: testes isolados), usa os valores
+     * padrão.
+     *
      * @return array<string, string>
      */
     public static function rotulosMetodos(): array
+    {
+        $padrao = self::metodosPadrao();
+
+        try {
+            $cadastrados = MetodoDownload::query()
+                ->orderBy('ordem')
+                ->orderBy('id')
+                ->pluck('nome', 'valor')
+                ->all();
+        } catch (\Throwable) {
+            return $padrao;
+        }
+
+        return $cadastrados !== [] ? $cadastrados : $padrao;
+    }
+
+    /**
+     * Métodos de download padrão (utilizados enquanto a tabela de métodos
+     * não é populada ou como valores fixos de referência).
+     *
+     * @return array<string, string>
+     */
+    public static function metodosPadrao(): array
     {
         return [
             self::METODO_AFTV_NEWS => 'AFTV News Downloader',
             self::METODO_NTDOWN => 'NTDOWN',
             self::METODO_DIRETO => 'Download direto',
         ];
+    }
+
+    /**
+     * Valores (chaves) de métodos aceitos na importação CSV. Considera os
+     * métodos cadastrados na tabela; na ausência da tabela, usa os padrão.
+     *
+     * @return list<string>
+     */
+    public static function metodosValidos(): array
+    {
+        try {
+            $valores = MetodoDownload::query()
+                ->orderBy('ordem')
+                ->orderBy('id')
+                ->pluck('valor')
+                ->all();
+
+            return $valores !== [] ? $valores : array_keys(self::metodosPadrao());
+        } catch (\Throwable) {
+            return array_keys(self::metodosPadrao());
+        }
     }
 
     /**

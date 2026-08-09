@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Aplicativo;
+use App\Models\MetodoDownload;
 use App\Models\Plataforma;
 use App\Services\MarkdownService;
 use Illuminate\Http\Request;
@@ -66,8 +67,9 @@ class CatalogoController extends Controller
     }
 
     /**
-     * Página de detalhes de um aplicativo ativo. Aplicativos inativos não
-     * são acessíveis pelo catálogo (retornam 404).
+     * Página de detalhes de um aplicativo ativo (Passo 2 do fluxo stepper):
+     * informações do aplicativo e escolha da plataforma. Aplicativos inativos
+     * não são acessíveis pelo catálogo (retornam 404).
      */
     public function detalhe(Aplicativo $aplicativo): View
     {
@@ -82,9 +84,7 @@ class CatalogoController extends Controller
             'linksDownload' => fn ($q) => $q->ativo()->with('plataforma')->orderBy('ordem')->orderBy('id'),
         ]);
 
-        $descricaoHtml = $this->markdown->paraHtml($aplicativo->descricao);
-
-        return view('catalogo.detalhe', compact('aplicativo', 'descricaoHtml'));
+        return view('catalogo.detalhe', compact('aplicativo'));
     }
 
     /**
@@ -112,6 +112,9 @@ class CatalogoController extends Controller
                 ->orderBy('id'),
         ]);
 
-        return view('catalogo.stepper-metodo', compact('aplicativo', 'plataforma'));
+        $valores = $aplicativo->linksDownload->pluck('metodo')->unique()->values();
+        $metodos = MetodoDownload::whereIn('valor', $valores)->get()->keyBy('valor');
+
+        return view('catalogo.stepper-metodo', compact('aplicativo', 'plataforma', 'metodos'));
     }
 }

@@ -21,6 +21,51 @@ Modelo de registro:
 
 ---
 
+## 09/08/2026 - Testes dependiam do estado do banco real (nomes personalizados)
+
+- Sintoma: ao rodar `php artisan test`, 3 testes pré-existentes falhavam: `DownloadTest::test_passo_metodo_exibe_apenas_metodos_ativos_da_plataforma` e `RelatorioTest::test_agregados_por_usuario_plataforma_e_metodo_exibem_totais` esperavam o texto `AFTV News Downloader`; `RecursosEstruturaisTest::test_configuracoes_service_usa_fallback_para_chave_ausente` esperava `HUB de Aplicativos`.
+- Causa: os testes assumiam os valores padrão do seed, mas o banco real foi personalizado pelo usuário: o método `aftv_news` foi renomeado para `Downloader` e o nome do sistema alterado para `Wow Apps`. Os testes rodam contra o banco real (`hub_apps`, com `DatabaseTransactions`), portanto o estado dos dados interferia nas asserções. No caso do fallback de configurações, o serviço `ConfiguracoesService` é registrado como `singleton` no `AppServiceProvider` e mantém cache em memória entre testes da mesma execução.
+- Solução aplicada: `DownloadTest` e `RelatorioTest` passaram a usar `LinkDownload::rotulosMetodos()[METODO_AFTV_NEWS]` (rótulo dinâmico vindo do banco) em vez do texto fixo; `RecursosEstruturaisTest` agora remove a chave `nome_sistema` antes, reseta o singleton via `$this->app->forgetInstance(ConfiguracoesService::class)` e compara com `config('config.configuracoes_padrao.nome_sistema')` (fallback real). Também foi tornada robusta a asserção em `MetodoDownloadCrudTest::test_rotulos_de_metodos_incluem_personalizados` com `updateOrCreate` do método padrão dentro do teste.
+- Como evitar no futuro: asserções de textos exibidos que vêm do banco devem usar os valores dinâmicos (rótulos via `rotulosMetodos()`, fallbacks via `config()`), nunca strings fixas do seed; ao testar singleton com cache, resetar a instância do container antes do cenário.
+
+---
+
+## 08/08/2026 - Ícones fora de uso mantidos no banco (soft delete) e redimensionamento com falha silenciosa
+
+- Sintoma: o usuário relatou que o ícone aparecia no tamanho original em todas as telas, precisando
+  criar a imagem já em 320x320; também pediu que ícones que deixam de ser usados não permanecessem
+  armazenados.
+- Causa: (1) o `destroy` de imagens usava soft delete (`ExclusaoService::excluir`), mantendo registros
+  e arquivos de ícones antigos; cada upload criava um novo registro sem remover os anteriores; (2)
+  `ImagemService::redimensionar` verificava `$origem === null`, mas `criarImagem()` declara retorno
+  `\GdImage|false` — quando o GD falhava ao decodificar, o `false` não era capturado e o redimensionamento
+  não acontecia (fallback gravava o arquivo original).
+- Solução aplicada: hard delete para ícones fora de uso — `ImagemService::excluir()` (apaga arquivo +
+  `forceDelete`) usado no `destroy`; `ImagemService::removerIconesAnteriores()` remove os ícones
+  anteriores ao enviar um novo (cada app mantém apenas o ícone em uso); correção do `redimensionar`
+  para capturar `false`. Dados órfãos e duplicados existentes removidos com hard delete.
+- Como evitar no futuro: para remoção de imagens/ícones, usar hard delete quando o arquivo acompanha o
+  registro (ícones fora de uso não são histórico); ao validar retorno de funções GD, tratar `false`
+  (retorno real), não `null`.
+
+---
+
+## 08/08/2026 - Helper `flash()` inexistente no controller de plataformas
+
+- Sintoma: ao enviar ou remover o ícone de uma plataforma, erro 500 —
+  `Call to undefined function App\Http\Controllers\Admin\flash()`.
+- Causa: o novo `Admin\PlataformaController` usava `flash()->success(...)`,
+  mas o projeto **não possui** o pacote/helper global `flash()`; o padrão
+  utilizado pelos controllers é `redirect()->back()->with('sucesso', ...)`.
+- Solução aplicada: `enviarIcone` e `removerIcone` passaram a retornar
+  `redirect()->back()->with('sucesso', '...')`, alinhando ao
+  `Admin\ConfiguracaoController`.
+- Como evitar no futuro: antes de usar um helper, conferir se ele existe no
+  projeto (grep por `function flash` / `composer.json`) e seguir o padrão de
+  mensagens dos controllers existentes.
+
+---
+
 ## 08/08/2026 - Servidor Laravel parado novamente (ERR_CONNECTION_REFUSED)
 
 - Sintoma: ao acessar `http://127.0.0.1:8000` no navegador, erro

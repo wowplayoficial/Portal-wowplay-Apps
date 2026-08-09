@@ -329,6 +329,29 @@ class AplicativoCrudTest extends TestCase
         $this->assertSame([320, 320], [$dimensoes[0], $dimensoes[1]]);
     }
 
+    public function test_novo_upload_substitui_icones_anteriores_com_hard_delete(): void
+    {
+        Storage::fake('local');
+        $admin = $this->admin();
+        $aplicativo = Aplicativo::factory()->create();
+        $anterior = ImagemAplicativo::factory()->create([
+            'aplicativo_id' => $aplicativo->id,
+            'tipo' => ImagemAplicativo::TIPO_ICONE,
+        ]);
+        Storage::disk('local')->put($anterior->caminho, 'conteudo-png-anterior');
+
+        $this->actingAs($admin)
+            ->post(route('admin.aplicativos.imagens.store', $aplicativo), [
+                'ordem' => 0,
+                'imagem' => UploadedFile::fake()->image('icone.png', 400, 400),
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(1, ImagemAplicativo::withTrashed()->where('aplicativo_id', $aplicativo->id)->count());
+        $this->assertNull(ImagemAplicativo::withTrashed()->find($anterior->id));
+        Storage::disk('local')->assertMissing($anterior->caminho);
+    }
+
     public function test_upload_rejeita_tipo_de_arquivo_invalido(): void
     {
         Storage::fake('local');
@@ -361,18 +384,20 @@ class AplicativoCrudTest extends TestCase
         $this->assertSame(0, ImagemAplicativo::where('aplicativo_id', $aplicativo->id)->count());
     }
 
-    public function test_remocao_de_imagem_aplica_soft_delete(): void
+    public function test_remocao_de_imagem_aplica_hard_delete(): void
     {
         Storage::fake('local');
         $admin = $this->admin();
         $imagem = ImagemAplicativo::factory()->create();
+        $caminho = $imagem->caminho;
+        Storage::disk('local')->put($caminho, 'conteudo-png-fake');
 
         $this->actingAs($admin)
             ->delete(route('admin.imagens.destroy', $imagem))
             ->assertRedirect(route('admin.aplicativos.imagens', $imagem->aplicativo_id));
 
-        $this->assertNull(ImagemAplicativo::find($imagem->id));
-        $this->assertNotNull(ImagemAplicativo::withTrashed()->find($imagem->id));
+        $this->assertNull(ImagemAplicativo::withTrashed()->find($imagem->id));
+        Storage::disk('local')->assertMissing($caminho);
     }
 
     public function test_exibicao_de_imagem_retorna_o_arquivo(): void

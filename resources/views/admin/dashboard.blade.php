@@ -67,6 +67,18 @@
                 <span class="mt-4 inline-block text-sm font-semibold text-primary-soft transition group-hover:text-primary">Gerenciar &rarr;</span>
             </a>
 
+            <a href="{{ route('admin.plataformas.index') }}" class="group rounded-lg border border-white/10 bg-surface p-6 transition hover:border-primary/50 hover:bg-surface-high">
+                <h2 class="font-display text-lg font-semibold text-white">Plataformas</h2>
+                <p class="mt-2 text-sm text-on-surface-muted">Ícones exibidos no passo de escolha da plataforma do catálogo.</p>
+                <span class="mt-4 inline-block text-sm font-semibold text-primary-soft transition group-hover:text-primary">Gerenciar &rarr;</span>
+            </a>
+
+            <a href="{{ route('admin.metodos.index') }}" class="group rounded-lg border border-white/10 bg-surface p-6 transition hover:border-primary/50 hover:bg-surface-high">
+                <h2 class="font-display text-lg font-semibold text-white">Métodos de download</h2>
+                <p class="mt-2 text-sm text-on-surface-muted">Cadastro dos métodos de download exibidos no catálogo (AFTV News, NTDOWN, direto e personalizados).</p>
+                <span class="mt-4 inline-block text-sm font-semibold text-primary-soft transition group-hover:text-primary">Gerenciar &rarr;</span>
+            </a>
+
             <a href="{{ route('admin.relatos.index') }}" class="group rounded-lg border border-white/10 bg-surface p-6 transition hover:border-primary/50 hover:bg-surface-high">
                 <h2 class="font-display text-lg font-semibold text-white">Relatos</h2>
                 <p class="mt-2 text-sm text-on-surface-muted">Acompanhe problemas reportados, responda e altere o status.</p>

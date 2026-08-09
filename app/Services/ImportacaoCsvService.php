@@ -48,13 +48,12 @@ class ImportacaoCsvService
     /**
      * Métodos de download aceitos na coluna `links_download`.
      *
-     * @var list<string>
+     * @return list<string>
      */
-    public const METODOS_VALIDOS = [
-        LinkDownload::METODO_AFTV_NEWS,
-        LinkDownload::METODO_NTDOWN,
-        LinkDownload::METODO_DIRETO,
-    ];
+    public static function metodosValidos(): array
+    {
+        return LinkDownload::metodosValidos();
+    }
 
     public function __construct(protected LogErroService $logs)
     {
@@ -423,7 +422,7 @@ class ImportacaoCsvService
                 return ["Plataforma inválida no link: {$plataforma}.", []];
             }
 
-            if (! in_array($metodo, self::METODOS_VALIDOS, true)) {
+            if (! in_array($metodo, self::metodosValidos(), true)) {
                 return ["Método de download inválido no link: {$metodo}.", []];
             }
 

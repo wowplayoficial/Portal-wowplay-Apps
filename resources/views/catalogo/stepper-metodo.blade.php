@@ -28,35 +28,46 @@
         </div>
 
         <div class="mt-8 rounded-lg border border-white/10 bg-surface p-6">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <h2 class="font-display text-base font-semibold text-white">Escolha o método de download</h2>
-                <span class="inline-flex items-center gap-2 rounded-md border border-primary/50 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary-soft">
+            <div class="text-center">
+                <h2 class="font-display text-xl font-semibold text-white">Escolha o método de download</h2>
+                <p class="mt-1 text-sm text-on-surface-muted">Selecione o método para baixar {{ $aplicativo->nome }}.</p>
+                <span class="mt-3 inline-flex items-center gap-2 rounded-md border border-primary/50 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary-soft">
                     <span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
                     {{ $plataforma->nome }}
                 </span>
             </div>
 
             @if ($links->isEmpty())
-                <p class="mt-4 text-sm text-on-surface-muted">Nenhum método de download disponível para esta plataforma.</p>
+                <p class="mt-6 text-center text-sm text-on-surface-muted">Nenhum método de download disponível para esta plataforma.</p>
             @else
-                <div class="mt-4 space-y-3">
+                <div class="mt-6 flex flex-wrap justify-center gap-4">
                     @foreach ($links as $link)
-                        <form method="POST" action="{{ route('catalogo.baixar', $aplicativo) }}">
+                        @php
+                            $metodo = $metodos->get($link->metodo);
+                            $inicial = mb_strtoupper(mb_substr($link->rotuloMetodo(), 0, 1));
+                        @endphp
+                        <form method="POST" action="{{ route('catalogo.baixar', $aplicativo) }}" target="_blank" rel="noopener">
                             @csrf
                             <input type="hidden" name="plataforma_id" value="{{ $plataforma->id }}">
                             <input type="hidden" name="link_id" value="{{ $link->id }}">
-                            <button type="submit"
-                                class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-white transition hover:bg-primary-soft hover:text-on-primary focus:outline-none focus:ring-2 focus:ring-primary/40">
-                                Baixar — {{ $link->rotuloMetodo() }}
+                            <button type="submit" class="plataforma-cartao" title="Baixar por {{ $link->rotuloMetodo() }}">
+                                <span class="plataforma-cartao-icone">
+                                    @if ($metodo && $metodo->temIcone())
+                                        <img src="{{ route('metodos.icone', $metodo) }}" alt="Ícone de {{ $link->rotuloMetodo() }}">
+                                    @else
+                                        <span>{{ $inicial }}</span>
+                                    @endif
+                                </span>
+                                <span class="plataforma-cartao-nome">{{ $link->rotuloMetodo() }}</span>
                             </button>
                         </form>
                     @endforeach
                 </div>
 
-                <p class="mt-4 text-xs text-on-surface-muted">Ao confirmar, você será direcionado ao link externo do aplicativo.</p>
+                <p class="mt-5 text-center text-xs text-on-surface-muted">Ao confirmar, o download abre em uma nova aba.</p>
             @endif
 
-            <div class="mt-6 border-t border-white/10 pt-4">
+            <div class="mt-6 flex justify-center border-t border-white/10 pt-4">
                 <a href="{{ route('catalogo.detalhe', $aplicativo) }}"
                     class="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-white/20 px-4 py-2 text-sm font-semibold text-on-surface transition hover:border-primary hover:text-primary">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4">

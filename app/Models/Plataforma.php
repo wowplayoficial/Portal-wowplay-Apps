@@ -23,9 +23,18 @@ class Plataforma extends Model
     protected $fillable = [
         'nome',
         'slug',
+        'icone_caminho',
         'created_by',
         'updated_by',
     ];
+
+    /**
+     * Indica se a plataforma possui um ícone personalizado cadastrado.
+     */
+    public function temIcone(): bool
+    {
+        return $this->icone_caminho !== null;
+    }
 
     /**
      * Aplicativos compatíveis com a plataforma (muitos para muitos).
