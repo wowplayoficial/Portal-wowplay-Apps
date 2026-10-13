@@ -1,6 +1,6 @@
 # Status do Projeto — HUB de Aplicativos
 
-**Última atualização:** 09/08/2026 (Ícones dos métodos de download)
+**Última atualização:** 12/10/2026 (Módulo de Backup Completo com Imagens, Ícones, Logos e Configurações)
 
 ## Controle de versão (Git/GitHub)
 
@@ -19,6 +19,65 @@
 - **Push realizado:** branch `main` enviada e rastreando `origin/main`.
 
 ## Estado atual
+
+- **Backup Completo com Imagens, Ícones, Logos e Configurações (12/10/2026):**
+  - Implementado o serviço [`BackupService`](app/Services/BackupService.php) para empacotamento integral:
+    - **Exportação Completa (.ZIP):** reúne em um único arquivo compactado o dump estruturado de todas as 14 tabelas do banco em JSON (`dados.json`), metadados (`manifest.json`) e **todos os arquivos físicos de mídia** (`storage/app/private/` incluindo `aplicativos/`, `utilidades/`, `logo/`, `metodos/` e `plataformas/`).
+    - **Exportação Apenas Dados (.JSON):** exportação leve apenas do banco e configurações.
+    - **Restauração Segura:** suporte para upload de `.zip` (banco + imagens) e `.json` (compatível também com backups anteriores). Possui validação atômica com `SET FOREIGN_KEY_CHECKS=0`, proteção contra Zip Slip / directory traversal, normalização automática de campos datetime para o MySQL e confirmação explícita de segurança.
+  - Controller administrativo [`BackupController`](app/Http/Controllers/Admin/BackupController.php) e Form Request [`RestaurarBackupRequest`](app/Http/Requests/RestaurarBackupRequest.php).
+  - Rotas registradas: `admin.configuracoes.backup.download`, `admin.configuracoes.backup.download-json` e `admin.configuracoes.backup.restaurar`. Atalho rápido: `admin.backup.index`.
+  - Interface no tema **Cinematic Noir** em [`admin/configuracoes/index.blade.php`](resources/views/admin/configuracoes/index.blade.php) com contadores rápidos em tempo real (Apps, Utilidades, Tutoriais, Mídias), botões com efeito shine obrigatório (`app-btn-shine`) e alerta de confirmação.
+  - Links diretos adicionados aos menus lateral Desktop e mobile drawer.
+  - Suíte de testes [`BackupTest.php`](tests/Feature/Admin/BackupTest.php) criada com 9 testes e 32 asserções passando via `DatabaseTransactions`. Total da suíte: **259 testes e 811 asserções passando**. Assets compilados via `npm run build`.
+
+- **Restauração Integral dos Dados e Blindagem do Banco de Dados (08/10/2026):**
+  - Identificada a causa do sumiço dos dados: o uso de `RefreshDatabase` na suíte de testes do módulo de utilidades disparou `migrate:fresh` no banco de dados local `hub_apps`.
+  - A trait `RefreshDatabase` foi removida e substituída por `DatabaseTransactions` em todos os testes, blindando o banco contra qualquer limpeza futura.
+  - Localizado o arquivo de backup do sistema em `C:\Users\CASA\Downloads\configuracoes-hub-apps-2026-08-14-233000.json`.
+  - Todos os 8 aplicativos reais, 45 links de download, 8 imagens/ícones físicos em storage, 2 usuários originais, 38 registros de histórico e 3 tutoriais em vídeo foram integralmente restaurados.
+
+
+- **Módulo de Utilidades (Aplicativos e Painéis):**
+  - Criada a tabela `utilidades` com campos `titulo`, `tipo` (aplicativo/painel), `url`, `imagem_caminho`, `descricao`, `status`, `ordem`, auditoria (`created_by`/`updated_by`) e soft deletes.
+  - Model Eloquent `Utilidade` com escopos `ativo`, `tipo` e `filtros`, relacionamentos de auditoria e métodos auxiliares para URL da imagem e rótulos.
+  - Serviço `UtilidadeImagemService` para upload, redimensionamento proporcional (320x320) via `ImagemService` e exibição de imagem protegida.
+  - Catálogo público para usuários autenticados (`/utilidades` via `UtilidadeController`):
+    - Abas interativas instantâneas (**Aplicativos**, **Painéis**, **Todos**).
+    - Campo de busca instantânea em tempo real via JavaScript.
+    - Grade de cards estilizados no tema **Cinematic Noir** com logos/iniciais proporcionais, badges de tipo e botões de ação ("Abrir aplicativo" / "Acessar painel") com efeito de brilho (*shine/sweep*) e abertura segura em nova aba (`target="_blank" rel="noopener noreferrer"`).
+  - Painel administrativo (`/admin/utilidades` via `Admin\UtilidadeController`):
+    - CRUD completo com upload/remoção de logos, alteração rápida de status, ordenação e filtros por busca, tipo e status.
+  - Seeder inicial `UtilidadeSeeder` pré-populado com os 39 aplicativos/players fornecidos pelo usuário.
+  - Links adicionados aos menus lateral Desktop e drawer Mobile.
+  - Suíte completa com **250 testes passando** (`php artisan test`) e build de assets compilado (`npm run build`).
+
+- **Módulo Independente de Vídeos Tutoriais Multi-Plataforma com Player Central:**
+  - Criada a tabela `videos_tutoriais` (com coluna `plataforma_dispositivo`) e model Eloquent `VideoTutorial` com detecção automática de plataformas de vídeo e geração de embeds.
+  - Suporte completo no **Player Central (16:9)** para reprodução de links de múltiplas fontes: **YouTube** (vídeos normais e shorts), **Google Drive** (vídeos em nuvem via preview), **Vimeo**, **Loom**, **Dailymotion**, **Vídeos Diretos HTML5 (.mp4, .webm)** e iframes genéricos.
+  - Formulário para cadastro/edição manual de tutoriais com seleção de dispositivo/plataforma (TV Box, Fire Stick, Computador, Mobile, Geral), título, link e descrição.
+  - Filtros por termo de busca e por dispositivo alvo na listagem de tutoriais com badges visuais da plataforma de vídeo.
+  - Link **"Vídeos Tutoriais"** no menu lateral fixo (desktop) e mobile. Suíte completa com 238 testes passando.
+
+- **Centralização e Enquadramento Proporcional de Ícones Corrigidos:**
+  - Corrigido o algoritmo de redimensionamento em [`ImagemService.php`](file:///c:/xampp/htdocs/HubApps/app/Services/ImagemService.php) para usar enquadramento proporcional (*fit/contain*) centralizado com fundo transparente (320x320), eliminando cortes assimétricos e distorções em logos e ícones retangulares/não-quadrados (como o aplicativo FunPlay).
+  - Executado o reprocessamento de todos os ícones já armazenados no sistema via comando `php artisan app:reprocessar-icones`.
+  - Aplicado `object-contain object-center` com respiro (*padding*) nos containers de ícones dos cards ([`cartao-aplicativo.blade.php`](file:///c:/xampp/htdocs/HubApps/resources/views/components/cartao-aplicativo.blade.php)) e detalhes do aplicativo ([`detalhe.blade.php`](file:///c:/xampp/htdocs/HubApps/resources/views/catalogo/detalhe.blade.php)).
+  - Todos os 226 testes passando e assets compilados.
+
+- **Vídeo Tutorial e Demonstração Restaurados:**
+  - Restaurada a seção **"Vídeo Tutorial & Demonstração"** nas páginas de detalhes do aplicativo ([`detalhe.blade.php`](file:///c:/xampp/htdocs/HubApps/resources/views/catalogo/detalhe.blade.php)) e na etapa de escolha de método de download ([`stepper-metodo.blade.php`](file:///c:/xampp/htdocs/HubApps/resources/views/catalogo/stepper-metodo.blade.php)).
+  - Player de vídeo responsivo (16:9) incorporado automaticamente para links do YouTube (`link_youtube`), com botões diretos para abrir no YouTube e no Google Drive (`link_google_drive`).
+  - Renderização da descrição formatada em Markdown leve (`{!! $descricaoHtml !!}`) restaurada no detalhe do aplicativo através do `MarkdownService` no [`CatalogoController.php`](file:///c:/xampp/htdocs/HubApps/app/Http/Controllers/CatalogoController.php).
+  - Todos os 226 testes passando e assets compilados.
+
+- **Menu Lateral e Alinhamento da Tela Inicial ajustados:**
+  - Implementado **Menu Lateral (Sidebar)** no layout principal (`resources/views/layouts/app.blade.php`), fixo à esquerda no desktop e com drawer off-canvas deslizante com overlay no mobile (`#mobile-sidebar-backdrop` e `#mobile-sidebar`).
+  - Navegação lateral completa com rotas de Início, Meus Relatos e todos os módulos de Administração (Painel, Aplicativos, Plataformas, Métodos de Download, Usuários, Relatos, Relatórios, Importação, Configurações e Logs).
+  - Reestruturado o card de aplicativos (`resources/views/components/cartao-aplicativo.blade.php`) com container unificado (`bg-surface-container/70`), altura total e botões de ação ("Download direto", "Escolher opção" e "Relatar problema") ancorados na base do card, garantindo alinhamento vertical uniforme em todos os cards da tela inicial e da busca.
+  - Ajustada a largura dos cards nos carrosséis (`.app-hub-scroll > article` com `flex: 0 0 220px`) e na grade (`.app-hub-grid` com `minmax(210px, 1fr)`), permitindo que os botões caibam perfeitamente sem quebras de linha desalinhadas.
+  - Adicionados botões de navegação lateral suave nos carrosséis da tela inicial.
+  - Suíte completa de 226 testes passando (`php artisan test`) e build de assets compilado (`npm run build`).
 
 - **Infraestrutura da Fase 1 concluída:** projeto Laravel 12.x criado na raiz, Tailwind CSS + Vite com
   tema Cinematic Noir, `league/commonmark` instalado, `config/config.php` em código (sem `.env` sensível),
@@ -828,5 +887,13 @@ aceitação técnicos e funcionais da seção 26 do FSD.
   registrado.
 - **Protótipos HTML:** `dashboard_principal/`, `detalhes_do_app/`, `minha_lista/`, `sele_o_de_perfil/`
   mantidos intactos como histórico, fora do fluxo do sistema.
+- **Central de Vídeos Tutoriais (01/10/2026):** módulo dedicado acessível pelo **Menu Principal**
+  no menu lateral (desktop e mobile) para todos os usuários cadastrados e administradores.
+  Usuários comuns visualizam todos os vídeos ativos no player centralizado no topo com aspect-ratio 16:9
+  em tamanho compacto (`max-w-2xl mx-auto`) e podem alternar entre os tutoriais disponíveis.
+  Administradores possuem controles extras (cadastro com links de múltiplas plataformas como YouTube,
+  Google Drive, Vimeo, Loom, Dailymotion ou MP4, edição, alternância de status e exclusão).
+  Suíte completa: **13 testes dedicados em `VideoTutorialTest`** e **239 testes no total**, todos passando com sucesso.
 - **Backup/Git:** repositório privado `Portal-wowplay-Apps` (backup seguro do projeto Laravel). O
   repositório `wowplay-apps` já existente foi preservado (conteúdo distinto, não relacionado ao Laravel).
+

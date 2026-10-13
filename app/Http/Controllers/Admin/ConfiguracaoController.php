@@ -22,9 +22,9 @@ class ConfiguracaoController extends Controller
     }
 
     /**
-     * Tela de configurações globais com os valores atuais.
+     * Tela de configurações globais com os valores atuais e indicadores de backup.
      */
-    public function index(): View
+    public function index(\App\Services\BackupService $backup): View
     {
         $valores = [
             Configuracao::CHAVE_NOME_SISTEMA => $this->configuracoes->get(Configuracao::CHAVE_NOME_SISTEMA),
@@ -34,8 +34,9 @@ class ConfiguracaoController extends Controller
         ];
 
         $temLogoPersonalizada = $this->configuracoes->caminhoLogoStorage() !== null;
+        $estatisticasBackup = $backup->obterEstatisticas();
 
-        return view('admin.configuracoes.index', compact('valores', 'temLogoPersonalizada'));
+        return view('admin.configuracoes.index', compact('valores', 'temLogoPersonalizada', 'estatisticasBackup'));
     }
 
     /**

@@ -19,6 +19,34 @@ Modelo de registro:
 - Como evitar no futuro:
 ```
 
+## 12/10/2026 - Normalização de formato de datetime na restauração de backup MySQL
+
+- Sintoma: durante a restauração de backup com datas em padrão ISO 8601 (com 'T' e 'Z', ex.: `2026-10-12T19:41:30Z`), ocorria erro `SQLSTATE[22007]: Invalid datetime format: 1292 Incorrect datetime value for column created_at`.
+- Causa: o MySQL requer que campos de data/hora sigam o formato padrão `Y-m-d H:i:s`, rejeitando literais ISO 8601 em inserts diretos.
+- Solução aplicada: implementada normalização automática no `BackupService::aplicarDadosNoBanco()` que converte qualquer representação de data/hora (`created_at`, `updated_at`, `deleted_at`, `realizado_em`, etc.) para o formato estrito `Y-m-d H:i:s` aceito pelo MySQL.
+- Como evitar no futuro: sempre sanitizar e converter campos de data para `date('Y-m-d H:i:s', strtotime($valor))` antes de inserts em lote no MySQL.
+
+---
+
+## 12/10/2026 - Servidor de desenvolvimento Laravel parado na inicialização
+
+- Sintoma: verificação inicial da porta 8000 via `Get-NetTCPConnection` retornou código 1 (sem processo escutando).
+- Causa: o comando `php artisan serve` não estava ativo na inicialização da sessão.
+- Solução aplicada: executado `php artisan serve --port=8000` em background; porta 8000 verificada e respondendo status 200 via requisição HTTP local.
+- Como evitar no futuro: manter a verificação obrigatória de porta e iniciar o processo automaticamente antes de executar qualquer rotina de teste visual ou navegação.
+
+---
+
+## 08/10/2026 - Perda acidental de dados locais por `RefreshDatabase` em teste automatizado e recuperação integral via backup
+
+- Sintoma: aplicativos, links de download e usuários personalizados desapareceram do banco de desenvolvimento local (`hub_apps`).
+- Causa: testes de Feature (`UtilidadeCrudTest` e `UtilidadeTest`) incluíam a trait `RefreshDatabase` do Laravel. Como a configuração de testes do projeto roda contra a conexão de banco de desenvolvimento MySQL local, o comando `php artisan test` executou internamente `migrate:fresh`, limpando as tabelas locais.
+- Solução aplicada: 
+  1. A trait `RefreshDatabase` foi removida de todos os testes de Feature e substituída por `DatabaseTransactions` para impedir limpezas ou truncates no banco de dados.
+  2. Localizado o backup integral do sistema do usuário em `C:\Users\CASA\Downloads\configuracoes-hub-apps-2026-08-14-233000.json`.
+  3. Executada restauração integral com sucesso de todos os 8 aplicativos, 45 links de download, 8 imagens/ícones físicos em storage, 2 usuários originais, 38 registros de histórico e 3 vídeos tutoriais.
+- Como evitar no futuro: JAMAIS usar `RefreshDatabase` em suítes de teste que apontem para o banco de desenvolvimento local; utilizar exclusivamente `DatabaseTransactions` ou banco em memória SQLite isolado.
+
 ---
 
 ## 09/08/2026 - Testes dependiam do estado do banco real (nomes personalizados)

@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             CategoriasSeeder::class,
             PlataformasSeeder::class,
             MetodosDownloadSeeder::class,
+            UtilidadeSeeder::class,
         ]);
     }
 }

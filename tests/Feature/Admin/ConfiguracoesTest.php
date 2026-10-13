@@ -180,6 +180,8 @@ class ConfiguracoesTest extends TestCase
 
     public function test_servico_usa_fallback_do_logo_padrao(): void
     {
+        Configuracao::where('chave', Configuracao::CHAVE_LOGO)->delete();
+        app()->forgetInstance(ConfiguracoesService::class);
         $servico = app(ConfiguracoesService::class);
 
         $this->assertSame(

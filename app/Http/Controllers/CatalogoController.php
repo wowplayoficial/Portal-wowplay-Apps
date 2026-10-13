@@ -84,7 +84,9 @@ class CatalogoController extends Controller
             'linksDownload' => fn ($q) => $q->ativo()->with('plataforma')->orderBy('ordem')->orderBy('id'),
         ]);
 
-        return view('catalogo.detalhe', compact('aplicativo'));
+        $descricaoHtml = $this->markdown->paraHtml($aplicativo->descricao ?? '');
+
+        return view('catalogo.detalhe', compact('aplicativo', 'descricaoHtml'));
     }
 
     /**

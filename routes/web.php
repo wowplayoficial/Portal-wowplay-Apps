@@ -12,6 +12,8 @@ use App\Http\Controllers\Admin\PlataformaController;
 use App\Http\Controllers\Admin\RelatorioController;
 use App\Http\Controllers\Admin\RelatoProblemaController as RelatoProblemaAdminController;
 use App\Http\Controllers\Admin\UsuarioController;
+use App\Http\Controllers\Admin\UtilidadeController as UtilidadeAdminController;
+use App\Http\Controllers\Admin\VideoTutorialController;
 use App\Http\Controllers\Auth\EsqueciSenhaController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RedefinirSenhaController;
@@ -19,6 +21,7 @@ use App\Http\Controllers\Auth\TrocarSenhaController;
 use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\RelatoProblemaController;
+use App\Http\Controllers\UtilidadeController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -66,6 +69,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/relatos/{relato}/complementar', [RelatoProblemaController::class, 'complementar'])->name('relatos.complementar');
 
         Route::get('/imagens/{imagem}', [ImagemAplicativoController::class, 'exibir'])->name('imagens.exibir');
+
+        Route::get('/tutoriais', [VideoTutorialController::class, 'index'])->name('tutoriais.index');
+
+        Route::get('/utilidades', [UtilidadeController::class, 'index'])->name('utilidades.index');
+        Route::get('/utilidades/{utilidade}/imagem', [UtilidadeController::class, 'exibirImagem'])->name('utilidades.imagem');
 
         Route::get('/plataformas/{plataforma}/icone', [PlataformaController::class, 'exibirIcone'])->name('plataformas.icone');
 
@@ -137,7 +145,19 @@ Route::middleware('auth')->group(function () {
                 Route::put('/', [ConfiguracaoController::class, 'salvar'])->name('salvar');
                 Route::post('/logo', [ConfiguracaoController::class, 'enviarLogo'])->name('logo.enviar');
                 Route::delete('/logo', [ConfiguracaoController::class, 'removerLogo'])->name('logo.remover');
+
+                // Backup Completo do Sistema (Banco de dados + Mídias/Imagens/Logos)
+                Route::prefix('backup')->name('backup.')->group(function () {
+                    Route::get('/download', [\App\Http\Controllers\Admin\BackupController::class, 'download'])->name('download');
+                    Route::get('/download-json', [\App\Http\Controllers\Admin\BackupController::class, 'downloadJson'])->name('download-json');
+                    Route::post('/restaurar', [\App\Http\Controllers\Admin\BackupController::class, 'restaurar'])->name('restaurar');
+                });
             });
+
+            // Atalho de rota para Backup do Sistema
+            Route::get('admin/backup', function () {
+                return redirect()->route('admin.configuracoes.index') . '#backup';
+            })->name('admin.backup.index');
 
             Route::prefix('admin/plataformas')->name('admin.plataformas.')->group(function () {
                 Route::get('/', [PlataformaController::class, 'index'])->name('index');
@@ -154,6 +174,23 @@ Route::middleware('auth')->group(function () {
                 Route::get('/{metodo}/icone', [MetodoDownloadController::class, 'icone'])->name('icone');
                 Route::post('/{metodo}/icone', [MetodoDownloadController::class, 'enviarIcone'])->name('icone.enviar');
                 Route::delete('/{metodo}/icone', [MetodoDownloadController::class, 'removerIcone'])->name('icone.remover');
+            });
+
+            Route::prefix('admin/tutoriais')->name('admin.tutoriais.')->group(function () {
+                Route::get('/', [VideoTutorialController::class, 'index'])->name('index');
+                Route::post('/', [VideoTutorialController::class, 'store'])->name('store');
+                Route::put('/{tutorial}', [VideoTutorialController::class, 'update'])->name('update');
+                Route::patch('/{tutorial}/status', [VideoTutorialController::class, 'status'])->name('status');
+                Route::delete('/{tutorial}', [VideoTutorialController::class, 'destroy'])->name('destroy');
+            });
+
+            Route::prefix('admin/utilidades')->name('admin.utilidades.')->group(function () {
+                Route::get('/', [UtilidadeAdminController::class, 'index'])->name('index');
+                Route::post('/', [UtilidadeAdminController::class, 'store'])->name('store');
+                Route::put('/{utilidade}', [UtilidadeAdminController::class, 'update'])->name('update');
+                Route::patch('/{utilidade}/status', [UtilidadeAdminController::class, 'status'])->name('status');
+                Route::delete('/{utilidade}/imagem', [UtilidadeAdminController::class, 'removerImagem'])->name('imagem.remover');
+                Route::delete('/{utilidade}', [UtilidadeAdminController::class, 'destroy'])->name('destroy');
             });
 
             Route::prefix('admin/logs')->name('admin.logs.')->group(function () {

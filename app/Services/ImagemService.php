@@ -164,11 +164,13 @@ class ImagemService
             return (string) file_get_contents($caminhoOrigem);
         }
 
-        $escala = max($alvoLargura / $larguraOrigem, $alvoAltura / $alturaOrigem);
-        $novaLargura = (int) round($larguraOrigem * $escala);
-        $novaAltura = (int) round($alturaOrigem * $escala);
-        $x = (int) (($novaLargura - $alvoLargura) / 2);
-        $y = (int) (($novaAltura - $alvoAltura) / 2);
+        // Escala proporcional para enquadrar perfeitamente dentro do quadrado alvo
+        // mantendo a proporção original do ícone/logo e centralizando no destino.
+        $escala = min($alvoLargura / $larguraOrigem, $alvoAltura / $alturaOrigem);
+        $novaLargura = max(1, (int) round($larguraOrigem * $escala));
+        $novaAltura = max(1, (int) round($alturaOrigem * $escala));
+        $dstX = (int) (($alvoLargura - $novaLargura) / 2);
+        $dstY = (int) (($alvoAltura - $novaAltura) / 2);
 
         $destino = imagecreatetruecolor($alvoLargura, $alvoAltura);
         if ($destino === false) {
@@ -177,20 +179,14 @@ class ImagemService
             return (string) file_get_contents($caminhoOrigem);
         }
 
-        $este = $this;
-        $transparencia = function () use ($destino, $tipoImagem): void {
-            if (in_array($tipoImagem, [IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
-                imagealphablending($destino, false);
-                imagesavealpha($destino, true);
-                $transparente = imagecolorallocatealpha($destino, 0, 0, 0, 127);
-                if ($transparente !== false) {
-                    imagefill($destino, 0, 0, $transparente);
-                }
-            }
-        };
-        $transparencia();
+        imagealphablending($destino, false);
+        imagesavealpha($destino, true);
+        $transparente = imagecolorallocatealpha($destino, 0, 0, 0, 127);
+        if ($transparente !== false) {
+            imagefill($destino, 0, 0, $transparente);
+        }
 
-        imagecopyresampled($destino, $origem, 0, 0, $x, $y, $alvoLargura, $alvoAltura, $novaLargura, $novaAltura);
+        imagecopyresampled($destino, $origem, $dstX, $dstY, 0, 0, $novaLargura, $novaAltura, $larguraOrigem, $alturaOrigem);
 
         $conteudo = $this->codificar($destino, $tipoImagem, $extensao);
         imagedestroy($origem);

@@ -98,8 +98,8 @@
             </a>
 
             <a href="{{ route('admin.configuracoes.index') }}" class="group rounded-lg border border-white/10 bg-surface p-6 transition hover:border-primary/50 hover:bg-surface-high">
-                <h2 class="font-display text-lg font-semibold text-white">Configurações</h2>
-                <p class="mt-2 text-sm text-on-surface-muted">Nome do sistema, logo, tempo de sessão, e-mail de contato e tentativas de login.</p>
+                <h2 class="font-display text-lg font-semibold text-white">Configurações & Backup</h2>
+                <p class="mt-2 text-sm text-on-surface-muted">Nome do sistema, logo, tempo de sessão, tentativas de login e backup completo com imagens.</p>
                 <span class="mt-4 inline-block text-sm font-semibold text-primary-soft transition group-hover:text-primary">Gerenciar &rarr;</span>
             </a>
 

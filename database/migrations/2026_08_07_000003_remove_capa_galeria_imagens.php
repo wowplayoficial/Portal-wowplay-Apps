@@ -29,11 +29,15 @@ return new class extends Migration
             }
         }
 
-        DB::statement("ALTER TABLE imagens_aplicativo MODIFY tipo ENUM('icone') NOT NULL DEFAULT 'icone'");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE imagens_aplicativo MODIFY tipo ENUM('icone') NOT NULL DEFAULT 'icone'");
+        }
     }
 
     public function down(): void
     {
-        DB::statement("ALTER TABLE imagens_aplicativo MODIFY tipo ENUM('icone', 'capa', 'galeria') NOT NULL DEFAULT 'icone'");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE imagens_aplicativo MODIFY tipo ENUM('icone', 'capa', 'galeria') NOT NULL DEFAULT 'icone'");
+        }
     }
 };

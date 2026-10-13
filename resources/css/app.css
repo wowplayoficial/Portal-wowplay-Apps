@@ -34,41 +34,76 @@
         @apply space-y-4 text-on-surface;
     }
 
-    /* Grade de aplicativos: colunas responsivas que nunca ficam menores que
-       150px, preenchendo o espaço disponível (padrão de lojas de aplicativos). */
-    .app-hub-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-        gap: 16px;
+    /* Scrollbar personalizada para sidebar e carrosséis */
+    .app-sidebar-scroll::-webkit-scrollbar,
+    .no-scrollbar::-webkit-scrollbar {
+        width: 4px;
+        height: 4px;
     }
 
-    /* No celular garante pelo menos 2 cards inteiros visíveis na largura,
-       deixando claro que o conteúdo rola (para o lado ou para baixo). */
-    @media (max-width: 420px) {
+    .app-sidebar-scroll::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 9999px;
+    }
+
+    .app-sidebar-scroll::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    /* Grade de aplicativos: colunas responsivas perfeitamente alinhadas */
+    .app-hub-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 20px;
+        align-items: stretch;
+    }
+
+    @media (max-width: 640px) {
         .app-hub-grid {
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 14px;
         }
     }
 
-    /* Carrossel horizontal estilo streaming: cards em fileira única com
-       rolagem lateral suave (padrão de lojas de aplicativos e streaming). */
+    @media (max-width: 380px) {
+        .app-hub-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Carrossel horizontal estilo streaming com scroll suave e snap */
     .app-hub-scroll {
         display: flex;
-        gap: 16px;
+        gap: 20px;
         overflow-x: auto;
-        padding-bottom: 12px;
+        padding-top: 4px;
+        padding-bottom: 16px;
         scrollbar-width: thin;
         scrollbar-color: var(--color-surface-highest) transparent;
-        scroll-snap-type: x proximity;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
     }
 
     .app-hub-scroll > article {
-        flex: 0 0 160px;
+        flex: 0 0 220px;
+        width: 220px;
         scroll-snap-align: start;
+    }
+
+    @media (max-width: 640px) {
+        .app-hub-scroll > article {
+            flex: 0 0 190px;
+            width: 190px;
+        }
     }
 
     .app-hub-scroll::-webkit-scrollbar {
         height: 6px;
+    }
+
+    .app-hub-scroll::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 9999px;
     }
 
     .app-hub-scroll::-webkit-scrollbar-thumb {
@@ -76,30 +111,19 @@
         border-radius: 9999px;
     }
 
-    /* Card de aplicativo (formato do portal de referência): fundo translúcido
-       com borda, ícone 64px com cantos arredondados e hover elevado. */
-    .app-card,
+    .app-hub-scroll::-webkit-scrollbar-thumb:hover {
+        background: var(--color-primary);
+    }
+
+    /* Estrutura do card de aplicativo e centralização rigorosa */
     .app-card-link {
-        display: block;
-        padding: 14px 10px;
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
         text-align: center;
-        transition: all 0.25s ease;
-        outline: none;
-    }
-
-    .app-card:hover,
-    .app-card-link:hover {
-        background: rgba(255, 255, 255, 0.12);
-        border-color: rgba(255, 255, 255, 0.25);
-        transform: translateY(-3px);
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
-    }
-
-    .app-card-link:focus-visible {
-        box-shadow: 0 0 0 2px var(--color-primary);
+        width: 100%;
+        text-decoration: none;
     }
 
     .app-card-icone {
@@ -110,8 +134,10 @@
         height: 64px;
         margin: 0 auto 10px;
         overflow: hidden;
-        border-radius: 12px;
+        border-radius: 16px;
         background: var(--color-surface-highest);
+        flex-shrink: 0;
+        text-align: center;
     }
 
     .app-card-icone img {
@@ -122,34 +148,46 @@
         object-position: center;
     }
 
+    .app-card-icone span {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        text-align: center;
+        line-height: 1;
+    }
+
     .app-card-nome {
-        @apply truncate font-display text-sm font-semibold text-white/85 transition group-hover:text-primary;
+        @apply truncate font-display text-base font-semibold text-white transition group-hover:text-primary text-center w-full;
     }
 
     .app-card-categorias {
-        @apply mt-1.5 flex flex-wrap justify-center gap-1;
+        @apply mt-1.5 flex flex-wrap justify-center items-center text-center gap-1 w-full;
     }
 
     .app-card-versao {
-        @apply mt-1 text-[11px] text-on-surface-muted;
+        @apply mt-1 text-[11px] text-on-surface-muted text-center w-full;
     }
 
-    /* Cartões de escolha da plataforma (detalhe do aplicativo, FSD seção 11):
-       ícone centralizado em coluna, com hover elevado e estado desabilitado
-       para plataformas sem métodos de download. */
+    /* Cartões de escolha da plataforma (detalhe do aplicativo, FSD seção 11) */
     .plataforma-cartao {
-        display: flex;
+        display: inline-flex;
         flex-direction: column;
         align-items: center;
+        justify-content: center;
         gap: 8px;
-        width: 96px;
-        padding: 10px 6px;
-        border-radius: 12px;
+        width: 104px;
+        min-height: 104px;
+        padding: 12px 8px;
+        border-radius: 16px;
         background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.12);
         text-align: center;
         transition: all 0.25s ease;
         outline: none;
+        cursor: pointer;
+        color: var(--color-on-surface);
     }
 
     .plataforma-cartao:hover {
@@ -174,13 +212,17 @@
         justify-content: center;
         width: 56px;
         height: 56px;
+        margin: 0 auto;
         overflow: hidden;
         border-radius: 50%;
         background: var(--color-surface-highest);
+        border: 1px solid rgba(255, 255, 255, 0.1);
         font-family: var(--font-display);
         font-size: 22px;
         font-weight: 700;
         color: var(--color-on-surface-muted);
+        text-align: center;
+        flex-shrink: 0;
     }
 
     .plataforma-cartao-icone img {
@@ -191,28 +233,41 @@
         object-position: center;
     }
 
+    .plataforma-cartao-icone span {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        line-height: 1;
+        text-align: center;
+    }
+
     .plataforma-cartao-nome {
         font-size: 12px;
         font-weight: 600;
         line-height: 1.2;
         color: var(--color-on-surface);
+        text-align: center;
+        width: 100%;
     }
 
-    /* Botões de ação do card do catálogo: "Download direto" e "Escolher
-       opção", com alvo de toque mínimo de 44px (acessibilidade). */
+    /* Botões de ação do card do catálogo */
     .app-card-acoes {
         display: flex;
+        flex-direction: column;
         gap: 8px;
-        margin-top: 10px;
+        width: 100%;
     }
 
     .app-btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        text-align: center;
         gap: 6px;
-        min-height: 44px;
-        padding: 10px 12px;
+        min-height: 40px;
+        padding: 8px 12px;
         border-radius: 8px;
         font-size: 12px;
         font-weight: 700;
@@ -249,20 +304,13 @@
         color: var(--color-primary-soft);
     }
 
-    /* Botão "Relatar problema" do card do catálogo: ocupa a largura total,
-       logo abaixo das ações de download. */
+    /* Botão "Relatar problema" do card do catálogo */
     .app-btn-relato {
         width: 100%;
-        margin-top: 8px;
     }
 
     /* Efeito "shine/sweep" obrigatório em TODOS os botões (docs/DESIGN.md,
-       seção "Components > Buttons"): um "flash" branco atravessa o botão da
-       esquerda para a direita no :hover. Técnica: pseudo-elemento ::before
-       com gradiente linear semi-transparente (branco → transparente) inclinado
-       a ~45° (skew), animado via transform: translateX. Respeita overflow
-       hidden (para o brilho não vazar), alvo de toque mínimo de 44px e
-       prefers-reduced-motion. */
+       seção "Components > Buttons") */
     .app-btn-shine,
     button,
     a[class*="app-btn"],
